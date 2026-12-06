@@ -1,0 +1,10 @@
+/* Starter layout only. The team will agree the product design system separately. */
+.root {
+    -fx-padding: 28;
+    -fx-font-family: "SansSerif";
+    -fx-font-size: 14px;
+}
+.title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
