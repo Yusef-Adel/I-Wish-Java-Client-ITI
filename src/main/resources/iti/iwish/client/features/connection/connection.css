@@ -1,0 +1,2 @@
+/* Optional styles specific to this feature. Global styles live in common/styles/app.css. */
+#status { -fx-min-height: 24px; }
