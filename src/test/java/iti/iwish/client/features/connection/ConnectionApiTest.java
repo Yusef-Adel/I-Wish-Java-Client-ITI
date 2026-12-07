@@ -34,6 +34,29 @@ class ConnectionApiTest {
     }
 
     @Test
+    void mapsReadyAndMalformedDatabaseResponses() throws Exception {
+        AtomicReference<String> body = new AtomicReference<>("{\"status\":\"ready\",\"schemaVersion\":1}");
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/api/ready", exchange -> {
+            try (exchange) {
+                byte[] bytes = body.get().getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        try (ApiClient http = new ApiClient()) {
+            ConnectionApi api = new ConnectionApi(http);
+            String origin = "http://127.0.0.1:" + server.getAddress().getPort();
+            assertTrue(api.checkDatabase(origin).get(5, TimeUnit.SECONDS).connected());
+            for (String malformed : new String[]{"<html>proxy</html>", "null", "{}", "{\"status\":[],\"schemaVersion\":1}"}) {
+                body.set(malformed);
+                assertFalse(api.checkDatabase(origin).get(5, TimeUnit.SECONDS).connected());
+            }
+        } finally { server.stop(0); }
+    }
+
+    @Test
     void rejectsInvalidServerOriginsBeforeSending() {
         try (ApiClient http = new ApiClient()) {
             ConnectionApi api = new ConnectionApi(http);

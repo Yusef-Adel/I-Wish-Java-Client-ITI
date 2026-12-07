@@ -51,9 +51,21 @@ For a new Friends feature, follow `features/friends/FriendsController.java`, `Fr
 
 ## Team workflow
 
-- Work on the assigned Trello feature in a branch and request a teammate review.
+- Start from latest **Dev**, work in `feature/<feature-name>`, verify changes, and open PRs targeting **Dev**. Promotion to main is separate.
 - Keep SQL, database credentials, and MySQL dependencies in the server repository.
-- Agree API changes in the [authoritative HTTP contract](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI/blob/main/docs/HTTP_API.md) before changing client/server behavior.
-- Keep UI work asynchronous for network operations. Global CSS is shared; the final product design system remains to be agreed.
+- Agree API changes in the [authoritative HTTP contract](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI/blob/Dev/docs/HTTP_API.md) before changing client/server behavior.
+- Keep UI work asynchronous for network operations. Global CSS is shared; full screen design is outside F13.
 
 Repository split from the original combined starter on 7 December 2026. The server starts with a source-linked extraction commit. Domain features remain for the team.
+
+## Shared HTTP foundation (F13)
+
+`ApiClient.get` preserves the connection starter. `ApiClient.request(serverUrl, path, method, json, bearerToken, idempotencyKey)` sends async UTF-8 JSON and explicit session/retry headers, returning the HTTP status/body to the feature API. Requests are restricted to server-relative `/api/` paths; redirects are not followed. Never put a token in a URL. Keep F01's token in memory tied to its exact server origin and clear it on origin change/logout/401. The helper does not implement login or authorize users.
+
+`ConnectionApi.checkDatabase(serverUrl)` calls `/api/ready` to check HTTP→MySQL schema connectivity; the current screen continues using `/api/health` so it works without database configuration. To test against a separately running configured server:
+
+```bash
+./mvnw -Diwish.liveServer=http://localhost:9000 test
+```
+
+The optional live test uses this repository's real ApiClient and ConnectionApi, and requires both health and readiness. Normal tests use an isolated local HTTP fixture. No SQL/MySQL dependency or credentials are needed in this repository.
