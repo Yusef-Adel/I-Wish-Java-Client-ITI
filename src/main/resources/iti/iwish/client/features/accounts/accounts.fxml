@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+ fx:controller="iti.iwish.client.features.accounts.AccountsController" stylesheets="@accounts.css">
+ <top>
+  <HBox styleClass="account-header" spacing="16" alignment="CENTER_LEFT">
+   <Label text="i-Wish" styleClass="title"/>
+   <Region HBox.hgrow="ALWAYS"/>
+   <Label text="Server address"/>
+   <TextField fx:id="serverUrl" promptText="http://localhost:9000" accessibleText="Server address" prefWidth="300" onAction="#submit"/>
+  </HBox>
+ </top>
+ <center>
+  <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+   <VBox styleClass="account-page" alignment="TOP_CENTER">
+    <VBox styleClass="account-form" spacing="20" maxWidth="440">
+     <VBox spacing="8"><Label fx:id="title" text="Welcome back" styleClass="display" wrapText="true"/><Label fx:id="subtitle" text="Log in to see your wishes" styleClass="muted,body-large" wrapText="true"/></VBox>
+     <VBox fx:id="formFields" spacing="12">
+      <VBox spacing="8"><Label fx:id="usernameLabel" text="Username" styleClass="field-label"/><TextField fx:id="username" promptText="Your username" onAction="#submit"/></VBox>
+      <VBox fx:id="registrationFields" spacing="12" visible="false" managed="false">
+       <VBox spacing="8"><Label fx:id="displayNameLabel" text="Display name" styleClass="field-label"/><TextField fx:id="displayName" promptText="How friends see you" onAction="#submit"/></VBox>
+       <VBox spacing="8"><Label fx:id="emailLabel" text="Email" styleClass="field-label"/><TextField fx:id="email" promptText="you@example.com" onAction="#submit"/></VBox>
+      </VBox>
+      <VBox spacing="8"><Label fx:id="passwordLabel" text="Password" styleClass="field-label"/>
+       <StackPane><PasswordField fx:id="password" promptText="Your password" onAction="#submit"/><TextField fx:id="visiblePassword" promptText="Your password" visible="false" managed="false" onAction="#submit"/></StackPane>
+      </VBox>
+      <VBox fx:id="confirmationBox" spacing="8" visible="false" managed="false"><Label fx:id="confirmationLabel" text="Confirm password" styleClass="field-label"/>
+       <StackPane><PasswordField fx:id="confirmPassword" promptText="Repeat your password" onAction="#submit"/><TextField fx:id="visibleConfirmation" promptText="Repeat your password" visible="false" managed="false" onAction="#submit"/></StackPane>
+      </VBox>
+      <CheckBox fx:id="showPassword" text="Show password"/>
+     </VBox>
+     <VBox spacing="12"><Button fx:id="submitButton" text="Log in" styleClass="primary" maxWidth="Infinity" defaultButton="true" onAction="#submit"/><Label fx:id="status" wrapText="true" accessibleRole="TEXT"/></VBox>
+     <HBox spacing="4" alignment="CENTER"><Label fx:id="modePrompt" text="New here?"/><Hyperlink fx:id="modeToggle" text="Create an account" onAction="#toggleMode"/></HBox>
+    </VBox>
+   </VBox>
+  </ScrollPane>
+ </center>
+</BorderPane>

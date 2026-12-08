@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.geometry.Insets?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+ fx:controller="iti.iwish.client.common.navigation.AppShellController">
+ <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
+ <left>
+  <VBox prefWidth="240" styleClass="sidebar">
+   <StackPane styleClass="gift-lid"><Rectangle width="32" height="16" styleClass="gift-knot"/></StackPane>
+   <VBox styleClass="sidebar-content" VBox.vgrow="ALWAYS">
+    <Label text="i-Wish" styleClass="title"/>
+    <Label text="Wishes are better together!" styleClass="muted" wrapText="true"/>
+    <VBox fx:id="navigation" spacing="8"/>
+    <Region VBox.vgrow="ALWAYS"/>
+    <Label text="Signed in as" styleClass="muted"/>
+    <Label fx:id="currentUser" styleClass="card-title" wrapText="true"/>
+    <Button fx:id="signOut" text="Sign out" onAction="#signOut" maxWidth="Infinity"/>
+   </VBox>
+  </VBox>
+ </left>
+ <center>
+  <VBox spacing="20">
+   <padding><Insets left="28"/></padding>
+   <Label fx:id="screenTitle" styleClass="title" wrapText="true"/>
+   <StackPane fx:id="featureHost" VBox.vgrow="ALWAYS"/>
+  </VBox>
+ </center>
+</BorderPane>

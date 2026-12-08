@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+ fx:controller="iti.iwish.client.features.notifications.NotificationsController" fitToWidth="true" hbarPolicy="NEVER">
+ <VBox styleClass="page" spacing="24">
+  <Label text="Notifications" styleClass="title"/>
+  <Label text="Gifts you've received and helped make happen." styleClass="muted" wrapText="true"/>
+  <Button fx:id="refreshButton" text="Refresh" onAction="#refresh"/>
+  <Label fx:id="status" wrapText="true" accessibleText="Notification status"/>
+  <VBox fx:id="notifications" spacing="16"/>
+  <Button fx:id="moreButton" text="Load more" onAction="#loadMore" visible="false" managed="false"/>
+ </VBox>
+</ScrollPane>
