@@ -1,5 +1,7 @@
 # I Wish Java Client ITI
 
+**Team start here:** read [AGENTS.md](AGENTS.md) and the [team handoff](docs/TEAM_HANDOFF.md) before implementing a feature. New agents should use those files rather than earlier chat history.
+
 JavaFX desktop client for Youssef, Rokaya, Ramez, and Soliman. This is the renamed original repository; its complete history is retained. The HTTP server and MySQL files now live in [https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI).
 
 ## Run
@@ -54,7 +56,7 @@ For a new Friends feature, follow `features/friends/FriendsController.java`, `Fr
 - Start from latest **Dev**, work in `feature/<feature-name>`, verify changes, and open PRs targeting **Dev**. Promotion to main is separate.
 - Keep SQL, database credentials, and MySQL dependencies in the server repository.
 - Agree API changes in the [authoritative HTTP contract](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI/blob/Dev/docs/HTTP_API.md) before changing client/server behavior.
-- Keep UI work asynchronous for network operations. Global CSS is shared; full screen design is outside F13.
+- Keep UI work asynchronous for network operations. Use the [shared JavaFX UI baseline](docs/UI_DESIGN_SYSTEM.md), bundled fonts and component preview; full domain screens remain feature work.
 
 Repository split from the original combined starter on 7 December 2026. The server starts with a source-linked extraction commit. Domain features remain for the team.
 
@@ -69,3 +71,5 @@ Repository split from the original combined starter on 7 December 2026. The serv
 ```
 
 The optional live test uses this repository's real ApiClient and ConnectionApi, and requires both health and readiness. Normal tests use an isolated local HTTP fixture. No SQL/MySQL dependency or credentials are needed in this repository.
+
+Shared UI resources: client common/styles/AppTheme.java, common/styles/app.css and component-gallery.fxml. See the client UI_DESIGN_SYSTEM.md before styling feature screens.

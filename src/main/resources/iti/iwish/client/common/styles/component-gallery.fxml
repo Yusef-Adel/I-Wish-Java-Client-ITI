@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Rectangle?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+ fx:controller="iti.iwish.client.common.styles.StylePreviewController">
+ <fx:define><ToggleGroup fx:id="navigationGroup"/></fx:define>
+ <left>
+  <VBox prefWidth="240" styleClass="page" spacing="0">
+   <VBox styleClass="sidebar">
+    <StackPane styleClass="gift-lid"><Rectangle width="32" height="16" styleClass="gift-knot"/></StackPane>
+    <VBox styleClass="sidebar-content">
+     <Label text="i-Wish" styleClass="title"/>
+     <Label text="Component reference" styleClass="muted" wrapText="true"/>
+     <ToggleButton text="Overview" styleClass="nav-item" selected="true" toggleGroup="$navigationGroup" maxWidth="Infinity"/>
+     <ToggleButton text="Selected state" styleClass="nav-item" toggleGroup="$navigationGroup" maxWidth="Infinity"/>
+     <Label text="Visual specimens only. These controls do not navigate to domain screens." styleClass="muted" wrapText="true"/>
+    </VBox>
+   </VBox>
+  </VBox>
+ </left>
+ <center>
+  <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+   <VBox styleClass="page" spacing="24">
+    <VBox spacing="8">
+     <Label text="Wishes are better together!" styleClass="display" wrapText="true"/>
+     <Label text="Shared JavaFX styles for the team. Sample content below has no server connection." styleClass="muted" wrapText="true"/>
+    </VBox>
+    <VBox spacing="12">
+     <Label text="Actions" styleClass="section-title"/>
+     <FlowPane hgap="12" vgap="12">
+      <Button text="Chip in" styleClass="primary"/>
+      <Button text="View wishlist" styleClass="secondary"/>
+      <Button text="Cancel"/>
+      <Button text="Remove" styleClass="danger"/>
+      <Button text="Request sent" disable="true"/>
+      <Button fx:id="previewDialog" text="Show dialog" onAction="#showDialog"/>
+     </FlowPane>
+    </VBox>
+    <VBox spacing="12">
+     <Label text="Fields and feedback" styleClass="section-title"/>
+     <Label text="Wish note" styleClass="field-label" fx:id="wishNoteLabel"/>
+     <TextField fx:id="wishNote" promptText="Add a note for your friends" maxWidth="560"/>
+     <Label text="Amount (EGP)" styleClass="field-label" fx:id="amountLabel"/>
+     <TextField fx:id="amountInput" text="0.00" styleClass="invalid" accessibleHelp="Enter an amount greater than zero." maxWidth="560"/>
+     <Label text="Enter an amount greater than zero." styleClass="error-text" wrapText="true"/>
+    </VBox>
+    <VBox styleClass="wish-card" spacing="12">
+     <Label text="A wish worth sharing" styleClass="card-title"/>
+     <Label text="EGP 750.00 of EGP 1,200.00 funded" styleClass="amount" wrapText="true"/>
+     <ProgressBar fx:id="fundingProgress" progress="0.625" maxWidth="Infinity" accessibleText="62.5 percent funded, 750 of 1200 Egyptian pounds"/>
+     <Label text="EGP 450.00 remaining. Progress is based on money, not a fixed number of friends." styleClass="muted" wrapText="true"/>
+     <FlowPane hgap="8" vgap="8"><Label text="Ready to unwrap" styleClass="badge,success"/><Label text="Secret chat" styleClass="badge"/><Label text="Waiting" styleClass="badge,attention"/></FlowPane>
+    </VBox>
+    <VBox spacing="12">
+     <Label text="Saved conversations" styleClass="section-title"/>
+     <VBox styleClass="message-received" spacing="4"><Label text="A friend" styleClass="field-label"/><Label text="Shall we plan the surprise for this wish?" wrapText="true"/></VBox>
+     <VBox styleClass="message-sent" spacing="4"><Label text="You" styleClass="field-label"/><Label text="Yes. Keep this conversation tied to that wish item." wrapText="true"/></VBox>
+    </VBox>
+   </VBox>
+  </ScrollPane>
+ </center>
+</BorderPane>

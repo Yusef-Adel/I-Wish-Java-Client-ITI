@@ -9,6 +9,7 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.9</javafx.version>
+        <javafx.mainClass>iti.iwish.client.ClientLauncher</javafx.mainClass>
     </properties>
     <dependencies>
         <dependency>
@@ -69,7 +70,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>iti.iwish.client.ClientLauncher</mainClass>
+                    <mainClass>${javafx.mainClass}</mainClass>
                 </configuration>
             </plugin>
             <plugin>

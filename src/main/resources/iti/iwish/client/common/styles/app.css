@@ -1,10 +1,114 @@
-/* Starter layout only. The team will agree the product design system separately. */
+/* i-Wish JavaFX baseline, extracted from the inspected Stitch reference on 7 December 2026.
+   Named values below are JavaFX looked-up COLORS, not browser CSS custom properties. */
 .root {
-    -fx-padding: 28;
-    -fx-font-family: "SansSerif";
+    -iwish-canvas: #FFF8F2;
+    -iwish-surface: #FFFFFF;
+    -iwish-ink: #2B1B3D;
+    -iwish-muted: #513F64;
+    -iwish-coral: #FF6B4A;
+    -iwish-violet: #7B4DFF;
+    -iwish-yellow: #FFC93C;
+    -iwish-mint: #2FD6A3;
+    -iwish-error: #BA1A1A;
+    -iwish-outline: #EADFD5;
+    -iwish-peach: #FFDAD2;
+    -iwish-lilac: #E7DEFF;
+    -iwish-progress: #D62E63;
+    -fx-background-color: -iwish-canvas;
+    -fx-base: -iwish-surface;
+    -fx-accent: -iwish-violet;
+    -fx-focus-color: -iwish-violet;
+    -fx-faint-focus-color: transparent;
+    -fx-font-family: "IWish Body";
     -fx-font-size: 14px;
+    -fx-text-background-color: -iwish-ink;
 }
-.title {
-    -fx-font-size: 28px;
-    -fx-font-weight: bold;
+.page { -fx-padding: 28; -fx-spacing: 24; }
+.label, .check-box, .radio-button { -fx-text-fill: -iwish-ink; }
+.title, .display, .section-title, .card-title { -fx-font-family: "IWish Display"; -fx-text-fill: -iwish-ink; -fx-font-weight: bold; }
+.display { -fx-font-size: 40px; -fx-font-weight: 800; }
+.title { -fx-font-size: 28px; }
+.section-title { -fx-font-size: 22px; }
+.card-title { -fx-font-size: 18px; }
+.body-large { -fx-font-size: 16px; }
+.muted { -fx-text-fill: -iwish-muted; }
+.field-label { -fx-font-weight: 600; }
+.amount { -fx-font-family: "IWish Amount"; -fx-font-size: 14px; }
+.button, .toggle-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 999;
+    -fx-border-width: 2;
+    -fx-padding: 9 20;
+    -fx-min-height: 44;
+    -fx-text-fill: -iwish-ink;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
 }
+.button:hover, .toggle-button:hover { -fx-background-color: #FFF2E8; }
+.button:pressed, .toggle-button:pressed { -fx-background-color: -iwish-peach; }
+.button.primary { -fx-background-color: -iwish-coral; -fx-border-color: transparent; -fx-text-fill: -iwish-ink; }
+.button.primary:hover { -fx-background-color: #FF8B70; }
+.button.primary:pressed { -fx-background-color: #F45B3B; }
+.button.secondary { -fx-background-color: -iwish-violet; -fx-border-color: transparent; -fx-text-fill: white; }
+.button.secondary:hover { -fx-background-color: #6940E0; }
+.button.secondary:pressed { -fx-background-color: #5930C9; }
+.button.danger { -fx-background-color: -iwish-error; -fx-border-color: transparent; -fx-text-fill: white; }
+.button.danger:hover { -fx-background-color: #9C1616; }
+.button:focused, .toggle-button:focused { -fx-border-color: -iwish-violet; }
+.button.secondary:focused { -fx-border-color: -iwish-ink; }
+.button:disabled, .toggle-button:disabled { -fx-opacity: 0.65; -fx-cursor: default; }
+.hyperlink { -fx-text-fill: -iwish-violet; -fx-border-color: transparent; -fx-border-width: 2; -fx-border-radius: 8; -fx-padding: 4; }
+.hyperlink:hover { -fx-underline: true; }
+.hyperlink:focused { -fx-border-color: -iwish-violet; }
+.text-input {
+    -fx-background-color: -iwish-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -iwish-outline;
+    -fx-border-width: 2;
+    -fx-border-radius: 16;
+    -fx-padding: 11 14;
+    -fx-min-height: 44;
+    -fx-text-fill: -iwish-ink;
+    -fx-prompt-text-fill: #6D597A;
+    -fx-highlight-fill: -iwish-lilac;
+    -fx-highlight-text-fill: -iwish-ink;
+}
+.text-input:focused { -fx-border-color: -iwish-violet; }
+.text-input.invalid { -fx-border-color: -iwish-error; }
+.text-input:disabled { -fx-opacity: 0.65; }
+.text-area .content { -fx-background-color: -iwish-surface; -fx-background-radius: 12; }
+.error-text { -fx-text-fill: -iwish-error; }
+.success-text { -fx-text-fill: #126A52; }
+.surface, .wish-card, .message-received {
+    -fx-background-color: -iwish-surface;
+    -fx-background-radius: 24;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 24;
+    -fx-padding: 24;
+}
+.wish-card { -fx-background-radius: 18 28 20 28; -fx-border-radius: 18 28 20 28; }
+.badge { -fx-background-color: -iwish-lilac; -fx-background-radius: 999; -fx-padding: 5 12; -fx-text-fill: -iwish-ink; }
+.badge.success { -fx-background-color: -iwish-mint; }
+.badge.attention { -fx-background-color: -iwish-yellow; }
+.progress-bar { -fx-background-color: transparent; -fx-padding: 0; }
+.progress-bar > .track { -fx-background-color: -iwish-peach; -fx-background-radius: 999; -fx-background-insets: 0; }
+.progress-bar > .bar { -fx-background-color: -iwish-progress; -fx-background-radius: 999; -fx-background-insets: 0; -fx-padding: 5; }
+.progress-indicator { -fx-progress-color: -iwish-violet; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: -iwish-canvas; }
+.scroll-pane { -fx-padding: 0; -fx-background-insets: 0; }
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #A794AF; -fx-background-radius: 999; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; }
+.sidebar { -fx-background-color: -iwish-surface; -fx-background-radius: 24; -fx-padding: 0 0 20 0; }
+.sidebar-content { -fx-padding: 24 20; -fx-spacing: 12; }
+.gift-lid { -fx-background-color: -iwish-violet; -fx-background-radius: 24 24 0 0; -fx-min-height: 16; -fx-pref-height: 16; }
+.gift-knot { -fx-fill: -iwish-yellow; }
+.nav-item { -fx-alignment: center-left; -fx-background-color: transparent; -fx-border-color: transparent; -fx-max-width: Infinity; }
+.nav-item:selected { -fx-background-color: -iwish-coral; }
+.nav-item:focused { -fx-border-color: -iwish-violet; }
+.dialog-pane { -fx-padding: 24; -fx-background-color: -iwish-canvas; }
+.dialog-pane > .content.label { -fx-wrap-text: true; }
+.message-received { -fx-padding: 14 18; -fx-background-radius: 18 18 18 4; -fx-border-radius: 18 18 18 4; }
+.message-sent { -fx-background-color: -iwish-lilac; -fx-background-radius: 18 18 4 18; -fx-padding: 14 18; }

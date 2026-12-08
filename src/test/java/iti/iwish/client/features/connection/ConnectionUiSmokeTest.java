@@ -1,6 +1,9 @@
 package iti.iwish.client.features.connection;
 
 import iti.iwish.client.ClientApplication;
+import iti.iwish.client.common.styles.AppTheme;
+import iti.iwish.client.common.styles.StylePreviewApplication;
+import javafx.scene.control.ProgressBar;
 
 import com.sun.net.httpserver.HttpServer;
 import java.awt.image.BufferedImage;
@@ -61,6 +64,28 @@ class ConnectionUiSmokeTest {
                 Files.createDirectories(Path.of("target"));
                 ImageIO.write(png, "png", Path.of("target/ui-smoke.png").toFile());
             });
+            onFx(() -> {
+                Stage preview = new Stage();
+                try {
+                    new StylePreviewApplication().start(preview);
+                    preview.getScene().getRoot().applyCss();
+                    preview.getScene().getRoot().layout();
+                    AppTheme.apply(preview.getScene());
+                    assertEquals(1, preview.getScene().getStylesheets().size());
+                    TextField note = (TextField) preview.getScene().lookup("#wishNote");
+                    assertEquals("IWish Body", note.getFont().getFamily());
+                    assertSame(note, ((Label) preview.getScene().lookup("#wishNoteLabel")).getLabelFor());
+                    assertEquals(0.625, ((ProgressBar) preview.getScene().lookup("#fundingProgress")).getProgress());
+                    snapshot(preview, "target/ui-gallery.png");
+                    preview.setScene(new javafx.scene.Scene(javafx.fxml.FXMLLoader.load(
+                            StylePreviewApplication.class.getResource("component-gallery.fxml")), 900, 640));
+                    AppTheme.apply(preview.getScene());
+                    preview.getScene().getRoot().applyCss();
+                    preview.getScene().getRoot().layout();
+                    assertEquals(900, preview.getScene().getWidth());
+                    snapshot(preview, "target/ui-gallery-small.png");
+                } finally { preview.close(); }
+            });
             server.stop(0);
             onFx(() -> ((Button) stage[0].getScene().lookup("#checkButton")).fire());
             assertTrue(offline.await(15, TimeUnit.SECONDS), "Offline server should produce useful feedback");
@@ -75,6 +100,15 @@ class ConnectionUiSmokeTest {
             server.stop(0);
             System.clearProperty("iwish.server.url");
         }
+    }
+
+    private static void snapshot(Stage stage, String path) throws Exception {
+        var image = stage.getScene().snapshot(null);
+        BufferedImage png = new BufferedImage((int) image.getWidth(), (int) image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < png.getHeight(); y++) {
+            for (int x = 0; x < png.getWidth(); x++) png.setRGB(x, y, image.getPixelReader().getArgb(x, y));
+        }
+        ImageIO.write(png, "png", Path.of(path).toFile());
     }
 
     private static void onFx(FxAction action) throws Exception {
