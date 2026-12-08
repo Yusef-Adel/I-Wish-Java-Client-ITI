@@ -37,6 +37,7 @@ class ConnectionUiSmokeTest {
             }
         });
         server.start();
+        System.setProperty("iwish.connectionOnly", "true");
         System.setProperty("iwish.server.url", "http://127.0.0.1:" + server.getAddress().getPort());
         Platform.startup(() -> {});
         ClientApplication app = new ClientApplication();
@@ -99,6 +100,7 @@ class ConnectionUiSmokeTest {
             Platform.exit();
             server.stop(0);
             System.clearProperty("iwish.server.url");
+            System.clearProperty("iwish.connectionOnly");
         }
     }
 
