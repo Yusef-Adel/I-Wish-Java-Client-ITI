@@ -38,7 +38,7 @@ The health feature illustrates controller/service separation and has no database
 - Corresponding client/server models are separate classes; agree their wire fields through the server's `docs/HTTP_API.md`. Neither repository depends on the other's Maven project.
 - Existing F01-F14 ownership still applies. A feature owner changes both repositories as needed and links both PRs to the Trello task.
 
-This structure uses standard Java/JavaFX and Java HTTP; it does not add NestJS or another framework. Full screen implementation remains a separate design task.
+This structure uses standard Java/JavaFX and Java HTTP; it does not add NestJS or another framework. The shared JavaFX baseline is documented in the client docs/UI_DESIGN_SYSTEM.md; full domain screens remain assigned feature work.
 
 ## F13 integration rules
 
@@ -47,3 +47,5 @@ Start from latest Dev; feature PRs target Dev, with main promotion handled separ
 Server: register method/path templates on the shared `Router` in ServerApplication. Use `HttpRequests.jsonObject`, validate fields/types/permissions in your feature, and respond with `HttpResponses.send/error`. Throw ApiException for safe displayable feature errors. SQL failures become sanitized 503; unexpected exceptions become 500. Dynamic IDs use Router.id; do not parse caller identity from resource IDs. Wait for F01's SessionService.requireUser before exposing protected endpoints; never merge an auth bypass. Use Database.transaction for multi-step SQL and pass its connection through repositories. Read database/README.md for the mandatory lock order and service-only invariants.
 
 Client: use the application-owned ApiClient asynchronously; feature APIs map status/errors and JSON to feature data. Pass bearer tokens explicitly, scoped to server origin, and preserve idempotency keys across uncertain contribution retries. Do not log tokens or passwords. The contract represents IDs/money as strings; use BigDecimal for money. Build each repository independently.
+
+Shared UI resources: client common/styles/AppTheme.java, common/styles/app.css and component-gallery.fxml. See the client UI_DESIGN_SYSTEM.md before styling feature screens.

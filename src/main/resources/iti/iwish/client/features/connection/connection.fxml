@@ -5,12 +5,12 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="iti.iwish.client.features.connection.ConnectionController" spacing="16"
+      fx:controller="iti.iwish.client.features.connection.ConnectionController" spacing="16" styleClass="page"
       stylesheets="@connection.css">
     <Label text="i-Wish" styleClass="title" />
     <Label text="JavaFX client + local HTTP server" />
     <Label text="Server address" />
     <TextField fx:id="serverUrl" accessibleText="Server address" onAction="#checkConnection" promptText="http://localhost:9000" />
-    <Button fx:id="checkButton" text="Check connection" onAction="#checkConnection" />
+    <Button fx:id="checkButton" text="Check connection" styleClass="primary" onAction="#checkConnection" />
     <Label fx:id="status" text="Ready." wrapText="true" />
 </VBox>

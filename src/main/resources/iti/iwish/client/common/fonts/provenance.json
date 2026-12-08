@@ -1,0 +1,73 @@
+[
+  {
+    "file": "IWishDisplay-Bold.ttf",
+    "family": "IWish Display",
+    "weight": 700,
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf",
+    "sourceBlobSha": "2ec1f4b0676c83ef33049db87b311171699e9192",
+    "sourceSha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+    "sha256": "b546caa6a1604336c637076443758b8e7b736142f6ca0171aeb369d9eb97130e",
+    "license": "nunito-OFL.txt",
+    "axes": {
+      "wght": 700
+    }
+  },
+  {
+    "file": "IWishDisplay-ExtraBold.ttf",
+    "family": "IWish Display",
+    "weight": 800,
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf",
+    "sourceBlobSha": "2ec1f4b0676c83ef33049db87b311171699e9192",
+    "sourceSha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+    "sha256": "f6ed69aad3205f60e0bd52fc507d54828318da2e7967c199c8f009ea4917f9eb",
+    "license": "nunito-OFL.txt",
+    "axes": {
+      "wght": 800
+    }
+  },
+  {
+    "file": "IWishBody-Regular.ttf",
+    "family": "IWish Body",
+    "weight": 400,
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/commissioner/Commissioner%5BFLAR%2CVOLM%2Cslnt%2Cwght%5D.ttf",
+    "sourceBlobSha": "9ea68baecf0aa88603fd9b8dc0c01fb2cd57fb69",
+    "sourceSha256": "866b403dd8ab4168858e1e8fca6485eea5c3ea7b99f7342039d083f28d561912",
+    "sha256": "7c7e74939619005424db0310b72f374965e0d10aaf2c25cce5e2f84d44f4dc13",
+    "license": "commissioner-OFL.txt",
+    "axes": {
+      "wght": 400,
+      "slnt": 0.0,
+      "FLAR": 0.0,
+      "VOLM": 0.0
+    }
+  },
+  {
+    "file": "IWishBody-SemiBold.ttf",
+    "family": "IWish Body",
+    "weight": 600,
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/commissioner/Commissioner%5BFLAR%2CVOLM%2Cslnt%2Cwght%5D.ttf",
+    "sourceBlobSha": "9ea68baecf0aa88603fd9b8dc0c01fb2cd57fb69",
+    "sourceSha256": "866b403dd8ab4168858e1e8fca6485eea5c3ea7b99f7342039d083f28d561912",
+    "sha256": "00048c0b209865b279e412edd409ecb99e0198ec1b27364fb0d0caa09116dfd9",
+    "license": "commissioner-OFL.txt",
+    "axes": {
+      "wght": 600,
+      "slnt": 0.0,
+      "FLAR": 0.0,
+      "VOLM": 0.0
+    }
+  },
+  {
+    "file": "IWishAmount-SemiBold.ttf",
+    "family": "IWish Amount",
+    "weight": 600,
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcecodepro/SourceCodePro%5Bwght%5D.ttf",
+    "sourceBlobSha": "4d668281b3b2c6d699b5569e49bd60121152125f",
+    "sourceSha256": "b400fc584e10aff25d0e775ce181b4fc1c5ea1b5dc37b81aeb2084375b945790",
+    "sha256": "83690fe289639a40224cbdfe2bcb277d729881cab24a97fb71cf1eec2669e8a7",
+    "license": "sourcecodepro-OFL.txt",
+    "axes": {
+      "wght": 600
+    }
+  }
+]
