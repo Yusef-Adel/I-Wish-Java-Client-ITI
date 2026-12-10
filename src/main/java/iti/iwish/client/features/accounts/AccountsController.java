@@ -88,7 +88,7 @@ public final class AccountsController implements AutoCloseable {
                 if (!username.getText().strip().matches("[A-Za-z0-9_]{3,32}")) throw new IllegalArgumentException("Choose a username with 3–32 letters, digits or underscores.");
                 if (displayName.getText().isBlank() || email.getText().isBlank()) throw new IllegalArgumentException("Enter your display name and email.");
                 int length=password.getText().codePointCount(0,password.getText().length());
-                if (length<12 || length>128) throw new IllegalArgumentException("Use a password with 12–128 characters.");
+                if (length<8 || length>128) throw new IllegalArgumentException("Use a password with 8–128 characters.");
                 if (!password.getText().equals(confirmPassword.getText())) throw new IllegalArgumentException("The passwords do not match.");
             }
         } catch (IllegalArgumentException invalid) { showError(invalid.getMessage());return; }
