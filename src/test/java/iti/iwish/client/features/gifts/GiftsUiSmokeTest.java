@@ -67,10 +67,33 @@ class GiftsUiSmokeTest {
                 ((Button)stage[0].getScene().lookup("#playButton")).fire();
             });
             assertTrue(playback.await(20,TimeUnit.SECONDS),"Media must become playable or report its platform decoder limitation");
+            var advanced=new CountDownLatch(1);
+            var playing=new java.util.concurrent.atomic.AtomicBoolean();
             fx(()->{
-                String status=((Label)stage[0].getScene().lookup("#status")).getText();
-                Files.writeString(Path.of("target/f09-playback-result.txt"),status.isEmpty()?"JavaFX MediaPlayer ready; real MP4 played.":status);
-                if(status.isEmpty())assertNotNull(((MediaView)stage[0].getScene().lookup("#mediaView")).getMediaPlayer());
+                var view=(MediaView)stage[0].getScene().lookup("#mediaView");
+                var player=view.getMediaPlayer();
+                if(player==null)return;
+                playing.set(true);
+                if(player.getCurrentTime().toMillis()>=350)advanced.countDown();
+                player.currentTimeProperty().addListener((o,a,b)->{if(b.toMillis()>=350)advanced.countDown();});
+            });
+            if(playing.get())assertTrue(advanced.await(10,TimeUnit.SECONDS),"The bundled clip must advance past its first frames");
+            fx(()->{
+                Scene scene=stage[0].getScene();
+                String status=((Label)scene.lookup("#status")).getText();
+                if(playing.get()) {
+                    var view=(MediaView)scene.lookup("#mediaView");
+                    var parameters=new javafx.scene.SnapshotParameters();
+                    parameters.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                    var frame=view.snapshot(parameters,null);
+                    assertTrue(frame.getWidth()>1&&frame.getHeight()>1);
+                    var center=frame.getPixelReader().getColor((int)frame.getWidth()/2,(int)frame.getHeight()/2);
+                    assertTrue(center.getOpacity()>0.9,"The MediaView must render a decoded frame");
+                    status="Bundled MP4 advanced and rendered a video frame.";
+                } else {
+                    assertTrue(status.startsWith("This computer cannot play"));
+                }
+                Files.writeString(Path.of("target/f09-playback-result.txt"),status);
                 snapshot(stage[0],"target/f09-video-result.png");
             });
             var failed=new CountDownLatch(1);

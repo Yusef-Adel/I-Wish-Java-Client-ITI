@@ -19,7 +19,13 @@ public class NotificationsController implements AutoCloseable {
     private boolean closed;
     public NotificationsController(NotificationsApi api,Consumer<String> openGift){this.api=api;this.openGift=openGift;}
     @FXML private void initialize(){Platform.runLater(this::refresh);}
-    @FXML private void refresh(){after=null;notifications.getChildren().clear();load();}
+    @FXML private void refresh(){
+        after=null;
+        notifications.getChildren().clear();
+        moreButton.setVisible(false);
+        moreButton.setManaged(false);
+        load();
+    }
     @FXML private void loadMore(){load();}
     private void load() {
         if(closed)return;
@@ -28,12 +34,12 @@ public class NotificationsController implements AutoCloseable {
             api.list(after).whenComplete((page,error)->Platform.runLater(()->{
                 if(closed||api.revision()!=revision)return;
                 refreshButton.setDisable(false);
-                if(error!=null){status.setText(message(error));return;}
+                if(error!=null){moreButton.setDisable(after==null);status.setText(message(error));return;}
                 for(Notification item:page.items())notifications.getChildren().add(row(item));
                 after=page.nextAfterId();moreButton.setVisible(after!=null);moreButton.setManaged(after!=null);moreButton.setDisable(false);
                 status.setText(notifications.getChildren().isEmpty()?"No gift notifications yet. Completed gifts will appear here.":"You're up to date. Refresh to check for new gifts.");
             }));
-        }catch(RuntimeException error){refreshButton.setDisable(false);status.setText(message(error));}
+        }catch(RuntimeException error){refreshButton.setDisable(false);moreButton.setDisable(after==null);status.setText(message(error));}
     }
     private VBox row(Notification item) {
         Label title=new Label("GIFT_RECEIVED".equals(item.kind())?"Surprise! Your gift is ready":"A gift you helped fund is ready");
