@@ -25,7 +25,10 @@ class AppNavigationUiTest {
         HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         server.createContext("/",e->{
             String path=e.getRequestURI().getPath(),body=""; int status=200;
-            if(path.equals("/api/sessions")) {
+            if(path.equals("/api/accounts")) {
+                status=201;
+                body="{\"id\":\"1\",\"username\":\"demo\",\"email\":\"demo@example.test\",\"displayName\":\"Demo User\"}";
+            } else if(path.equals("/api/sessions")) {
                 status=201;
                 body="{\"token\":\""+"a".repeat(43)+"\",\"expiresAt\":\""+Instant.now().plusSeconds(600)+"\",\"user\":{\"id\":\"1\",\"username\":\"demo\",\"email\":\"demo@example.test\",\"displayName\":\"Demo User\"}}";
             } else if(unauthorized.get()) {
@@ -43,11 +46,28 @@ class AppNavigationUiTest {
         ClientApplication app=new ClientApplication();Stage[] window=new Stage[1];
         try {
             fx(()->{window[0]=new Stage();app.start(window[0]);});
-            login(window[0]);await(()->button(window[0],"Open gift")!=null);
+            fx(()->{
+                ((Hyperlink)window[0].getScene().lookup("#modeToggle")).fire();
+                ((TextField)window[0].getScene().lookup("#username")).setText("demo");
+                ((TextField)window[0].getScene().lookup("#displayName")).setText("Demo User");
+                ((TextField)window[0].getScene().lookup("#email")).setText("demo@example.test");
+                ((PasswordField)window[0].getScene().lookup("#password")).setText("password");
+                ((PasswordField)window[0].getScene().lookup("#confirmPassword")).setText("password");
+                ((Button)window[0].getScene().lookup("#submitButton")).fire();
+            });
+            await(()->button(window[0],"Log in")!=null);
+            login(window[0]);
+            await(()->window[0].getScene().lookup("#firstWishMessage")!=null);
+            fx(()->{
+                assertTrue(((Label)window[0].getScene().lookup("#firstWishMessage")).getText().startsWith("Nothing here yet!"));
+                button(window[0],"Notifications").fire();
+            });
+            await(()->button(window[0],"Open gift")!=null);
             fx(()->{assertNotNull(window[0].getScene().lookup("#navigation"));button(window[0],"Open gift").fire();});
             await(()->{var label=window[0].getScene().lookup("#wishName");return label instanceof Label l&&l.getText().equals("A shared wish");});
             fx(()->{
-                assertFalse(((Button)window[0].getScene().lookup("#uploadButton")).isVisible());
+                assertNull(window[0].getScene().lookup("#uploadButton"));
+                assertFalse(((Button)window[0].getScene().lookup("#playButton")).isDisabled());
                 snapshot(window[0]);button(window[0],"Sign out").fire();
             });
             await(()->window[0].getScene().lookup("#submitButton")!=null);

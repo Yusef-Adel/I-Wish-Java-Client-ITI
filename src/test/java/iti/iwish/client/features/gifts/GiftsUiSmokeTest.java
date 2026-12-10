@@ -24,18 +24,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfSystemProperty(named="iwish.giftsUiTest",matches="true")
 class GiftsUiSmokeTest {
-    @Test void loadsRealFeatureFxmlAndAttemptsPrivateVideoPlayback()throws Exception {
-        byte[] clip=getClass().getResourceAsStream("greeting.mp4").readAllBytes();
+    @Test void loadsCompletedGiftAndPlaysBundledGreeting()throws Exception {
+        assertNotNull(GiftsController.class.getResource("greeting.mp4"));
+        var mediaRequests=new java.util.concurrent.atomic.AtomicInteger();
         HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         server.createContext("/api/gifts/1",e->{
             String json="""
                     {"id":"1","wishItemId":"4","wishName":"A fictional gift from your friends","recipientId":"1","completedAt":"2026-12-08T12:00:00Z",
-                    "contributors":[{"id":"2","username":"friend","displayName":"Demo Friend"}],"videoStatus":"READY",
-                    "video":{"id":"3","url":"/api/media/3","contentType":"video/mp4","byteSize":%d,"durationSeconds":3},"canUploadVideo":false}
-                    """.formatted(clip.length);
+                    "contributors":[{"id":"2","username":"friend","displayName":"Demo Friend"}],"videoStatus":"PENDING","canUploadVideo":true}
+                    """;
             byte[] bytes=json.getBytes(StandardCharsets.UTF_8);e.getResponseHeaders().set("Content-Type","application/json");e.sendResponseHeaders(200,bytes.length);e.getResponseBody().write(bytes);e.close();
         });
-        server.createContext("/api/media/3",e->{e.getResponseHeaders().set("Content-Type","video/mp4");e.sendResponseHeaders(200,clip.length);e.getResponseBody().write(clip);e.close();});
+        server.createContext("/api/media",e->{mediaRequests.incrementAndGet();e.sendResponseHeaders(500,-1);e.close();});
         server.createContext("/api/notifications",e->{byte[] bytes="{\"items\":[],\"nextAfterId\":null}".getBytes(StandardCharsets.UTF_8);e.sendResponseHeaders(200,bytes.length);e.getResponseBody().write(bytes);e.close();});
         server.start();Platform.startup(()->{});Stage[] stage=new Stage[1];GiftsController[] controller=new GiftsController[1];
         CountDownLatch loaded=new CountDownLatch(1),playback=new CountDownLatch(1);
@@ -51,6 +51,7 @@ class GiftsUiSmokeTest {
             });
             assertTrue(loaded.await(15,TimeUnit.SECONDS));
             fx(()->{
+                assertNull(stage[0].getScene().lookup("#uploadButton"));
                 snapshot(stage[0],"target/f09-gift-reveal.png");
                 Label status=(Label)stage[0].getScene().lookup("#status");
                 status.textProperty().addListener((o,a,b)->{if(b.isEmpty()||b.startsWith("This computer cannot play"))playback.countDown();});
@@ -62,6 +63,7 @@ class GiftsUiSmokeTest {
                 Files.writeString(Path.of("target/f09-playback-result.txt"),status.isEmpty()?"JavaFX MediaPlayer ready; real MP4 played.":status);
                 if(status.isEmpty())assertNotNull(((MediaView)stage[0].getScene().lookup("#mediaView")).getMediaPlayer());
                 snapshot(stage[0],"target/f09-video-result.png");
+                assertEquals(0,mediaRequests.get());
             });
         }finally{fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});Platform.exit();server.stop(0);}
     }
