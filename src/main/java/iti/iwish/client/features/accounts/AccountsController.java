@@ -4,6 +4,7 @@ import iti.iwish.client.common.auth.ClientSession;
 import iti.iwish.client.common.auth.SessionUser;
 import iti.iwish.client.common.http.ApiException;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -36,12 +37,18 @@ public final class AccountsController implements AutoCloseable {
     @FXML private VBox confirmationBox;
     private final AccountsApi api;
     private final ClientSession session;
-    private final Runnable onSignedIn;
+    private final Consumer<Boolean> onSignedIn;
+    private String registeredUserId;
+    private String registeredServer;
     private boolean registration;
     private boolean closed;
     private long operation;
 
     public AccountsController(AccountsApi api,ClientSession session,Runnable onSignedIn) {
+        this(api,session,ignored->onSignedIn.run());
+    }
+
+    public AccountsController(AccountsApi api,ClientSession session,Consumer<Boolean> onSignedIn) {
         this.api=api; this.session=session; this.onSignedIn=onSignedIn;
     }
 
@@ -105,10 +112,18 @@ public final class AccountsController implements AutoCloseable {
             busy(false);clearPasswords();
             if(error!=null) { showError(safeMessage(error));return; }
             if(creating) {
+                registeredUserId=user.id();
+                registeredServer=session.serverUrl();
                 registration=false;updateMode();username.setText(user.username());
                 status.getStyleClass().add("success-text");status.setText("Account created. Log in to start wishing together.");
                 password.requestFocus();
-            } else { status.setText("");onSignedIn.run(); }
+            } else {
+                status.setText("");
+                boolean firstSignIn=user.id().equals(registeredUserId) && session.serverUrl().equals(registeredServer);
+                registeredUserId=null;
+                registeredServer=null;
+                onSignedIn.accept(firstSignIn);
+            }
         }));
     }
 
