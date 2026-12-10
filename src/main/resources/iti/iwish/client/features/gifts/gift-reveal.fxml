@@ -12,16 +12,13 @@
    <Label fx:id="contributors" text="Loading contributors…" wrapText="true"/>
    <Label fx:id="completed" styleClass="muted" wrapText="true"/>
   </VBox>
-  <VBox styleClass="surface" spacing="16">
-   <Label text="A message from your friends" styleClass="card-title"/>
-   <Label fx:id="videoStatus" text="Loading greeting status…" styleClass="muted" wrapText="true"/>
+  <VBox fx:id="videoPane" styleClass="surface" spacing="16" visible="false" managed="false">
+   <Label text="A greeting for your gift" styleClass="card-title" wrapText="true"/>
    <MediaView fx:id="mediaView" fitWidth="560" fitHeight="315" preserveRatio="true" smooth="true"/>
    <FlowPane hgap="12" vgap="12">
     <Button fx:id="playButton" text="Play greeting" styleClass="primary" onAction="#playVideo" disable="true"/>
     <Button fx:id="stopButton" text="Stop" onAction="#stopVideo" disable="true"/>
-    <Button fx:id="uploadButton" text="Add a greeting video" onAction="#uploadVideo" visible="false" managed="false"/>
    </FlowPane>
-   <Label text="Greeting videos: H.264/AAC MP4, up to 60 seconds and 20 MiB. The first accepted greeting stays attached to this gift." styleClass="muted" wrapText="true"/>
   </VBox>
   <Label fx:id="status" wrapText="true" accessibleText="Gift status"/>
   <Button fx:id="refreshButton" text="Refresh gift" onAction="#refresh"/>
