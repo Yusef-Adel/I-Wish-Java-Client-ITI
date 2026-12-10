@@ -1,0 +1,41 @@
+/* Shared component styles. Colors come from the looked-up names in app.css where one exists;
+   the extra values are the design's container tones (AI Studio i-Wish reference, index.css). */
+
+/* Avatar: pastel container tone with dark text. */
+.avatar { -fx-background-radius: 999; -fx-alignment: center; }
+.avatar-initials { -fx-font-family: "IWish Display"; -fx-font-weight: bold; -fx-font-size: 14px; }
+.avatar-small .avatar-initials { -fx-font-family: "IWish Body"; -fx-font-weight: 600; -fx-font-size: 12px; }
+.avatar-coral { -fx-background-color: #FFDAD2; }
+.avatar-coral .avatar-initials { -fx-text-fill: #3D0600; }
+.avatar-mint { -fx-background-color: rgba(47, 214, 163, 0.25); }
+.avatar-mint .avatar-initials { -fx-text-fill: -iwish-ink; }
+.avatar-violet { -fx-background-color: -iwish-lilac; }
+.avatar-violet .avatar-initials { -fx-text-fill: #1F005F; }
+.avatar-yellow { -fx-background-color: rgba(255, 201, 60, 0.35); }
+.avatar-yellow .avatar-initials { -fx-text-fill: -iwish-ink; }
+
+/* Icon: line parts are stroked, solid parts filled. Containers recolor via .icon-line / .icon-fill. */
+.icon .icon-line { -fx-stroke: -iwish-muted; -fx-stroke-width: 2; -fx-fill: transparent; }
+.icon .icon-fill { -fx-fill: -iwish-muted; -fx-stroke: transparent; }
+
+/* SearchField: warm pill holding the icon and a borderless text field. */
+.search-field {
+    -fx-background-color: #FFF2E8;
+    -fx-background-radius: 999;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-padding: 0 16 0 14;
+    -fx-min-height: 40;
+}
+.search-field:focus-within { -fx-border-color: -iwish-violet; }
+.search-field .text-field, .search-field .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8 0;
+    -fx-min-height: 0;
+}
+
+/* StateView */
+.state-view { -fx-padding: 32 24; }
+.state-error .card-title { -fx-text-fill: -iwish-error; }
