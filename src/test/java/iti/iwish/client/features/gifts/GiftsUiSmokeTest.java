@@ -27,8 +27,17 @@ class GiftsUiSmokeTest {
     @Test void loadsCompletedGiftAndPlaysBundledGreeting()throws Exception {
         assertNotNull(GiftsController.class.getResource("greeting.mp4"));
         var mediaRequests=new java.util.concurrent.atomic.AtomicInteger();
+        var failLookup=new java.util.concurrent.atomic.AtomicBoolean();
         HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         server.createContext("/api/gifts/1",e->{
+            if(failLookup.get()) {
+                byte[] error="{\"error\":{\"code\":\"DATABASE_UNAVAILABLE\",\"message\":\"Gift details are unavailable.\"}}".getBytes(StandardCharsets.UTF_8);
+                e.getResponseHeaders().set("Content-Type","application/json");
+                e.sendResponseHeaders(503,error.length);
+                e.getResponseBody().write(error);
+                e.close();
+                return;
+            }
             String json="""
                     {"id":"1","wishItemId":"4","wishName":"A fictional gift from your friends","recipientId":"1","completedAt":"2026-12-08T12:00:00Z",
                     "contributors":[{"id":"2","username":"friend","displayName":"Demo Friend"}],"videoStatus":"PENDING","canUploadVideo":true}
@@ -63,7 +72,20 @@ class GiftsUiSmokeTest {
                 Files.writeString(Path.of("target/f09-playback-result.txt"),status.isEmpty()?"JavaFX MediaPlayer ready; real MP4 played.":status);
                 if(status.isEmpty())assertNotNull(((MediaView)stage[0].getScene().lookup("#mediaView")).getMediaPlayer());
                 snapshot(stage[0],"target/f09-video-result.png");
+                var failed=new CountDownLatch(1);
+                failLookup.set(true);
+                Scene scene=stage[0].getScene();
+                var failedStatus=(Label)scene.lookup("#status");
+                failedStatus.textProperty().addListener((o,a,b)->{if(b.equals("Gift details are unavailable."))failed.countDown();});
+                ((Button)scene.lookup("#refreshButton")).fire();
+                assertFalse(scene.lookup("#giftDetails").isVisible());
+                assertFalse(scene.lookup("#videoPane").isVisible());
                 assertEquals(0,mediaRequests.get());
+                assertTrue(failed.await(15,TimeUnit.SECONDS));
+                Scene failedScene=stage[0].getScene();
+                    assertFalse(failedScene.lookup("#giftDetails").isVisible());
+                    assertFalse(failedScene.lookup("#videoPane").isVisible());
+                assertFalse(((Button)failedScene.lookup("#refreshButton")).isDisabled());
             });
         }finally{fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});Platform.exit();server.stop(0);}
     }
