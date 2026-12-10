@@ -72,21 +72,25 @@ class GiftsUiSmokeTest {
                 Files.writeString(Path.of("target/f09-playback-result.txt"),status.isEmpty()?"JavaFX MediaPlayer ready; real MP4 played.":status);
                 if(status.isEmpty())assertNotNull(((MediaView)stage[0].getScene().lookup("#mediaView")).getMediaPlayer());
                 snapshot(stage[0],"target/f09-video-result.png");
-                var failed=new CountDownLatch(1);
-                failLookup.set(true);
+            });
+            var failed=new CountDownLatch(1);
+            failLookup.set(true);
+            fx(()->{
                 Scene scene=stage[0].getScene();
-                var failedStatus=(Label)scene.lookup("#status");
-                failedStatus.textProperty().addListener((o,a,b)->{if(b.equals("Gift details are unavailable."))failed.countDown();});
+                var status=(Label)scene.lookup("#status");
+                status.textProperty().addListener((o,a,b)->{if(b.equals("Gift details are unavailable."))failed.countDown();});
                 ((Button)scene.lookup("#refreshButton")).fire();
                 assertFalse(scene.lookup("#giftDetails").isVisible());
                 assertFalse(scene.lookup("#videoPane").isVisible());
-                assertEquals(0,mediaRequests.get());
-                assertTrue(failed.await(15,TimeUnit.SECONDS));
-                Scene failedScene=stage[0].getScene();
-                    assertFalse(failedScene.lookup("#giftDetails").isVisible());
-                    assertFalse(failedScene.lookup("#videoPane").isVisible());
-                assertFalse(((Button)failedScene.lookup("#refreshButton")).isDisabled());
             });
+            assertTrue(failed.await(15,TimeUnit.SECONDS));
+            fx(()->{
+                Scene scene=stage[0].getScene();
+                assertFalse(scene.lookup("#giftDetails").isVisible());
+                assertFalse(scene.lookup("#videoPane").isVisible());
+                assertFalse(((Button)scene.lookup("#refreshButton")).isDisabled());
+            });
+            assertEquals(0,mediaRequests.get());
         }finally{fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});Platform.exit();server.stop(0);}
     }
     private static void snapshot(Stage stage,String filename)throws Exception {
