@@ -20,6 +20,7 @@ public class GiftsController implements AutoCloseable {
     @FXML private Label contributors;
     @FXML private Label completed;
     @FXML private VBox videoPane;
+    @FXML private VBox giftDetails;
     @FXML private Label status;
     @FXML private Button refreshButton;
     @FXML private Button playButton;
@@ -36,7 +37,14 @@ public class GiftsController implements AutoCloseable {
     @FXML private void goBack(){if(!closed)back.run();}
     @FXML private void refresh() {
         if(closed)return;long revision=api.revision(),operation=++request;
-        disposeVideo();gift=null;videoPane.setVisible(false);videoPane.setManaged(false);busy(true);status.setText("Loading your gift…");
+        disposeVideo();
+        gift=null;
+        giftDetails.setVisible(false);
+        giftDetails.setManaged(false);
+        videoPane.setVisible(false);
+        videoPane.setManaged(false);
+        busy(true);
+        status.setText("Loading your gift…");
         try{api.find(giftId).whenComplete((value,error)->Platform.runLater(()->{
             if(stale(revision,operation))return;
             if(error!=null){busy(false);status.setText(message(error));return;}
@@ -48,6 +56,8 @@ public class GiftsController implements AutoCloseable {
         wishName.setText(value.wishName()==null?"Wish #"+value.wishItemId():value.wishName());
         contributors.setText("From "+value.contributors().stream().map(p->p.displayName()==null?p.username():p.displayName()).reduce((a,b)->a+", "+b).orElse("your contributing friends"));
         completed.setText("Completed "+value.completedAt());
+        giftDetails.setVisible(true);
+        giftDetails.setManaged(true);
         boolean recipient=api.isRecipient(value);
         videoPane.setVisible(recipient);
         videoPane.setManaged(recipient);
@@ -73,18 +83,28 @@ public class GiftsController implements AutoCloseable {
             localVideo=file;
             try {
                 Media media=new Media(file.toUri().toString());
-                player=new MediaPlayer(media);
-                mediaView.setMediaPlayer(player);
-                player.setOnError(this::playbackFailed);
-                media.setOnError(this::playbackFailed);
-                player.setOnReady(()->{
-                    if(stale(revision,operation)){disposeVideo();return;}
+                MediaPlayer activePlayer=new MediaPlayer(media);
+                player=activePlayer;
+                mediaView.setMediaPlayer(activePlayer);
+                Runnable onError=()->{
+                    if(!stale(revision,operation)&&player==activePlayer)playbackFailed();
+                };
+                activePlayer.setOnError(onError);
+                media.setOnError(onError);
+                activePlayer.setOnReady(()->{
+                    if(stale(revision,operation)||player!=activePlayer)return;
                     busy(false);
                     status.setText("");
                     playButton.setText("Pause greeting");
-                    player.play();
+                    activePlayer.play();
                 });
-                player.setOnEndOfMedia(()->{if(player!=null){player.pause();player.seek(Duration.ZERO);playButton.setText("Play again");}});
+                activePlayer.setOnEndOfMedia(()->{
+                    if(stale(revision,operation)||player!=activePlayer)return;
+                    activePlayer.pause();
+                    activePlayer.seek(Duration.ZERO);
+                    playButton.setText("Play again");
+                });
+                if(activePlayer.getError()!=null||media.getError()!=null)onError.run();
             }catch(RuntimeException invalid){playbackFailed();}
         }));
     }
@@ -107,7 +127,16 @@ public class GiftsController implements AutoCloseable {
     }
     @FXML private void stopVideo(){disposeVideo();busy(false);status.setText("");}
     private void disposeVideo() {
-        if(player!=null){player.setOnReady(null);player.setOnError(null);player.stop();player.dispose();player=null;}
+        if(player!=null) {
+            MediaPlayer previous=player;
+            player=null;
+            previous.setOnReady(null);
+            previous.setOnError(null);
+            previous.setOnEndOfMedia(null);
+            previous.getMedia().setOnError(null);
+            previous.stop();
+            previous.dispose();
+        }
         if(mediaView!=null)mediaView.setMediaPlayer(null);
         if(localVideo!=null){delete(localVideo);localVideo=null;}
         if(playButton!=null)playButton.setText("Play greeting");

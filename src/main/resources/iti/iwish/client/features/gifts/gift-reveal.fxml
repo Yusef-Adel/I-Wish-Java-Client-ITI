@@ -6,11 +6,13 @@
  fx:controller="iti.iwish.client.features.gifts.GiftsController" fitToWidth="true" hbarPolicy="NEVER">
  <VBox styleClass="page" spacing="24">
   <Button text="Back to notifications" onAction="#goBack"/>
-  <Label text="Surprise! Your gift is ready" styleClass="title" wrapText="true"/>
-  <VBox styleClass="wish-card" spacing="16">
-   <Label fx:id="wishName" styleClass="section-title" wrapText="true"/>
-   <Label fx:id="contributors" text="Loading contributors…" wrapText="true"/>
-   <Label fx:id="completed" styleClass="muted" wrapText="true"/>
+  <VBox fx:id="giftDetails" spacing="24" visible="false" managed="false">
+   <Label text="Surprise! Your gift is ready" styleClass="title" wrapText="true"/>
+   <VBox styleClass="wish-card" spacing="16">
+    <Label fx:id="wishName" styleClass="section-title" wrapText="true"/>
+    <Label fx:id="contributors" wrapText="true"/>
+    <Label fx:id="completed" styleClass="muted" wrapText="true"/>
+   </VBox>
   </VBox>
   <VBox fx:id="videoPane" styleClass="surface" spacing="16" visible="false" managed="false">
    <Label text="A greeting for your gift" styleClass="card-title" wrapText="true"/>
