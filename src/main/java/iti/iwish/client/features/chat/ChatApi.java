@@ -4,20 +4,22 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import iti.iwish.client.common.auth.ClientSession;
 import iti.iwish.client.common.http.ApiClient;
+import iti.iwish.client.common.http.ApiException;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * HTTP mapping for direct chat (F10/F12), following server docs/HTTP_API.md "Chat and saved history".
- * The server address and bearer token are supplied by the caller; once F01's ClientSession is on Dev,
- * pass session::serverUrl and () -> session.token().orElse(null).
+ * Each request takes one atomic ClientSession snapshot (origin + token), clears the session on 401 and
+ * cancels if the session changed meanwhile, per F01_F09_INTEGRATION.md.
  */
 public class ChatApi {
     public static final int MAX_BODY_CODE_POINTS = 2000;
@@ -25,13 +27,11 @@ public class ChatApi {
     private static final String CLIENT_MESSAGE_ID = "[A-Za-z0-9_-]{1,64}";
 
     private final ApiClient http;
-    private final Supplier<String> serverUrl;
-    private final Supplier<String> token;
+    private final ClientSession session;
 
-    public ChatApi(ApiClient http, Supplier<String> serverUrl, Supplier<String> token) {
+    public ChatApi(ApiClient http, ClientSession session) {
         this.http = Objects.requireNonNull(http);
-        this.serverUrl = Objects.requireNonNull(serverUrl);
-        this.token = Objects.requireNonNull(token);
+        this.session = Objects.requireNonNull(session);
     }
 
     /** One page of the caller's conversations. Secret (item) conversations are skipped: not part of this screen. */
@@ -87,14 +87,16 @@ public class ChatApi {
 
     private <T> CompletableFuture<T> send(String method, String path, String json, int expectedStatus,
             Function<String, T> mapper) {
-        String bearer = token.get();
-        if (bearer == null || bearer.isBlank()) {
-            return CompletableFuture.failedFuture(new ChatApiException(401, "UNAUTHENTICATED", "Sign in to see your messages."));
+        var auth = session.snapshot().orElse(null);
+        if (auth == null) {
+            return CompletableFuture.failedFuture(new ApiException(401, "UNAUTHENTICATED", "Sign in to see your messages."));
         }
-        return http.request(serverUrl.get(), path, method, json, bearer, null).thenApply(response -> {
+        return http.request(auth.serverUrl(), path, method, json, auth.token(), null).thenApply(response -> {
+            if (response.statusCode() == 401) session.clearIfToken(auth.serverUrl(), auth.token());
+            if (session.revision() != auth.revision()) throw new CancellationException("Session changed");
             boolean ok = expectedStatus < 0 ? response.statusCode() == 200 || response.statusCode() == 201
                     : response.statusCode() == expectedStatus;
-            if (!ok) throw ChatApiException.fromResponse(response);
+            if (!ok) throw ApiException.fromResponse(response);
             try {
                 return mapper.apply(response.body());
             } catch (RuntimeException malformed) {
@@ -103,8 +105,8 @@ public class ChatApi {
         });
     }
 
-    private static ChatApiException unexpected(HttpResponse<String> response) {
-        return new ChatApiException(response.statusCode(), "UNEXPECTED_RESPONSE",
+    private static ApiException unexpected(HttpResponse<String> response) {
+        return new ApiException(response.statusCode(), "UNEXPECTED_RESPONSE",
                 "The server returned an unexpected response (HTTP " + response.statusCode() + ").");
     }
 

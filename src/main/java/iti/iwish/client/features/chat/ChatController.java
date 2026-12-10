@@ -4,6 +4,8 @@ import iti.iwish.client.common.components.StateView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import iti.iwish.client.common.http.ApiException;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import javafx.animation.Animation;
@@ -64,7 +66,7 @@ public class ChatController implements AutoCloseable {
         threadState.showLoading("Opening your chat with " + friend.displayName() + "…");
         try {
             api.openDirect(friend.id()).whenComplete((conversation, error) -> Platform.runLater(() -> {
-                if (stale(current)) return;
+                if (stale(current) || sessionChanged(error)) return;
                 if (error != null) {
                     threadState.showError(message(error), () -> openChatWith(friend));
                     return;
@@ -97,7 +99,7 @@ public class ChatController implements AutoCloseable {
         composer.setDisable(true);
 
         loadHistory(conversation.id(), null, new ArrayList<>()).whenComplete((messages, error) -> Platform.runLater(() -> {
-            if (stale(current)) return;
+            if (stale(current) || sessionChanged(error)) return;
             if (error != null) {
                 threadState.showError(message(error), () -> openConversation(conversation));
                 return;
@@ -122,7 +124,7 @@ public class ChatController implements AutoCloseable {
         conversationList.showLoading();
         try {
             loadAllConversations(null, new ArrayList<>()).whenComplete((conversations, error) -> Platform.runLater(() -> {
-                if (closed) return;
+                if (closed || sessionChanged(error)) return;
                 if (error != null) {
                     conversationList.showError(message(error), this::loadConversations);
                     return;
@@ -162,7 +164,7 @@ public class ChatController implements AutoCloseable {
         String conversationId = open.id();
         api.messages(conversationId, thread.lastMessageId()).whenComplete((page, error) -> Platform.runLater(() -> {
             polling = false;
-            if (stale(current)) return;
+            if (stale(current) || sessionChanged(error)) return;
             if (error != null) {
                 if (isAccessLost(error)) {
                     poller.stop();
@@ -188,10 +190,10 @@ public class ChatController implements AutoCloseable {
         composer.setSending(true);
         try {
             api.send(open.id(), pendingClientId, body).whenComplete((saved, error) -> Platform.runLater(() -> {
-                if (stale(current)) return;
+                if (stale(current) || sessionChanged(error)) return;
                 composer.setSending(false);
                 if (error != null) {
-                    if (unwrap(error) instanceof ChatApiException api && "IDEMPOTENCY_CONFLICT".equals(api.code())) {
+                    if (unwrap(error) instanceof ApiException api && "IDEMPOTENCY_CONFLICT".equals(api.code())) {
                         pendingBody = null;
                     }
                     composer.showError(message(error));
@@ -247,9 +249,14 @@ public class ChatController implements AutoCloseable {
         return closed || expectedGeneration != generation;
     }
 
+    /** A response from a sign-out or replaced session: the application is already showing login. */
+    private static boolean sessionChanged(Throwable error) {
+        return error != null && unwrap(error) instanceof CancellationException;
+    }
+
     private static boolean isAccessLost(Throwable error) {
         Throwable cause = unwrap(error);
-        return cause instanceof ChatApiException api && (api.status() == 401 || api.status() == 403 || api.status() == 404);
+        return cause instanceof ApiException api && (api.status() == 401 || api.status() == 403 || api.status() == 404);
     }
 
     private static Throwable unwrap(Throwable error) {
@@ -259,7 +266,7 @@ public class ChatController implements AutoCloseable {
 
     static String message(Throwable error) {
         Throwable cause = unwrap(error);
-        if (cause instanceof ChatApiException api) {
+        if (cause instanceof ApiException api) {
             return switch (api.status()) {
                 case 401 -> "Your session has ended. Sign in again to keep chatting.";
                 case 403, 404 -> "This conversation isn't available. You may no longer be friends.";

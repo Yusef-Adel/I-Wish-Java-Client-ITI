@@ -26,7 +26,8 @@ import java.util.regex.Pattern;
  * It is never started by ClientApplication and must not be registered in the real app.
  */
 public final class ChatPreviewServer implements AutoCloseable {
-    public static final String TOKEN = "preview-only-token";
+    /** 43 characters, the shape of a real session token, so the preview can use a real ClientSession. */
+    public static final String TOKEN = "preview_only_token_not_a_real_session_00000";
     public static final ChatUser YOU = new ChatUser("1", "you_preview", "You");
     public static final ChatUser OMAR = new ChatUser("2", "omar", "Omar Khaled");
     public static final Conversation FIRST_CONVERSATION = new Conversation("15", OMAR);

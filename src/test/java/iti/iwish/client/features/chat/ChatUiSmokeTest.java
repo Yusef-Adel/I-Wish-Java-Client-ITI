@@ -29,13 +29,13 @@ class ChatUiSmokeTest {
         startToolkit();
         ChatPreviewServer server = new ChatPreviewServer(true);
         ApiClient http = new ApiClient();
-        ChatController controller = new ChatController(new ChatApi(http, server::origin, () -> ChatPreviewServer.TOKEN),
+        ChatController controller = new ChatController(new ChatApi(http, ChatPreviewApplication.previewSession(server)),
                 ChatPreviewServer.YOU.id());
         Stage[] stage = new Stage[1];
         try {
             onFx(() -> {
                 stage[0] = new Stage();
-                Scene scene = new Scene(ChatPreviewApplication.load(controller), 1280, 800);
+                Scene scene = new Scene(ChatPreviewApplication.page(ChatPreviewApplication.load(controller)), 1280, 800);
                 AppTheme.apply(scene);
                 stage[0].setScene(scene);
                 stage[0].show();

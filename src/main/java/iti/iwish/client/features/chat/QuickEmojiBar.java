@@ -8,7 +8,7 @@ import javafx.scene.layout.HBox;
 
 /** The row of quick gift emojis that the composer's smiley button opens. Inserts plain text. */
 public class QuickEmojiBar extends HBox {
-    static final List<String> EMOJIS = List.of("🎁", "🎉", "✨", "🥳", "💛", "👏");
+    static final List<String> EMOJIS = List.of("🎁", "🎉", "✨", "😊", "💛", "👏");
     private Consumer<String> onPick = emoji -> {};
 
     public QuickEmojiBar() {

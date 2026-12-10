@@ -1,6 +1,6 @@
 /* Chat layout and the Messages design's details (AI Studio i-Wish reference, MessagesScreen).
    Colors, type, base buttons and fields come from common/styles/app.css. */
-.chat-page { -fx-padding: 28; -fx-spacing: 16; }
+.chat-page { -fx-spacing: 16; }
 
 /* Panels: white, 32px corners, beige border, soft plum shadow. */
 .conversation-panel, .chat-panel {
@@ -11,7 +11,6 @@
     -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.07), 28, 0, 0, 10);
 }
 .conversation-panel { -fx-padding: 16; }
-.conversation-heading { -fx-padding: 0 4; }
 
 /* Scroll areas sit on white cards here, not on the page canvas. */
 .conversation-scroller, .conversation-scroller > .viewport,

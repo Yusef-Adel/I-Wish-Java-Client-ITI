@@ -6,6 +6,8 @@ import iti.iwish.client.common.navigation.AppShellController;
 import iti.iwish.client.common.styles.AppTheme;
 import iti.iwish.client.features.accounts.AccountsApi;
 import iti.iwish.client.features.accounts.AccountsController;
+import iti.iwish.client.features.chat.ChatApi;
+import iti.iwish.client.features.chat.ChatController;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
 import iti.iwish.client.features.gifts.GiftsApi;
@@ -78,6 +80,7 @@ public class ClientApplication extends Application {
         shell = controller;
         scene.setRoot(root);
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
+        shell.addNavigation("Messages", () -> navigate(this::showMessages));
         showNotifications();
     }
 
@@ -86,6 +89,13 @@ public class ClientApplication extends Application {
         NotificationsController controller = new NotificationsController(new NotificationsApi(apiClient, session),
                 giftId -> navigate(() -> showGift(giftId)));
         openFeature("Notifications", load("features/notifications/notifications.fxml", controller), controller);
+    }
+
+    private void showMessages() throws IOException {
+        var snapshot = session.snapshot();
+        if (snapshot.isEmpty()) { showAccounts(); return; }
+        ChatController controller = new ChatController(new ChatApi(apiClient, session), snapshot.orElseThrow().user().id());
+        openFeature("Messages", load("features/chat/chat.fxml", controller), controller);
     }
 
     private void showGift(String giftId) throws IOException {

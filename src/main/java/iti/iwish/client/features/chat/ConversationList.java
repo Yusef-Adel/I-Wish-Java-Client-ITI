@@ -5,13 +5,15 @@ import iti.iwish.client.common.components.StateView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Left panel: "Messages", Search chats, and the friends you have conversations with. */
+/**
+ * Left panel: Search chats and the friends you have conversations with. The page title ("Messages")
+ * belongs to whoever hosts the screen: the app shell, or the preview window.
+ */
 public class ConversationList extends VBox {
     private final VBox rows = new VBox(8);
     private final ToggleGroup group = new ToggleGroup();
@@ -26,9 +28,6 @@ public class ConversationList extends VBox {
         getStyleClass().add("conversation-panel");
         setSpacing(16);
 
-        Label heading = new Label("Messages");
-        heading.getStyleClass().addAll("section-title", "conversation-heading");
-
         scroller.setFitToWidth(true);
         scroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroller.getStyleClass().add("conversation-scroller");
@@ -42,7 +41,7 @@ public class ConversationList extends VBox {
         });
         search.textProperty().addListener((observable, oldValue, query) -> applyFilter());
 
-        getChildren().addAll(heading, search, state, scroller);
+        getChildren().addAll(search, state, scroller);
     }
 
     public void setOnSelect(Consumer<Conversation> handler) {
