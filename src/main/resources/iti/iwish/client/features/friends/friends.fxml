@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="iti.iwish.client.features.friends.FriendsController"
+      stylesheets="@friends.css"
+      styleClass="friends-page"
+      spacing="18">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- Page Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+
+        <VBox spacing="4">
+            <Label text="Friends" styleClass="page-title"/>
+            <Label text="People you wish with"
+                   styleClass="page-subtitle"/>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <TextField fx:id="friendSearchField"
+                   promptText="Find a friend by username"
+                   onAction="#handleSearch"
+                   styleClass="search-field"
+                   prefWidth="210"/>
+
+        <Button text="+ Add friend"
+                onAction="#handleAddFriend"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <!-- Main Content -->
+    <ScrollPane fitToWidth="true"
+                hbarPolicy="NEVER"
+                vbarPolicy="AS_NEEDED"
+                VBox.vgrow="ALWAYS"
+                styleClass="friends-scroll">
+
+        <content>
+            <VBox spacing="22">
+
+                <padding>
+                    <Insets top="4" right="4" bottom="12" left="4"/>
+                </padding>
+
+                <!-- Friend Requests Section -->
+                <VBox spacing="12">
+
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Friend requests"
+                               styleClass="section-title"/>
+
+                        <Label fx:id="requestCount"
+                               text="0"
+                               styleClass="count-badge"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Button text="Refresh"
+                                onAction="#handleRefresh"
+                                styleClass="text-button"/>
+                    </HBox>
+
+                    <!-- Incoming requests are displayed here -->
+                    <VBox fx:id="incomingRequests"
+                          spacing="10"/>
+
+                    <Label fx:id="noRequestsMessage"
+                           text="No new friend requests"
+                           styleClass="empty-hint"
+                           visible="false"
+                           managed="false"/>
+
+                </VBox>
+
+                <!-- My Friends Section -->
+                <VBox spacing="12">
+
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="My friends"
+                               styleClass="section-title"/>
+
+                        <Label fx:id="friendsCount"
+                               text="0"
+                               styleClass="count-badge"/>
+                    </HBox>
+
+                    <!-- Friends cards are added dynamically -->
+                    <GridPane fx:id="friendsGrid"
+                              hgap="12"
+                              vgap="12"
+                              styleClass="friends-grid"/>
+
+                    <VBox fx:id="emptyFriendsState"
+                          alignment="CENTER"
+                          spacing="10"
+                          visible="false"
+                          managed="false"
+                          styleClass="empty-state">
+
+                        <Label text="🎁"
+                               styleClass="empty-illustration"/>
+
+                        <Label text="No friends yet!"
+                               styleClass="state-title"/>
+
+                        <Label text="Add a friend and start wishing together."
+                               styleClass="state-message"
+                               wrapText="true"/>
+
+                        <Button text="Add your first friend"
+                                onAction="#handleAddFriend"
+                                styleClass="primary-button"/>
+
+                    </VBox>
+
+                </VBox>
+
+                <!-- Loading State -->
+                <HBox fx:id="loadingState"
+                      alignment="CENTER"
+                      spacing="10"
+                      visible="false"
+                      managed="false">
+
+                    <ProgressIndicator prefWidth="24"
+                                       prefHeight="24"/>
+
+                    <Label text="Loading your friends..."
+                           styleClass="state-message"/>
+                </HBox>
+
+                <!-- Error State -->
+                <VBox fx:id="errorState"
+                      alignment="CENTER"
+                      spacing="8"
+                      visible="false"
+                      managed="false">
+
+                    <Label text="Something went wrong"
+                           styleClass="state-title"/>
+
+                    <Label fx:id="errorMessage"
+                           text="Please try again."
+                           styleClass="state-message"
+                           wrapText="true"/>
+
+                    <Button text="Try again"
+                            onAction="#handleRefresh"
+                            styleClass="primary-button"/>
+                </VBox>
+
+            </VBox>
+        </content>
+    </ScrollPane>
+
+</VBox>

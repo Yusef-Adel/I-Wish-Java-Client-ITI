@@ -1,0 +1,304 @@
+.friends-page {
+    -fx-background-color: #FFF8F2;
+    -fx-font-family: "Commissioner";
+}
+
+.friends-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.friends-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.friends-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+}
+
+.friends-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #E5DAD2;
+    -fx-background-radius: 10;
+}
+
+/* =========================
+   Headings
+   ========================= */
+
+.page-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.page-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8B8190;
+}
+
+.section-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.count-badge {
+    -fx-background-color: #E9DFFF;
+    -fx-background-radius: 20;
+    -fx-padding: 3 7 3 7;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7B4DFF;
+}
+
+.empty-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9B909E;
+}
+
+/* =========================
+   Search Field
+   ========================= */
+
+.search-field {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 20;
+    -fx-border-color: #EEE5DE;
+    -fx-border-radius: 20;
+    -fx-padding: 8 13 8 13;
+    -fx-font-size: 11px;
+    -fx-prompt-text-fill: #A69BA8;
+}
+
+.search-field:focused {
+    -fx-border-color: #7B4DFF;
+    -fx-border-width: 1.2;
+}
+
+/* =========================
+   Buttons
+   ========================= */
+
+.primary-button {
+    -fx-background-color: #FF6B4A;
+    -fx-background-radius: 20;
+    -fx-padding: 9 17 9 17;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #F45B3B;
+}
+
+.secondary-button {
+    -fx-background-color: #F0E9FF;
+    -fx-background-radius: 20;
+    -fx-padding: 8 14 8 14;
+    -fx-text-fill: #7B4DFF;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+
+.text-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #7B4DFF;
+    -fx-font-size: 10px;
+    -fx-cursor: hand;
+}
+
+.accept-button {
+    -fx-background-color: #FF6B4A;
+    -fx-background-radius: 16;
+    -fx-padding: 6 14 6 14;
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.decline-button {
+    -fx-background-color: transparent;
+    -fx-padding: 6 12 6 12;
+    -fx-text-fill: #625767;
+    -fx-font-size: 10px;
+    -fx-cursor: hand;
+}
+
+.remove-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #FF6B4A;
+    -fx-font-size: 10px;
+    -fx-cursor: hand;
+}
+
+/* =========================
+   Friend Request Cards
+   ========================= */
+
+.request-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 14;
+    -fx-padding: 10 14 10 14;
+}
+
+.request-card:hover {
+    -fx-effect: dropshadow(gaussian, #E7DAD0, 8, 0.12, 0, 2);
+}
+
+.request-name {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.request-description {
+    -fx-font-size: 9px;
+    -fx-text-fill: #8B8190;
+}
+
+/* =========================
+   Friend Cards
+   ========================= */
+
+.friends-grid {
+    -fx-background-color: transparent;
+}
+
+.friend-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 14;
+    -fx-padding: 12;
+}
+
+.friend-card:hover {
+    -fx-effect: dropshadow(gaussian, #E7DAD0, 9, 0.14, 0, 3);
+}
+
+.friend-name {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.friend-birthday {
+    -fx-font-size: 9px;
+    -fx-text-fill: #8B8190;
+}
+
+.friend-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: #7B4DFF;
+    -fx-font-size: 9px;
+    -fx-cursor: hand;
+}
+
+.friend-icon-button {
+    -fx-background-color: #FFF3EC;
+    -fx-background-radius: 50;
+    -fx-min-width: 27;
+    -fx-min-height: 27;
+    -fx-max-width: 27;
+    -fx-max-height: 27;
+    -fx-cursor: hand;
+}
+
+/* =========================
+   Avatars
+   ========================= */
+
+.avatar {
+    -fx-background-radius: 50;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-alignment: center;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.avatar-coral {
+    -fx-background-color: #FFE0D7;
+}
+
+.avatar-yellow {
+    -fx-background-color: #FFF0B8;
+}
+
+.avatar-violet {
+    -fx-background-color: #E9DFFF;
+}
+
+.avatar-mint {
+    -fx-background-color: #D7F8EC;
+}
+
+/* =========================
+   States
+   ========================= */
+
+.empty-state {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-padding: 28;
+}
+
+.empty-illustration {
+    -fx-font-size: 35px;
+}
+
+.state-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.state-message {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8B8190;
+}
+
+/* =========================
+   Dialogs
+   ========================= */
+
+.dialog-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 18;
+    -fx-padding: 22;
+}
+
+.dialog-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.dialog-description {
+    -fx-font-size: 10px;
+    -fx-text-fill: #8B8190;
+}
+
+.dialog-close-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8B8190;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
