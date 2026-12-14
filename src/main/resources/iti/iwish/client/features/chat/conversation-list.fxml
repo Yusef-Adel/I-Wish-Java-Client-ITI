@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.VBox?>
+<?import iti.iwish.client.common.components.SearchField?>
+<?import iti.iwish.client.common.components.StateView?>
+
+<fx:root type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="conversation-panel" spacing="16">
+    <SearchField fx:id="search" prompt="Search chats"/>
+    <StateView fx:id="state" VBox.vgrow="ALWAYS"/>
+    <ScrollPane fx:id="scroller" styleClass="conversation-scroller" fitToWidth="true" hbarPolicy="NEVER"
+                VBox.vgrow="ALWAYS">
+        <content>
+            <VBox fx:id="rows" spacing="8"/>
+        </content>
+    </ScrollPane>
+</fx:root>

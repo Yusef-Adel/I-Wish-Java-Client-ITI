@@ -1,76 +1,31 @@
 package iti.iwish.client.features.chat;
 
-import iti.iwish.client.common.components.Icon;
+import iti.iwish.client.common.components.FxmlComponent;
 import java.util.function.Consumer;
-import javafx.geometry.Pos;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/**
- * Message bar from the design: smiley button (opens quick emojis), a rounded one-line field and a round
- * coral send button. Enter sends. The text stays until the owner calls {@link #clear()} after a confirmed save.
- */
 public class MessageComposer extends VBox {
-    private final TextField input = new TextField();
-    private final Button sendButton = new Button();
-    private final Button emojiButton = new Button();
-    private final QuickEmojiBar emojis = new QuickEmojiBar();
-    private final Label counter = new Label();
-    private final Label feedback = new Label();
+    @FXML private TextField input;
+    @FXML private Button sendButton;
+    @FXML private Button emojiButton;
+    @FXML private QuickEmojiBar emojis;
+    @FXML private HBox meta;
+    @FXML private Label counter;
+    @FXML private Label feedback;
     private Consumer<String> onSend = text -> {};
     private boolean sending;
 
     public MessageComposer() {
-        getStyleClass().add("composer-area");
-        setSpacing(8);
-
-        emojiButton.setGraphic(Icon.smile(20));
-        emojiButton.getStyleClass().setAll("button", "composer-icon-button");
-        emojiButton.setAccessibleText("Insert emoji");
-        emojiButton.setTooltip(new Tooltip("Emoji"));
-        emojiButton.setOnAction(event -> {
-            emojis.setOpen(!emojis.isOpen());
-            input.requestFocus();
-        });
+        FxmlComponent.load(this, "message-composer.fxml");
         emojis.setOnPick(this::insert);
-
-        input.setPromptText("Write a message");
-        input.setAccessibleText("Write a message");
-        input.getStyleClass().add("composer-input");
-        input.setOnAction(event -> submit());
         input.textProperty().addListener((observable, oldValue, value) -> refresh());
-        HBox.setHgrow(input, Priority.ALWAYS);
-
-        HBox field = new HBox(4, emojiButton, input);
-        field.getStyleClass().add("composer-field");
-        field.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(field, Priority.ALWAYS);
-
-        sendButton.setGraphic(Icon.send(20));
-        sendButton.getStyleClass().setAll("button", "send-button");
-        sendButton.setAccessibleText("Send message");
-        sendButton.setTooltip(new Tooltip("Send"));
-        sendButton.setOnAction(event -> submit());
-
-        HBox bar = new HBox(8, field, sendButton);
-        bar.setAlignment(Pos.CENTER);
-
-        counter.getStyleClass().add("composer-counter");
-        feedback.getStyleClass().add("error-text");
-        feedback.setWrapText(true);
-        feedback.setMaxWidth(Double.MAX_VALUE);
-        HBox meta = new HBox(12, feedback, counter);
-        HBox.setHgrow(feedback, Priority.ALWAYS);
-        meta.setAlignment(Pos.CENTER_RIGHT);
         meta.managedProperty().bind(feedback.textProperty().isNotEmpty().or(counter.visibleProperty()));
         meta.visibleProperty().bind(meta.managedProperty());
-
-        getChildren().addAll(emojis, bar, meta);
         refresh();
     }
 
@@ -78,7 +33,6 @@ public class MessageComposer extends VBox {
         onSend = handler == null ? text -> {} : handler;
     }
 
-    /** While sending, keep the text but block a second submit. */
     public void setSending(boolean value) {
         sending = value;
         input.setEditable(!value);
@@ -112,12 +66,19 @@ public class MessageComposer extends VBox {
     Button emojiControl() { return emojiButton; }
     QuickEmojiBar emojiBar() { return emojis; }
 
+    @FXML
+    private void toggleEmojis() {
+        emojis.setOpen(!emojis.isOpen());
+        input.requestFocus();
+    }
+
     private void insert(String emoji) {
         if (!input.isEditable()) return;
         input.insertText(input.getCaretPosition(), emoji);
         input.requestFocus();
     }
 
+    @FXML
     private void submit() {
         if (sendButton.isDisabled()) return;
         try {

@@ -1,47 +1,34 @@
 package iti.iwish.client.features.chat;
 
+import iti.iwish.client.common.components.FxmlComponent;
 import iti.iwish.client.common.components.SearchField;
 import iti.iwish.client.common.components.StateView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import javafx.fxml.FXML;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/**
- * Left panel: Search chats and the friends you have conversations with. The page title ("Messages")
- * belongs to whoever hosts the screen: the app shell, or the preview window.
- */
 public class ConversationList extends VBox {
-    private final VBox rows = new VBox(8);
     private final ToggleGroup group = new ToggleGroup();
-    private final StateView state = new StateView();
-    private final ScrollPane scroller = new ScrollPane(rows);
-    private final SearchField search = new SearchField("Search chats");
+    @FXML private VBox rows;
+    @FXML private StateView state;
+    @FXML private ScrollPane scroller;
+    @FXML private SearchField search;
     private final List<ConversationRow> allRows = new ArrayList<>();
     private Consumer<Conversation> onSelect = conversation -> {};
     private boolean muted;
 
     public ConversationList() {
-        getStyleClass().add("conversation-panel");
-        setSpacing(16);
+        FxmlComponent.load(this, "conversation-list.fxml");
 
-        scroller.setFitToWidth(true);
-        scroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroller.getStyleClass().add("conversation-scroller");
-        VBox.setVgrow(scroller, Priority.ALWAYS);
-        VBox.setVgrow(state, Priority.ALWAYS);
-
-        // Selecting the open row again must not deselect it.
         group.selectedToggleProperty().addListener((observable, previous, selected) -> {
             if (selected == null && previous != null) group.selectToggle(previous);
             else if (!muted && selected instanceof ConversationRow row && selected != previous) onSelect.accept(row.conversation());
         });
         search.textProperty().addListener((observable, oldValue, query) -> applyFilter());
-
-        getChildren().addAll(search, state, scroller);
     }
 
     public void setOnSelect(Consumer<Conversation> handler) {
@@ -66,7 +53,6 @@ public class ConversationList extends VBox {
         applyFilter();
     }
 
-    /** Adds a conversation that was just opened from elsewhere, if the list doesn't have it yet. */
     public void addIfMissing(Conversation conversation) {
         if (allRows.stream().noneMatch(row -> row.conversation().id().equals(conversation.id()))) {
             addRow(conversation);
@@ -74,7 +60,6 @@ public class ConversationList extends VBox {
         }
     }
 
-    /** Marks a row as open without firing the selection handler again. */
     public void select(String conversationId) {
         muted = true;
         try {

@@ -1,27 +1,17 @@
 package iti.iwish.client.features.chat;
 
-import java.util.List;
+import iti.iwish.client.common.components.FxmlComponent;
 import java.util.function.Consumer;
-import javafx.geometry.Pos;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 
-/** The row of quick gift emojis that the composer's smiley button opens. Inserts plain text. */
 public class QuickEmojiBar extends HBox {
-    static final List<String> EMOJIS = List.of("🎁", "🎉", "✨", "😊", "💛", "👏");
     private Consumer<String> onPick = emoji -> {};
 
     public QuickEmojiBar() {
-        getStyleClass().add("quick-emoji-bar");
-        setSpacing(6);
-        setAlignment(Pos.CENTER_LEFT);
-        for (String emoji : EMOJIS) {
-            Button button = new Button(emoji);
-            button.getStyleClass().setAll("button", "emoji-button");
-            button.setAccessibleText("Insert " + emoji);
-            button.setOnAction(event -> onPick.accept(emoji));
-            getChildren().add(button);
-        }
+        FxmlComponent.load(this, "quick-emoji-bar.fxml");
         setOpen(false);
     }
 
@@ -36,5 +26,10 @@ public class QuickEmojiBar extends HBox {
     public void setOpen(boolean open) {
         setVisible(open);
         setManaged(open);
+    }
+
+    @FXML
+    private void pick(ActionEvent event) {
+        onPick.accept(((Button) event.getSource()).getText());
     }
 }

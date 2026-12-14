@@ -1,22 +1,20 @@
 package iti.iwish.client.features.chat;
 
+import iti.iwish.client.common.components.FxmlComponent;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import javafx.geometry.Pos;
+import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 
-/** Small centered pill between days in the history: "Today", "Yesterday" or "Mon 7 Dec". */
 public class DayDivider extends HBox {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
+    @FXML private Label label;
 
     public DayDivider(LocalDate day, LocalDate today) {
-        getStyleClass().add("day-divider");
-        setAlignment(Pos.CENTER);
-        Label label = new Label(textFor(day, today));
-        label.getStyleClass().add("day-pill");
-        getChildren().add(label);
+        FxmlComponent.load(this, "day-divider.fxml");
+        label.setText(textFor(day, today));
     }
 
     static String textFor(LocalDate day, LocalDate today) {

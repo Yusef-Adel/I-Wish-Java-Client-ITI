@@ -1,36 +1,19 @@
 package iti.iwish.client.common.components;
 
-import javafx.geometry.Pos;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.VBox;
 
-/**
- * One place for the loading, empty and error-with-retry states every screen needs.
- * Call {@link #hide()} once real content is showing; hidden means not managed, so it takes no space.
- */
 public class StateView extends VBox {
-    private final ProgressIndicator spinner = new ProgressIndicator();
-    private final Label title = new Label();
-    private final Label detail = new Label();
-    private final Button action = new Button();
+    @FXML private ProgressIndicator spinner;
+    @FXML private Label title;
+    @FXML private Label detail;
+    @FXML private Button action;
 
     public StateView() {
-        getStyleClass().add("state-view");
-        getStylesheets().add(ComponentStyles.url());
-        setAlignment(Pos.CENTER);
-        setSpacing(12);
-        spinner.setMaxSize(36, 36);
-        title.getStyleClass().add("card-title");
-        detail.getStyleClass().add("muted");
-        for (Label label : new Label[]{title, detail}) {
-            label.setWrapText(true);
-            label.setMaxWidth(420);
-            label.setAlignment(Pos.CENTER);
-            label.setStyle("-fx-text-alignment: center;");
-        }
-        getChildren().addAll(spinner, title, detail, action);
+        FxmlComponent.load(this, "state-view.fxml");
         hide();
     }
 
@@ -46,7 +29,6 @@ public class StateView extends VBox {
         show(false, heading, explanation, actionText, onAction);
     }
 
-    /** Error copy should say what failed; the retry keeps the user on the same screen. */
     public void showError(String message, Runnable retry) {
         show(false, "Something went wrong", message, retry == null ? null : "Try again", retry);
         getStyleClass().add("state-error");

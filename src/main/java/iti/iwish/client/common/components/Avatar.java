@@ -2,35 +2,28 @@ package iti.iwish.client.common.components;
 
 import java.util.Locale;
 import java.util.Objects;
-import javafx.scene.AccessibleRole;
+import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
-/**
- * Round initials badge for a person, in the design's pastel tones. The tone is picked from the
- * username so the same person always looks the same across screens. Pair it with visible text.
- */
 public class Avatar extends StackPane {
     private static final String[] TONES = {"avatar-coral", "avatar-mint", "avatar-violet", "avatar-yellow"};
-    private final Label initials = new Label();
+    @FXML private Label initials;
     private int letters = 2;
+    private double size;
 
     public Avatar() {
         this(40);
     }
 
     public Avatar(double size) {
-        getStyleClass().add("avatar");
-        getStylesheets().add(ComponentStyles.url());
-        initials.getStyleClass().add("avatar-initials");
-        getChildren().add(initials);
-        setAccessibleRole(AccessibleRole.IMAGE_VIEW);
-        setFocusTraversable(false);
+        FxmlComponent.load(this, "avatar.fxml");
+        initials.setText("");
         setSize(size);
     }
 
-    /** 40px and up use two headline initials; smaller avatars (message senders) use one label letter. */
     public final void setSize(double size) {
+        this.size = size;
         setMinSize(size, size);
         setPrefSize(size, size);
         setMaxSize(size, size);
@@ -39,7 +32,8 @@ public class Avatar extends StackPane {
         if (letters == 1) getStyleClass().add("avatar-small");
     }
 
-    /** @param displayName shown as initials; @param username stable key for the tone. */
+    public final double getSize() { return size; }
+
     public void setPerson(String displayName, String username) {
         initials.setText(initialsOf(displayName, letters));
         getStyleClass().removeAll(TONES);

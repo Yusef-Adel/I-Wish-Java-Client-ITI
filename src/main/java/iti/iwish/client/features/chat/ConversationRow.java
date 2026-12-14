@@ -1,36 +1,26 @@
 package iti.iwish.client.features.chat;
 
 import iti.iwish.client.common.components.Avatar;
-import javafx.geometry.Pos;
+import iti.iwish.client.common.components.FxmlComponent;
+import java.util.Locale;
+import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 
-/**
- * One friend in the conversation list. A ToggleButton so selection and keyboard focus are native.
- * The design's last-message preview, time and unread count need contract fields that don't exist yet,
- * so the second line shows the friend's @username.
- */
 public class ConversationRow extends ToggleButton {
     private final Conversation conversation;
+    @FXML private Avatar avatar;
+    @FXML private Label name;
+    @FXML private Label username;
 
     public ConversationRow(Conversation conversation) {
         this.conversation = conversation;
+        FxmlComponent.load(this, "conversation-row.fxml");
         getStyleClass().setAll("conversation-row");
-        setMaxWidth(Double.MAX_VALUE);
 
-        Avatar avatar = new Avatar(40);
         avatar.setPerson(conversation.friend().displayName(), conversation.friend().username());
-        Label name = new Label(conversation.friend().displayName());
-        name.getStyleClass().add("conversation-name");
-        Label username = new Label("@" + conversation.friend().username());
-        username.getStyleClass().add("conversation-detail");
-        VBox text = new VBox(2, name, username);
-        text.setMinWidth(0);
-        HBox graphic = new HBox(8, avatar, text);
-        graphic.setAlignment(Pos.CENTER_LEFT);
-        setGraphic(graphic);
+        name.setText(conversation.friend().displayName());
+        username.setText("@" + conversation.friend().username());
         setAccessibleText("Conversation with " + conversation.friend().displayName()
                 + ", @" + conversation.friend().username());
     }
@@ -40,8 +30,8 @@ public class ConversationRow extends ToggleButton {
     }
 
     boolean matches(String query) {
-        String q = query.strip().toLowerCase(java.util.Locale.ROOT);
-        return q.isEmpty() || conversation.friend().displayName().toLowerCase(java.util.Locale.ROOT).contains(q)
-                || conversation.friend().username().toLowerCase(java.util.Locale.ROOT).contains(q.replaceFirst("^@", ""));
+        String q = query.strip().toLowerCase(Locale.ROOT);
+        return q.isEmpty() || conversation.friend().displayName().toLowerCase(Locale.ROOT).contains(q)
+                || conversation.friend().username().toLowerCase(Locale.ROOT).contains(q.replaceFirst("^@", ""));
     }
 }

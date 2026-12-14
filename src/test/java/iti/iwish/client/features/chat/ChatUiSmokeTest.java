@@ -18,10 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Runs the real chat screen against the fictional preview server and saves screenshots to target/.
- * Needs a display: mvnw -Diwish.uiTest=true test
- */
 @EnabledIfSystemProperty(named = "iwish.uiTest", matches = "true")
 class ChatUiSmokeTest {
     @Test
@@ -35,7 +31,7 @@ class ChatUiSmokeTest {
         try {
             onFx(() -> {
                 stage[0] = new Stage();
-                Scene scene = new Scene(ChatPreviewApplication.page(ChatPreviewApplication.load(controller)), 1280, 800);
+                Scene scene = new Scene(ChatPreviewApplication.loadPage(controller), 1280, 800);
                 AppTheme.apply(scene);
                 stage[0].setScene(scene);
                 stage[0].show();
@@ -134,7 +130,6 @@ class ChatUiSmokeTest {
         try {
             Platform.startup(() -> {});
         } catch (IllegalStateException alreadyStarted) {
-            // Another UI test in this JVM started JavaFX; reuse it.
         }
         Platform.setImplicitExit(false);
     }
