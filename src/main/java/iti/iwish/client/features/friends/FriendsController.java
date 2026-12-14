@@ -1,22 +1,30 @@
 package iti.iwish.client.features.friends;
 
 import iti.iwish.client.features.accounts.AccountsApi;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletableFuture;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 public final class FriendsController {
 
@@ -26,7 +34,7 @@ public final class FriendsController {
     @FXML private Label noRequestsMessage;
     @FXML private Label friendsCount;
     @FXML private GridPane friendsGrid;
-    @FXML private VBox emptyFriendsState;
+    @FXML private Label emptyFriendsState;
     @FXML private VBox loadingState;
     @FXML private VBox errorState;
     @FXML private Label errorMessage;
@@ -73,10 +81,50 @@ public final class FriendsController {
 
     @FXML
     private void handleAddFriend() {
-        TextInputDialog dialog = new TextInputDialog();
+        Dialog<String> dialog = new Dialog<>();
+
         dialog.setTitle("Add a friend");
-        dialog.setHeaderText("Find someone by their username");
-        dialog.setContentText("Username:");
+        dialog.initOwner(friendSearchField.getScene().getWindow());
+
+        DialogPane pane = dialog.getDialogPane();
+        pane.getStylesheets().add(
+                getClass().getResource("friends.css").toExternalForm()
+        );
+        pane.getStyleClass().add("iwish-dialog");
+        pane.setHeaderText(null);
+        pane.setGraphic(null);
+
+        Label title = new Label("Add a friend");
+        title.getStyleClass().add("dialog-title");
+
+        Label description = new Label(
+                "Find someone to share your wishes with."
+        );
+        description.getStyleClass().add("dialog-description");
+
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Enter username");
+        usernameField.getStyleClass().add("search-field");
+
+        VBox content = new VBox(12, title, description, usernameField);
+        content.getStyleClass().add("dialog-content");
+
+        ButtonType addButton = new ButtonType(
+                "Add friend", ButtonBar.ButtonData.OK_DONE
+        );
+        ButtonType cancelButton = new ButtonType(
+                "Cancel", ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        pane.getButtonTypes().addAll(addButton, cancelButton);
+        pane.setContent(content);
+
+        pane.lookupButton(addButton).getStyleClass().add("dialog-primary-button");
+        pane.lookupButton(cancelButton).getStyleClass().add("dialog-cancel-button");
+
+        dialog.setResultConverter(button ->
+                button == addButton ? usernameField.getText() : null
+        );
 
         dialog.showAndWait().ifPresent(this::searchUser);
     }
@@ -112,17 +160,15 @@ public final class FriendsController {
                         return;
                     }
 
-                    Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-                    confirmation.setTitle("Send friend request");
-                    confirmation.setHeaderText(
-                            "Send a friend request to " + user.displayName() + "?");
-                    confirmation.setContentText("Username: " + user.username());
-
-                    confirmation.showAndWait().ifPresent(choice -> {
-                        if (choice == ButtonType.OK) {
-                            sendRequest(user.id());
-                        }
-                    });
+                    if (showStyledConfirmation(
+                            "Send friend request",
+                            "Send a friend request to " + user.displayName()
+                                    + " (@" + user.username() + ")?",
+                            "Send request",
+                            "dialog-primary-button"
+                    )) {
+                        sendRequest(user.id());
+                    }
                 })
         );
     }
@@ -141,6 +187,46 @@ public final class FriendsController {
     }
 
     private void loadScreenData() {
+        if (Boolean.getBoolean("iwish.uiPreview")) {
+            allFriends.clear();
+
+            allFriends.addAll(List.of(
+                    new Friend("f1", new Friend.FriendUser("2", "maya", "Maya Hassan")),
+                    new Friend("f2", new Friend.FriendUser("3", "sara", "Sara Ahmed")),
+                    new Friend("f3", new Friend.FriendUser("4", "nour", "Nour Ali")),
+                    new Friend("f4", new Friend.FriendUser("5", "laila", "Laila Omar")),
+                    new Friend("f5", new Friend.FriendUser("6", "jana", "Jana Mostafa"))
+            ));
+
+            Friend.FriendUser currentUser =
+                    new Friend.FriendUser("1", "preview_user", "Ruqayya");
+
+            allIncomingRequests.clear();
+
+            allIncomingRequests.addAll(List.of(
+                    new Friendship(
+                            "r1",
+                            new Friend.FriendUser("7", "malak", "Malak Ibrahim"),
+                            currentUser,
+                            "PENDING"
+                    ),
+                    new Friendship(
+                            "r2",
+                            new Friend.FriendUser("8", "farida", "Farida Mohamed"),
+                            currentUser,
+                            "PENDING"
+                    )
+            ));
+
+            friendsCount.setText(String.valueOf(allFriends.size()));
+            requestCount.setText(String.valueOf(allIncomingRequests.size()));
+
+            displayFriends(allFriends);
+            displayIncomingRequests();
+            showContent();
+            return;
+        }
+
         showLoading();
 
         CompletableFuture<List<Friend>> friendsFuture =
@@ -163,11 +249,8 @@ public final class FriendsController {
                             allIncomingRequests.clear();
                             allIncomingRequests.addAll(requestsFuture.join());
 
-                            friendsCount.setText(
-                                    String.valueOf(allFriends.size()));
-
-                            requestCount.setText(
-                                    String.valueOf(allIncomingRequests.size()));
+                            friendsCount.setText(String.valueOf(allFriends.size()));
+                            requestCount.setText(String.valueOf(allIncomingRequests.size()));
 
                             displayFriends(allFriends);
                             displayIncomingRequests();
@@ -261,7 +344,7 @@ public final class FriendsController {
 
             column++;
 
-            if (column == 3) {
+            if (column == 4) {
                 column = 0;
                 row++;
             }
@@ -304,19 +387,119 @@ public final class FriendsController {
     }
 
     private void confirmRemove(Friend friend) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("remove-friend-dialog.fxml")
+            );
 
-        confirmation.setTitle("Remove friend");
-        confirmation.setHeaderText(
-                "Remove " + friend.friend().displayName() + "?");
-        confirmation.setContentText(
-                "This person will be removed from your friends list.");
+            Parent dialogContent = loader.load();
 
-        confirmation.showAndWait().ifPresent(choice -> {
-            if (choice == ButtonType.OK) {
-                removeFriend(friend);
-            }
-        });
+            Label friendName = (Label) loader.getNamespace()
+                    .get("removeFriendName");
+
+            Label removeMessage = (Label) loader.getNamespace()
+                    .get("removeMessage");
+
+            Button cancelButton = (Button) loader.getNamespace()
+                    .get("cancelRemoveButton");
+
+            Button confirmButton = (Button) loader.getNamespace()
+                    .get("confirmRemoveButton");
+
+            friendName.setText(friend.friend().displayName());
+            removeMessage.setText("");
+
+            Stage dialog = new Stage();
+            dialog.initOwner(friendSearchField.getScene().getWindow());
+            dialog.initModality(Modality.WINDOW_MODAL);
+            dialog.setTitle("Remove friend");
+            dialog.setResizable(false);
+
+            Scene scene = new Scene(dialogContent);
+            scene.getStylesheets().add(
+                    getClass().getResource("friends.css").toExternalForm()
+            );
+
+            dialog.setScene(scene);
+
+            cancelButton.setOnAction(event -> dialog.close());
+
+            confirmButton.setOnAction(event -> {
+                confirmButton.setDisable(true);
+                confirmButton.setText("Removing...");
+
+                friendsApi.removeFriend(friend.friend().id())
+                        .whenComplete((result, error) ->
+                                Platform.runLater(() -> {
+                                    if (error != null) {
+                                        removeMessage.setText(
+                                                "Could not remove friend. Please try again."
+                                        );
+                                        confirmButton.setDisable(false);
+                                        confirmButton.setText("Remove friend");
+                                        return;
+                                    }
+
+                                    dialog.close();
+                                    showMessage("Friend removed successfully.");
+                                    loadScreenData();
+                                })
+                        );
+            });
+
+            dialog.show();
+
+        } catch (IOException | RuntimeException error) {
+            error.printStackTrace();
+            showMessage("Could not open the remove friend dialog.");
+        }
+    }
+
+    private boolean showStyledConfirmation(
+            String titleText,
+            String descriptionText,
+            String confirmText,
+            String confirmStyle
+    ) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+
+        dialog.setTitle(titleText);
+        dialog.initOwner(friendSearchField.getScene().getWindow());
+
+        DialogPane pane = dialog.getDialogPane();
+        pane.getStylesheets().add(
+                getClass().getResource("friends.css").toExternalForm()
+        );
+        pane.getStyleClass().add("iwish-dialog");
+        pane.setHeaderText(null);
+        pane.setGraphic(null);
+
+        Label title = new Label(titleText);
+        title.getStyleClass().add("dialog-title");
+
+        Label description = new Label(descriptionText);
+        description.getStyleClass().add("dialog-description");
+        description.setWrapText(true);
+
+        VBox content = new VBox(12, title, description);
+        content.getStyleClass().add("dialog-content");
+
+        ButtonType confirmButton = new ButtonType(
+                confirmText, ButtonBar.ButtonData.OK_DONE
+        );
+        ButtonType cancelButton = new ButtonType(
+                "Cancel", ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        pane.getButtonTypes().addAll(confirmButton, cancelButton);
+        pane.setContent(content);
+
+        pane.lookupButton(confirmButton).getStyleClass().add(confirmStyle);
+        pane.lookupButton(cancelButton).getStyleClass().add("dialog-cancel-button");
+
+        return dialog.showAndWait()
+                .filter(button -> button == confirmButton)
+                .isPresent();
     }
 
     private void removeFriend(Friend friend) {

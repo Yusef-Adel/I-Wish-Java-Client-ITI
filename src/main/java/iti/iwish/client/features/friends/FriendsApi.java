@@ -1,4 +1,3 @@
-
 package iti.iwish.client.features.friends;
 
 import iti.iwish.client.common.auth.ClientSession;

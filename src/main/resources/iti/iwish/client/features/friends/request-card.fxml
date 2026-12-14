@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      alignment="CENTER_LEFT"
+      spacing="14"
+      styleClass="request-card">
+
+    <Label fx:id="requestAvatar" styleClass="avatar avatar-coral"/>
+
+    <VBox spacing="5" alignment="CENTER_LEFT">
+        <Label fx:id="requestName" styleClass="request-name"/>
+        <Label fx:id="requestUsername" styleClass="request-description"/>
+    </VBox>
+
+    <Region HBox.hgrow="ALWAYS"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Button fx:id="acceptButton" text="Accept" styleClass="accept-button"/>
+        <Button fx:id="declineButton" text="Decline" styleClass="decline-button"/>
+    </HBox>
+</HBox>
+

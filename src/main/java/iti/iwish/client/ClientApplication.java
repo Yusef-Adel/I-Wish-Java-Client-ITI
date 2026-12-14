@@ -8,6 +8,9 @@ import iti.iwish.client.features.accounts.AccountsApi;
 import iti.iwish.client.features.accounts.AccountsController;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
+import iti.iwish.client.features.friends.FriendRequestsApi;
+import iti.iwish.client.features.friends.FriendsApi;
+import iti.iwish.client.features.friends.FriendsController;
 import iti.iwish.client.features.gifts.GiftsApi;
 import iti.iwish.client.features.gifts.GiftsController;
 import iti.iwish.client.features.notifications.NotificationsApi;
@@ -77,8 +80,21 @@ public class ClientApplication extends Application {
         closeScreen();
         shell = controller;
         scene.setRoot(root);
+
+        shell.addNavigation("Friends", () -> navigate(this::showFriends));
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
+
         showNotifications();
+    }
+
+    private void showFriends() throws IOException {
+        if (session.snapshot().isEmpty()) { showAccounts(); return; }
+        FriendsController controller = new FriendsController(
+                new FriendsApi(apiClient, session),
+                new FriendRequestsApi(apiClient, session),
+                accounts
+        );
+        openFeature("Friends", load("features/friends/friends.fxml", controller), null);
     }
 
     private void showNotifications() throws IOException {

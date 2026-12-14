@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      spacing="14"
+      styleClass="friend-card"
+      minHeight="170"
+      maxWidth="Infinity">
+
+    <padding>
+        <Insets top="18" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label fx:id="friendAvatar" styleClass="avatar avatar-violet"/>
+        <VBox spacing="5">
+            <Label fx:id="friendName" styleClass="friend-name" wrapText="true"/>
+            <Label fx:id="friendUsername" styleClass="friend-birthday" wrapText="true"/>
+        </VBox>
+    </HBox>
+
+    <Label text="Your i-Wish friend" styleClass="friend-status"/>
+
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <HBox alignment="CENTER_LEFT" spacing="7">
+        <Button fx:id="viewWishlistButton"
+                text="View wishlist"
+                maxWidth="Infinity"
+                HBox.hgrow="ALWAYS"
+                styleClass="friend-link"/>
+        <Button fx:id="messageButton"
+                text="Message"
+                styleClass="friend-icon-button"/>
+        <Button fx:id="moreButton"
+                text="•••"
+                styleClass="friend-more-button"/>
+    </HBox>
+</VBox>
