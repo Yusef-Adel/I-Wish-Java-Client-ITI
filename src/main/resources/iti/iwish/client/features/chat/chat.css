@@ -1,0 +1,157 @@
+/* Chat layout and the Messages design's details (AI Studio i-Wish reference, MessagesScreen).
+   Colors, type, base buttons and fields come from common/styles/app.css. */
+.chat-page { -fx-spacing: 16; }
+
+/* Panels: white, 32px corners, beige border, soft plum shadow. */
+.conversation-panel, .chat-panel {
+    -fx-background-color: -iwish-surface;
+    -fx-background-radius: 32;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 32;
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.07), 28, 0, 0, 10);
+}
+.conversation-panel { -fx-padding: 16; }
+
+/* Scroll areas sit on white cards here, not on the page canvas. */
+.conversation-scroller, .conversation-scroller > .viewport,
+.message-thread, .message-thread > .viewport { -fx-background-color: -iwish-surface; }
+.chat-page .scroll-bar:vertical { -fx-pref-width: 7; -fx-padding: 0 1; }
+.chat-page .scroll-bar .thumb { -fx-background-color: rgba(131, 111, 151, 0.28); }
+.chat-page .scroll-bar .increment-arrow, .chat-page .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: ""; }
+.chat-page .scroll-bar .increment-button, .chat-page .scroll-bar .decrement-button { -fx-padding: 0; }
+
+/* Conversation rows: transparent until hovered; open row is warm with a soft violet edge. */
+.conversation-row {
+    -fx-background-color: transparent;
+    -fx-background-radius: 24;
+    -fx-border-color: transparent;
+    -fx-border-radius: 24;
+    -fx-border-width: 2;
+    -fx-padding: 10;
+    -fx-alignment: center-left;
+    -fx-cursor: hand;
+}
+.conversation-row:hover { -fx-background-color: #FFF2E8; }
+.conversation-row:selected { -fx-background-color: #FFF2E8; -fx-border-color: rgba(123, 77, 255, 0.35); }
+.conversation-row:focused { -fx-border-color: -iwish-violet; }
+.conversation-name { -fx-font-weight: 600; -fx-font-size: 14px; }
+.conversation-detail { -fx-text-fill: -iwish-muted; }
+
+/* Header and composer are separated from the history by beige rules. */
+.chat-header {
+    -fx-padding: 12 24;
+    -fx-border-color: transparent transparent -iwish-outline transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.connection-note {
+    -fx-background-color: #FFF4D6;
+    -fx-background-radius: 12;
+    -fx-padding: 8 12;
+    -fx-text-fill: -iwish-ink;
+}
+/* The note spans the panel; insets keep its tinted box in line with the 24px content edges. */
+.chat-panel .connection-note { -fx-background-insets: 8 24 0 24; -fx-padding: 16 36 8 36; }
+
+/* History */
+.message-thread-content { -fx-padding: 16 24; }
+.day-divider { -fx-padding: 0 0 4 0; }
+.day-pill {
+    -fx-background-color: #FFF2E8;
+    -fx-background-radius: 999;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 999;
+    -fx-padding: 2 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -iwish-muted;
+}
+.chat-page .message-sent {
+    -fx-background-color: #E8DEFF;
+    -fx-background-radius: 24 20 8 24;
+    -fx-padding: 8 14;
+}
+.chat-page .message-received {
+    -fx-background-color: -iwish-surface;
+    -fx-background-radius: 24 24 24 8;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 24 24 24 8;
+    -fx-padding: 8 14;
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.06), 8, 0, 0, 2);
+}
+.message-body { -fx-font-size: 14px; }
+.message-time { -fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: rgba(81, 63, 100, 0.75); -fx-padding: 0 4; }
+/* The sender avatar lines up with the bubble's bottom edge, above the time row. */
+.message-avatar { -fx-padding: 0 0 18 0; -fx-alignment: bottom-left; }
+
+/* Composer: smiley + one-line field in a warm pill, then a round coral send button. */
+.composer-area {
+    -fx-padding: 12 24;
+    -fx-border-color: -iwish-outline transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+.composer-field {
+    -fx-background-color: #FFF2E8;
+    -fx-background-radius: 999;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 999;
+    -fx-padding: 0 16 0 6;
+    -fx-min-height: 42;
+}
+.composer-field:focus-within { -fx-border-color: -iwish-violet; }
+.composer-field .text-field.composer-input, .composer-field .text-field.composer-input:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 10 0;
+    -fx-min-height: 0;
+}
+.composer-icon-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 999;
+    -fx-padding: 6;
+    -fx-min-height: 0;
+    -fx-cursor: hand;
+}
+.composer-icon-button:hover .icon-line, .composer-icon-button:hover .icon-fill { -fx-stroke: -iwish-violet; }
+.composer-icon-button:hover .icon-fill { -fx-fill: -iwish-violet; }
+.composer-icon-button:focused { -fx-border-color: -iwish-violet; }
+.send-button {
+    -fx-background-color: -iwish-coral;
+    -fx-background-radius: 999;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 999;
+    -fx-min-width: 42;
+    -fx-min-height: 42;
+    -fx-pref-width: 42;
+    -fx-pref-height: 42;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(255, 107, 74, 0.40), 16, 0, 0, 6);
+}
+.send-button .icon-fill { -fx-fill: -iwish-ink; }
+.send-button:hover { -fx-background-color: #FF8B70; }
+.send-button:pressed { -fx-background-color: #F45B3B; }
+.send-button:focused { -fx-border-color: -iwish-ink; }
+.send-button:disabled { -fx-opacity: 0.55; -fx-effect: null; }
+.quick-emoji-bar { -fx-padding: 0 0 0 4; }
+.emoji-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999;
+    -fx-border-color: transparent;
+    -fx-border-radius: 999;
+    -fx-border-width: 2;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-pref-width: 34;
+    -fx-pref-height: 34;
+    -fx-padding: 0;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+.emoji-button:hover { -fx-background-color: #FFF2E8; }
+.emoji-button:focused { -fx-border-color: -iwish-violet; }
+.composer-counter { -fx-font-size: 12px; -fx-text-fill: -iwish-muted; }
+.composer-counter.over-limit { -fx-text-fill: -iwish-error; -fx-font-weight: 600; }

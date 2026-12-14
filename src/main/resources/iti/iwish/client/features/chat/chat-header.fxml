@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import iti.iwish.client.common.components.Avatar?>
+
+<fx:root type="javafx.scene.layout.HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="chat-header" spacing="8" alignment="CENTER_LEFT">
+    <Avatar fx:id="avatar" size="40"/>
+    <Label fx:id="name" styleClass="card-title" text="Friend name"/>
+</fx:root>
