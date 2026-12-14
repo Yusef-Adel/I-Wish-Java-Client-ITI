@@ -22,6 +22,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /** Composition root: owns shared dependencies, feature navigation and screen cleanup. */
@@ -63,7 +65,8 @@ public class ClientApplication extends Application {
     }
 
     private void showAccounts() throws IOException {
-        AccountsController controller = new AccountsController(accounts, session, () -> navigate(this::showSignedIn));
+        AccountsController controller = new AccountsController(accounts, session,
+                firstSignIn -> navigate(() -> showSignedIn(firstSignIn)));
         Parent root = load("features/accounts/accounts.fxml", controller);
         closeScreen();
         shell = null;
@@ -71,7 +74,7 @@ public class ClientApplication extends Application {
         scene.setRoot(root);
     }
 
-    private void showSignedIn() throws IOException {
+    private void showSignedIn(boolean firstSignIn) throws IOException {
         var snapshot = session.snapshot();
         if (snapshot.isEmpty()) { showAccounts(); return; }
         AppShellController controller = new AppShellController(snapshot.orElseThrow().user().displayName(), this::logout);
@@ -81,7 +84,16 @@ public class ClientApplication extends Application {
         scene.setRoot(root);
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
         shell.addNavigation("Messages", () -> navigate(this::showMessages));
-        showNotifications();
+        if (firstSignIn) {
+            Label firstWish = new Label("Nothing here yet! Add your first wish ✨");
+            firstWish.setId("firstWishMessage");
+            firstWish.setWrapText(true);
+            VBox empty = new VBox(firstWish);
+            empty.getStyleClass().addAll("page", "surface");
+            openFeature("Your wishlist", empty, null);
+        } else {
+            showNotifications();
+        }
     }
 
     private void showNotifications() throws IOException {

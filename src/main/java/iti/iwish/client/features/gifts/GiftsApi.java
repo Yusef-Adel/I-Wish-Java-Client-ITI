@@ -14,6 +14,9 @@ public class GiftsApi {
     private final ClientSession session;
     public GiftsApi(ApiClient http,ClientSession session){this.http=http;this.session=session;}
     public long revision(){return session.revision();}
+    boolean isRecipient(Gift gift) {
+        return session.user().map(user -> user.id().equals(gift.recipientId())).orElse(false);
+    }
     public CompletableFuture<Gift> find(String gift) {
         var auth=authenticated();
         return http.request(auth.serverUrl(),"/api/gifts/"+id(gift),"GET",null,auth.token(),null)
