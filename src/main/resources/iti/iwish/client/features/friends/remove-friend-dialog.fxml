@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="370" spacing="16" styleClass="dialog-card" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+
+    <padding>
+        <Insets bottom="24" left="24" right="24" top="24" />
+    </padding>
+
+    <Label fx:id="removeFriendName" styleClass="request-name" />
+
+    <Label styleClass="dialog-description" text="Are you sure you want to remove this friend? &#10;You'll stop seeing each other's wishlists. You can add then again later." textAlignment="CENTER" wrapText="true" />
+
+    <Label fx:id="removeMessage" styleClass="dialog-description" text="" wrapText="true" />
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Button fx:id="cancelRemoveButton" styleClass="decline-button" text="Cancel" />
+        <Button fx:id="confirmRemoveButton" styleClass="remove-confirm-button" text="Remove friend" />
+    </HBox>
+</VBox>

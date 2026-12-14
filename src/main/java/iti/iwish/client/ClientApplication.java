@@ -8,6 +8,9 @@ import iti.iwish.client.features.accounts.AccountsApi;
 import iti.iwish.client.features.accounts.AccountsController;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
+import iti.iwish.client.features.friends.FriendRequestsApi;
+import iti.iwish.client.features.friends.FriendsApi;
+import iti.iwish.client.features.friends.FriendsController;
 import iti.iwish.client.features.gifts.GiftsApi;
 import iti.iwish.client.features.gifts.GiftsController;
 import iti.iwish.client.features.notifications.NotificationsApi;
@@ -42,11 +45,19 @@ public class ClientApplication extends Application {
                 System.getenv().getOrDefault("IWISH_SERVER_URL", "http://localhost:9000")));
         accounts = new AccountsApi(apiClient, session);
         session.setOnInvalidated(() -> Platform.runLater(() -> {
-            if (!stopped && shell != null && session.snapshot().isEmpty()) navigate(this::showAccounts);
+            if (!stopped && shell != null && session.snapshot().isEmpty()) {
+                navigate(this::showAccounts);
+            }
         }));
+
         if (Boolean.getBoolean("iwish.connectionOnly")) {
-            ConnectionController controller = new ConnectionController(new ConnectionApi(apiClient));
-            scene = new Scene(load("features/connection/connection.fxml", controller), 680, 360);
+            ConnectionController controller =
+                    new ConnectionController(new ConnectionApi(apiClient));
+            scene = new Scene(
+                    load("features/connection/connection.fxml", controller),
+                    680,
+                    360
+            );
             activeController = controller;
             stage.setMinWidth(560);
             stage.setMinHeight(320);
@@ -56,6 +67,7 @@ public class ClientApplication extends Application {
             stage.setMinHeight(640);
             showAccounts();
         }
+
         AppTheme.apply(scene);
         stage.setTitle("i-Wish");
         stage.setScene(scene);
@@ -63,9 +75,14 @@ public class ClientApplication extends Application {
     }
 
     private void showAccounts() throws IOException {
-        AccountsController controller = new AccountsController(accounts, session,
-                firstSignIn -> navigate(() -> showSignedIn(firstSignIn)));
+        AccountsController controller = new AccountsController(
+                accounts,
+                session,
+                firstSignIn -> navigate(() -> showSignedIn(firstSignIn))
+        );
+
         Parent root = load("features/accounts/accounts.fxml", controller);
+
         closeScreen();
         shell = null;
         activeController = controller;
@@ -74,45 +91,109 @@ public class ClientApplication extends Application {
 
     private void showSignedIn(boolean firstSignIn) throws IOException {
         var snapshot = session.snapshot();
-        if (snapshot.isEmpty()) { showAccounts(); return; }
-        AppShellController controller = new AppShellController(snapshot.orElseThrow().user().displayName(), this::logout);
+
+        if (snapshot.isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        AppShellController controller = new AppShellController(
+                snapshot.orElseThrow().user().displayName(),
+                this::logout
+        );
+
         Parent root = load("common/navigation/app-shell.fxml", controller);
+
         closeScreen();
         shell = controller;
         scene.setRoot(root);
+
+        shell.addNavigation("Friends", () -> navigate(this::showFriends));
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
+
         if (firstSignIn) {
-            Label firstWish = new Label("Nothing here yet! Add your first wish ✨");
+            Label firstWish = new Label(
+                    "Nothing here yet! Add your first wish ✨"
+            );
             firstWish.setId("firstWishMessage");
             firstWish.setWrapText(true);
+
             VBox empty = new VBox(firstWish);
             empty.getStyleClass().addAll("page", "surface");
+
             openFeature("Your wishlist", empty, null);
         } else {
             showNotifications();
         }
     }
 
+    private void showFriends() throws IOException {
+        if (session.snapshot().isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        FriendsController controller = new FriendsController(
+                new FriendsApi(apiClient, session),
+                new FriendRequestsApi(apiClient, session),
+                accounts
+        );
+
+        openFeature(
+                "Friends",
+                load("features/friends/friends.fxml", controller),
+                null
+        );
+    }
+
     private void showNotifications() throws IOException {
-        if (session.snapshot().isEmpty()) { showAccounts(); return; }
-        NotificationsController controller = new NotificationsController(new NotificationsApi(apiClient, session),
-                giftId -> navigate(() -> showGift(giftId)));
-        openFeature("Notifications", load("features/notifications/notifications.fxml", controller), controller);
+        if (session.snapshot().isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        NotificationsController controller = new NotificationsController(
+                new NotificationsApi(apiClient, session),
+                giftId -> navigate(() -> showGift(giftId))
+        );
+
+        openFeature(
+                "Notifications",
+                load("features/notifications/notifications.fxml", controller),
+                controller
+        );
     }
 
     private void showGift(String giftId) throws IOException {
-        if (session.snapshot().isEmpty()) { showAccounts(); return; }
-        GiftsController controller = new GiftsController(new GiftsApi(apiClient, session), giftId,
-                () -> navigate(this::showNotifications));
-        openFeature("Your gift", load("features/gifts/gift-reveal.fxml", controller), controller);
+        if (session.snapshot().isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        GiftsController controller = new GiftsController(
+                new GiftsApi(apiClient, session),
+                giftId,
+                () -> navigate(this::showNotifications)
+        );
+
+        openFeature(
+                "Your gift",
+                load("features/gifts/gift-reveal.fxml", controller),
+                controller
+        );
     }
 
-    private void openFeature(String title, Parent root, AutoCloseable owner) throws IOException {
+    private void openFeature(
+            String title,
+            Parent root,
+            AutoCloseable owner
+    ) throws IOException {
         if (session.snapshot().isEmpty()) {
             close(owner);
             showAccounts();
             return;
         }
+
         closeScreen();
         activeController = owner;
         shell.show(title, root);
@@ -121,34 +202,63 @@ public class ClientApplication extends Application {
     private void logout() {
         // Revoke the captured token remotely; local identity is already cleared by AccountsApi.
         var revoked = accounts.logout();
+
         navigate(this::showAccounts);
+
         revoked.whenComplete((ignored, error) -> Platform.runLater(() -> {
             if (!stopped && error != null && session.snapshot().isEmpty()) {
-                alert("Signed out on this device",
-                        "The server could not confirm sign-out. Your local session was cleared. Try again when the server is available.");
+                alert(
+                        "Signed out on this device",
+                        "The server could not confirm sign-out. "
+                                + "Your local session was cleared. "
+                                + "Try again when the server is available."
+                );
             }
         }));
     }
 
     private Parent load(String path, Object controller) throws IOException {
-        FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource(path), path));
+        FXMLLoader loader = new FXMLLoader(
+                Objects.requireNonNull(getClass().getResource(path), path)
+        );
+
         loader.setControllerFactory(type -> {
-            if (type.isInstance(controller)) return controller;
-            throw new IllegalArgumentException("Unknown controller: " + type.getName());
+            if (type.isInstance(controller)) {
+                return controller;
+            }
+
+            throw new IllegalArgumentException(
+                    "Unknown controller: " + type.getName()
+            );
         });
-        try { return loader.load(); }
-        catch (IOException | RuntimeException error) {
-            if (controller instanceof AutoCloseable owner) close(owner);
+
+        try {
+            return loader.load();
+        } catch (IOException | RuntimeException error) {
+            if (controller instanceof AutoCloseable owner) {
+                close(owner);
+            }
             throw error;
         }
     }
 
     private void navigate(Navigation action) {
-        if (stopped) return;
-        try { action.run(); }
-        catch (IOException | RuntimeException error) {
-            System.err.println("Screen navigation failed: " + error.getClass().getSimpleName());
-            alert("Could not open this screen", "Please try again. If the problem continues, restart i-Wish.");
+        if (stopped) {
+            return;
+        }
+
+        try {
+            action.run();
+        } catch (IOException | RuntimeException error) {
+            System.err.println(
+                    "Screen navigation failed: "
+                            + error.getClass().getSimpleName()
+            );
+
+            alert(
+                    "Could not open this screen",
+                    "Please try again. If the problem continues, restart i-Wish."
+            );
         }
     }
 
@@ -162,20 +272,41 @@ public class ClientApplication extends Application {
         dialog.show();
     }
 
-    private void closeScreen() { close(activeController); activeController = null; }
+    private void closeScreen() {
+        close(activeController);
+        activeController = null;
+    }
+
     private static void close(AutoCloseable owner) {
-        if (owner == null) return;
-        try { owner.close(); }
-        catch (Exception error) { System.err.println("Screen cleanup failed: " + error.getClass().getSimpleName()); }
+        if (owner == null) {
+            return;
+        }
+
+        try {
+            owner.close();
+        } catch (Exception error) {
+            System.err.println(
+                    "Screen cleanup failed: "
+                            + error.getClass().getSimpleName()
+            );
+        }
     }
 
     @Override
     public void stop() {
         stopped = true;
         closeScreen();
-        if (session != null) { session.setOnInvalidated(() -> {}); session.clear(); }
+
+        if (session != null) {
+            session.setOnInvalidated(() -> {});
+            session.clear();
+        }
+
         apiClient.close();
     }
 
-    @FunctionalInterface private interface Navigation { void run() throws IOException; }
+    @FunctionalInterface
+    private interface Navigation {
+        void run() throws IOException;
+    }
 }

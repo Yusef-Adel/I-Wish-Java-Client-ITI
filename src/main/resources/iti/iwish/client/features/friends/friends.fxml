@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="iti.iwish.client.features.friends.FriendsController"
+      stylesheets="@friends.css"
+      styleClass="friends-page"
+      spacing="20">
+
+    <padding>
+        <Insets top="20" right="24" bottom="20" left="24"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <VBox spacing="4">
+            <Label text="Friends" styleClass="page-title"/>
+            <Label text="People you wish with" styleClass="page-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="friendSearchField"
+                   promptText="Find a friend by username"
+                   onAction="#handleSearch"
+                   styleClass="search-field"
+                   prefWidth="220"/>
+        <Button text="+ Add friend"
+                onAction="#handleAddFriend"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true"
+                hbarPolicy="NEVER"
+                vbarPolicy="AS_NEEDED"
+                VBox.vgrow="ALWAYS"
+                styleClass="friends-scroll">
+        <content>
+            <VBox spacing="26">
+                <padding>
+                    <Insets top="4" right="0" bottom="16" left="0"/>
+                </padding>
+
+                <VBox spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <Label text="Friend Requests" styleClass="section-title"/>
+                        <Label fx:id="requestCount" text="0" styleClass="count-badge"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Refresh"
+                                onAction="#handleRefresh"
+                                styleClass="text-button"/>
+                    </HBox>
+
+                    <VBox fx:id="incomingRequests"
+                          spacing="12"
+                          fillWidth="true"
+                          maxWidth="Infinity"/>
+
+                    <Label fx:id="noRequestsMessage"
+                           text="You're all caught up! No new friend requests."
+                           styleClass="empty-hint"
+                           visible="false"
+                           managed="false"/>
+                </VBox>
+
+                <VBox spacing="14">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <Label text="My Friends" styleClass="section-title"/>
+                        <Label fx:id="friendsCount" text="0" styleClass="count-badge"/>
+                    </HBox>
+
+                    <GridPane fx:id="friendsGrid"
+                              hgap="16"
+                              vgap="16"
+                              styleClass="friends-grid">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="ALWAYS" fillWidth="true" minWidth="0"/>
+                            <ColumnConstraints hgrow="ALWAYS" fillWidth="true" minWidth="0"/>
+                            <ColumnConstraints hgrow="ALWAYS" fillWidth="true" minWidth="0"/>
+                            <ColumnConstraints hgrow="ALWAYS" fillWidth="true" minWidth="0"/>
+                        </columnConstraints>
+                    </GridPane>
+
+                    <Label fx:id="emptyFriendsState"
+                           text="Your friend circle is waiting to grow."
+                           styleClass="empty-hint"
+                           visible="false"
+                           managed="false"/>
+                </VBox>
+
+                <VBox fx:id="loadingState"
+                      alignment="CENTER"
+                      spacing="10"
+                      visible="false"
+                      managed="false">
+                    <ProgressIndicator prefWidth="26" prefHeight="26"/>
+                    <Label text="Loading your friends..." styleClass="state-message"/>
+                </VBox>
+
+                <VBox fx:id="errorState"
+                      alignment="CENTER"
+                      spacing="8"
+                      visible="false"
+                      managed="false">
+                    <Label text="Something went wrong" styleClass="state-title"/>
+                    <Label fx:id="errorMessage"
+                           text="Please try again."
+                           styleClass="state-message"
+                           wrapText="true"/>
+                    <Button text="Try again"
+                            onAction="#handleRefresh"
+                            styleClass="primary-button"/>
+                </VBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>
