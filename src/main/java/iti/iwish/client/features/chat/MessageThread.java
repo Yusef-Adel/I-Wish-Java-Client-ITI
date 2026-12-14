@@ -18,6 +18,7 @@ public class MessageThread extends ScrollPane {
     private String currentUserId;
     private LocalDate lastDay;
     private String lastId;
+    private boolean senderNames;
 
     public MessageThread() {
         FxmlComponent.load(this, "message-thread.fxml");
@@ -25,6 +26,10 @@ public class MessageThread extends ScrollPane {
 
     public void setZone(ZoneId zone) {
         this.zone = zone;
+    }
+
+    public void setShowSenderNames(boolean value) {
+        senderNames = value;
     }
 
     public void reset(String currentUserId) {
@@ -47,7 +52,9 @@ public class MessageThread extends ScrollPane {
                 lastDay = day;
             }
             boolean mine = message.sender().id().equals(currentUserId);
-            history.getChildren().add(new MessageBubble(message, mine, zone));
+            MessageBubble bubble = new MessageBubble(message, mine, zone);
+            if (senderNames) bubble.showSenderName();
+            history.getChildren().add(bubble);
             if (lastId == null || Long.parseLong(message.id()) > Long.parseLong(lastId)) lastId = message.id();
             mineAdded |= mine;
             added = true;

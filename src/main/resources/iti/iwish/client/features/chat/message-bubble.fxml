@@ -10,6 +10,7 @@
         <Avatar fx:id="senderAvatar" size="28"/>
     </VBox>
     <VBox fx:id="column" spacing="2" maxWidth="448" alignment="TOP_LEFT">
+        <Label fx:id="senderName" styleClass="message-time" text="Sender" visible="false" managed="false"/>
         <VBox fx:id="bubble" styleClass="message-received">
             <Label fx:id="body" styleClass="message-body" wrapText="true" text="Message text"/>
         </VBox>
