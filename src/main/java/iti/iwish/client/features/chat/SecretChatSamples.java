@@ -2,8 +2,13 @@ package iti.iwish.client.features.chat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 final class SecretChatSamples {
     static final ChatUser YOU = new ChatUser("1", "you", "You");
@@ -20,7 +25,16 @@ final class SecretChatSamples {
                 new SecretChat("12", "Sketchbook set", SARA, List.of(MAYA)));
     }
 
-    static Map<String, List<Message>> history() {
+    static Function<String, CompletableFuture<List<Message>>> loader() {
+        Map<String, List<Message>> history = history();
+        Set<String> failOnce = new HashSet<>(Set.of("11"));
+        return chatId -> CompletableFuture.supplyAsync(() -> {
+            if (failOnce.remove(chatId)) throw new IllegalStateException("Sample failure");
+            return history.getOrDefault(chatId, List.of());
+        }, CompletableFuture.delayedExecutor(600, TimeUnit.MILLISECONDS));
+    }
+
+    private static Map<String, List<Message>> history() {
         Instant now = Instant.now();
         return Map.of(
                 "10", List.of(

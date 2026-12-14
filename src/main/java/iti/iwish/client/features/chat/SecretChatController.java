@@ -5,7 +5,11 @@ import iti.iwish.client.common.components.StateView;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -25,7 +29,9 @@ public final class SecretChatController {
 
     private final ToggleGroup group = new ToggleGroup();
     private final List<SecretChatRow> allRows = new ArrayList<>();
-    private Map<String, List<Message>> history = Map.of();
+    private final Map<String, List<Message>> sent = new HashMap<>();
+    private Function<String, CompletableFuture<List<Message>>> historyLoader;
+    private int latestRequest;
     private SecretChat open;
     private long nextId = 1000;
 
@@ -35,14 +41,15 @@ public final class SecretChatController {
         composer.setOnSend(this::send);
         search.textProperty().addListener((observable, old, query) -> applyFilter());
         group.selectedToggleProperty().addListener((observable, previous, selected) -> {
-            if (selected == null && previous != null) group.selectToggle(previous);
+            if (selected == null && allRows.contains(previous)) group.selectToggle(previous);
             else if (selected instanceof SecretChatRow row && selected != previous) open(row.chat());
         });
-        show(SecretChatSamples.chats(), SecretChatSamples.history());
+        show(SecretChatSamples.chats(), SecretChatSamples.loader());
     }
 
-    public void show(List<SecretChat> chats, Map<String, List<Message>> messages) {
-        history = new java.util.HashMap<>(messages);
+    public void show(List<SecretChat> chats, Function<String, CompletableFuture<List<Message>>> loader) {
+        historyLoader = loader;
+        sent.clear();
         allRows.clear();
         group.getToggles().clear();
         for (SecretChat chat : chats) {
@@ -61,18 +68,38 @@ public final class SecretChatController {
         privacyNote.setText(chat.owner().displayName() + " cannot see this chat or its history.");
         showNote(true);
         composer.clear();
-        composer.setDisable(false);
+        loadHistory(chat);
+    }
+
+    private void loadHistory(SecretChat chat) {
+        int request = ++latestRequest;
+        composer.setDisable(true);
         thread.reset(SecretChatSamples.YOU.id());
-        thread.append(history.getOrDefault(chat.id(), List.of()));
-        if (thread.isEmpty()) {
-            threadState.showEmpty("Start planning", "Say something about the " + chat.itemName() + ".");
-        } else {
-            threadState.hide();
-        }
+        thread.setVisible(false);
+        threadState.showLoading("Loading messages…");
+        historyLoader.apply(chat.id()).whenComplete((messages, error) -> Platform.runLater(() -> {
+            if (request != latestRequest) return;
+            if (error != null) {
+                threadState.showError("Couldn't load this chat's history.", () -> loadHistory(chat));
+                return;
+            }
+            List<Message> all = new ArrayList<>(messages);
+            all.addAll(sent.getOrDefault(chat.id(), List.of()));
+            thread.setVisible(true);
+            thread.append(all);
+            thread.scrollToBottom();
+            composer.setDisable(false);
+            if (thread.isEmpty()) {
+                threadState.showEmpty("Start planning", "Say something about the " + chat.itemName() + ".");
+            } else {
+                threadState.hide();
+            }
+        }));
     }
 
     private void closeChat() {
         open = null;
+        latestRequest++;
         header.setChat(null);
         showNote(false);
         composer.setDisable(true);
@@ -82,9 +109,7 @@ public final class SecretChatController {
 
     private void send(String body) {
         Message message = new Message(String.valueOf(nextId++), open.id(), SecretChatSamples.YOU, body, Instant.now());
-        List<Message> messages = new ArrayList<>(history.getOrDefault(open.id(), List.of()));
-        messages.add(message);
-        history.put(open.id(), messages);
+        sent.computeIfAbsent(open.id(), id -> new ArrayList<>()).add(message);
         composer.clear();
         threadState.hide();
         thread.append(List.of(message));
