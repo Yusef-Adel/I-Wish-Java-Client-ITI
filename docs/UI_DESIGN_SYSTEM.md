@@ -10,7 +10,7 @@ From this client repository root, with JDK 21+ and a display:
 ./mvnw -Djavafx.mainClass=iti.iwish.client.common.styles.StylePreviewLauncher javafx:run
 ```
 
-Windows: mvnw.cmd. This opens a local component gallery without a server: actions and their states, editable labeled fields, invalid input, a confirmation dialog, card/badges, funding progress, message bubbles and a navigation specimen. Gallery controls are specimens, not working domain features. Normal ./mvnw javafx:run still opens the HTTP connection screen. [Preview image](design/javafx-components.png) records the shipped baseline; launch it for real sizing/focus/dialog behavior.
+Windows: mvnw.cmd. This opens a local component gallery without a server: actions and their states, editable labeled fields, invalid input, a confirmation dialog, card/badges, funding progress, message bubbles and a navigation specimen. Gallery controls are specimens, not working domain features. In the F01/F09 feature branch, ./mvnw javafx:run opens accounts; -Diwish.connectionOnly=true retains HTTP diagnostics. [Preview image](design/javafx-components.png) records the shipped baseline; launch it for real sizing/focus/dialog behavior.
 
 ## Source authority
 
@@ -64,7 +64,7 @@ AppTheme.apply(scene);                 // on JavaFX thread, before show
 AppTheme.apply(dialog.getDialogPane());
 ```
 
-AppTheme loads bundled fonts and attaches app.css idempotently. Apply to every independently created Scene/DialogPane. The application owns shared dependencies and supplies feature controllers through FXMLLoader's controller factory; styles do not replace that pattern. Reuse one application navigation shell when it is implemented, rather than each teammate rebuilding a different sidebar. The gallery's sidebar is a style specimen, not the app's navigation service.
+AppTheme loads bundled fonts and attaches app.css idempotently. Apply to every independently created Scene/DialogPane. The application owns shared dependencies and supplies feature controllers through FXMLLoader's controller factory; styles do not replace that pattern. Reuse common/navigation/AppShellController and the ClientApplication composition pattern for one signed-in sidebar. The gallery's sidebar is a style specimen, not the app's navigation service.
 
 ```xml
 <VBox styleClass="page" spacing="24">
