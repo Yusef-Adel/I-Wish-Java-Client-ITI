@@ -20,6 +20,7 @@ public class MessageBubble extends HBox {
     @FXML private VBox bubble;
     @FXML private Label body;
     @FXML private Label time;
+    @FXML private Label senderName;
 
     public MessageBubble(Message message, boolean mine, ZoneId zone) {
         this.message = message;
@@ -37,6 +38,14 @@ public class MessageBubble extends HBox {
             getChildren().remove(avatarColumn);
         } else {
             senderAvatar.setPerson(message.sender().displayName(), message.sender().username());
+        }
+    }
+
+    void showSenderName() {
+        if (getChildren().contains(avatarColumn)) {
+            senderName.setText(message.sender().displayName());
+            senderName.setVisible(true);
+            senderName.setManaged(true);
         }
     }
 
