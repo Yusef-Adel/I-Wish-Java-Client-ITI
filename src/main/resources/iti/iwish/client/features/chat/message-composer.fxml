@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.HBox?>
+<?import iti.iwish.client.common.components.Icon?>
+<?import iti.iwish.client.features.chat.QuickEmojiBar?>
+
+<fx:root type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="composer-area" spacing="8">
+    <QuickEmojiBar fx:id="emojis"/>
+    <HBox spacing="8" alignment="CENTER">
+        <HBox styleClass="composer-field" spacing="4" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+            <Button fx:id="emojiButton" styleClass="composer-icon-button" accessibleText="Insert emoji"
+                    onAction="#toggleEmojis">
+                <graphic><Icon name="smile" size="20"/></graphic>
+                <tooltip><Tooltip text="Emoji"/></tooltip>
+            </Button>
+            <TextField fx:id="input" styleClass="composer-input" promptText="Write a message"
+                       accessibleText="Write a message" onAction="#submit" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <Button fx:id="sendButton" styleClass="send-button" accessibleText="Send message" onAction="#submit">
+            <graphic><Icon name="send" size="20"/></graphic>
+            <tooltip><Tooltip text="Send"/></tooltip>
+        </Button>
+    </HBox>
+    <HBox fx:id="meta" spacing="12" alignment="CENTER_RIGHT">
+        <Label fx:id="feedback" styleClass="error-text" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Label fx:id="counter" styleClass="composer-counter"/>
+    </HBox>
+</fx:root>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.StackPane?>
+
+<fx:root type="javafx.scene.layout.StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="avatar" stylesheets="@components.css" accessibleRole="IMAGE_VIEW" focusTraversable="false"
+         prefWidth="40" prefHeight="40">
+    <Label fx:id="initials" styleClass="avatar-initials" text="AB"/>
+</fx:root>
