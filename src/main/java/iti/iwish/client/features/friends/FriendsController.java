@@ -187,46 +187,6 @@ public final class FriendsController {
     }
 
     private void loadScreenData() {
-        if (Boolean.getBoolean("iwish.uiPreview")) {
-            allFriends.clear();
-
-            allFriends.addAll(List.of(
-                    new Friend("f1", new Friend.FriendUser("2", "maya", "Maya Hassan")),
-                    new Friend("f2", new Friend.FriendUser("3", "sara", "Sara Ahmed")),
-                    new Friend("f3", new Friend.FriendUser("4", "nour", "Nour Ali")),
-                    new Friend("f4", new Friend.FriendUser("5", "laila", "Laila Omar")),
-                    new Friend("f5", new Friend.FriendUser("6", "jana", "Jana Mostafa"))
-            ));
-
-            Friend.FriendUser currentUser =
-                    new Friend.FriendUser("1", "preview_user", "Ruqayya");
-
-            allIncomingRequests.clear();
-
-            allIncomingRequests.addAll(List.of(
-                    new Friendship(
-                            "r1",
-                            new Friend.FriendUser("7", "malak", "Malak Ibrahim"),
-                            currentUser,
-                            "PENDING"
-                    ),
-                    new Friendship(
-                            "r2",
-                            new Friend.FriendUser("8", "farida", "Farida Mohamed"),
-                            currentUser,
-                            "PENDING"
-                    )
-            ));
-
-            friendsCount.setText(String.valueOf(allFriends.size()));
-            requestCount.setText(String.valueOf(allIncomingRequests.size()));
-
-            displayFriends(allFriends);
-            displayIncomingRequests();
-            showContent();
-            return;
-        }
-
         showLoading();
 
         CompletableFuture<List<Friend>> friendsFuture =
@@ -243,19 +203,23 @@ public final class FriendsController {
                                 return;
                             }
 
-                            allFriends.clear();
-                            allFriends.addAll(friendsFuture.join());
+                            try {
+                                allFriends.clear();
+                                allFriends.addAll(friendsFuture.join());
 
-                            allIncomingRequests.clear();
-                            allIncomingRequests.addAll(requestsFuture.join());
+                                allIncomingRequests.clear();
+                                allIncomingRequests.addAll(requestsFuture.join());
 
-                            friendsCount.setText(String.valueOf(allFriends.size()));
-                            requestCount.setText(String.valueOf(allIncomingRequests.size()));
+                                friendsCount.setText(String.valueOf(allFriends.size()));
+                                requestCount.setText(String.valueOf(allIncomingRequests.size()));
 
-                            displayFriends(allFriends);
-                            displayIncomingRequests();
+                                displayFriends(allFriends);
+                                displayIncomingRequests();
 
-                            showContent();
+                                showContent();
+                            } catch (CompletionException exception) {
+                                showError(exception);
+                            }
                         })
                 );
     }
@@ -502,21 +466,6 @@ public final class FriendsController {
                 .isPresent();
     }
 
-    private void removeFriend(Friend friend) {
-        friendsApi.removeFriend(friend.friend().id())
-                .whenComplete((result, error) ->
-                        Platform.runLater(() -> {
-                            if (error != null) {
-                                showError(error);
-                                return;
-                            }
-
-                            showMessage("Friend removed successfully.");
-                            loadScreenData();
-                        })
-                );
-    }
-
     private String getInitials(String name) {
         if (name == null || name.isBlank()) {
             return "?";
@@ -557,7 +506,8 @@ public final class FriendsController {
     private void showError(Throwable error) {
         Throwable cause = error;
 
-        while (cause instanceof CompletionException
+        while ((cause instanceof CompletionException
+                || cause instanceof java.util.concurrent.ExecutionException)
                 && cause.getCause() != null) {
             cause = cause.getCause();
         }
@@ -583,4 +533,4 @@ public final class FriendsController {
 
         alert.showAndWait();
     }
-}
+} 

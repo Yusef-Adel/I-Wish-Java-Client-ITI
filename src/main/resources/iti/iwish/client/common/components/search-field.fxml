@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import iti.iwish.client.common.components.Icon?>
+
+<fx:root type="javafx.scene.layout.HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="search-field" stylesheets="@components.css" alignment="CENTER_LEFT" spacing="8"
+         onMouseClicked="#focusInput">
+    <Icon name="search" size="18"/>
+    <TextField fx:id="input" promptText="Search" accessibleText="Search" HBox.hgrow="ALWAYS"/>
+</fx:root>
