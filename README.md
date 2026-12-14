@@ -88,4 +88,4 @@ Run each opt-in GUI suite in a separate Maven invocation on a desktop:
 ./mvnw -Dtest=GiftsUiSmokeTest -Diwish.giftsUiTest=true test
 ```
 
-Private greetings download to temporary local files through authenticated HTTP; JavaFX Media plays the file, and navigation/logout disposes it. Playback requires compatible platform media codecs. F01/F09 are proposed in paired Dev PRs; other teammates should use them after review/merge or explicitly integrate the matching feature branch for testing.
+After registration, the first sign-in on that screen shows the first-wish empty state. The Notifications action opens the inbox. The recipient can play the bundled two-second greeting as soon as an authorized completed gift loads. JavaFX Media plays a temporary copy and releases it on navigation or sign-out. Playback requires compatible platform media codecs.

@@ -4,6 +4,7 @@ import iti.iwish.client.common.auth.ClientSession;
 import iti.iwish.client.common.auth.SessionUser;
 import iti.iwish.client.common.http.ApiException;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -36,12 +37,18 @@ public final class AccountsController implements AutoCloseable {
     @FXML private VBox confirmationBox;
     private final AccountsApi api;
     private final ClientSession session;
-    private final Runnable onSignedIn;
+    private final Consumer<Boolean> onSignedIn;
+    private String registeredUserId;
+    private String registeredServer;
     private boolean registration;
     private boolean closed;
     private long operation;
 
     public AccountsController(AccountsApi api,ClientSession session,Runnable onSignedIn) {
+        this(api,session,ignored->onSignedIn.run());
+    }
+
+    public AccountsController(AccountsApi api,ClientSession session,Consumer<Boolean> onSignedIn) {
         this.api=api; this.session=session; this.onSignedIn=onSignedIn;
     }
 
@@ -88,7 +95,7 @@ public final class AccountsController implements AutoCloseable {
                 if (!username.getText().strip().matches("[A-Za-z0-9_]{3,32}")) throw new IllegalArgumentException("Choose a username with 3–32 letters, digits or underscores.");
                 if (displayName.getText().isBlank() || email.getText().isBlank()) throw new IllegalArgumentException("Enter your display name and email.");
                 int length=password.getText().codePointCount(0,password.getText().length());
-                if (length<12 || length>128) throw new IllegalArgumentException("Use a password with 12–128 characters.");
+                if (length<8 || length>128) throw new IllegalArgumentException("Use a password with 8–128 characters.");
                 if (!password.getText().equals(confirmPassword.getText())) throw new IllegalArgumentException("The passwords do not match.");
             }
         } catch (IllegalArgumentException invalid) { showError(invalid.getMessage());return; }
@@ -105,10 +112,18 @@ public final class AccountsController implements AutoCloseable {
             busy(false);clearPasswords();
             if(error!=null) { showError(safeMessage(error));return; }
             if(creating) {
+                registeredUserId=user.id();
+                registeredServer=session.serverUrl();
                 registration=false;updateMode();username.setText(user.username());
                 status.getStyleClass().add("success-text");status.setText("Account created. Log in to start wishing together.");
                 password.requestFocus();
-            } else { status.setText("");onSignedIn.run(); }
+            } else {
+                status.setText("");
+                boolean firstSignIn=user.id().equals(registeredUserId) && session.serverUrl().equals(registeredServer);
+                registeredUserId=null;
+                registeredServer=null;
+                onSignedIn.accept(firstSignIn);
+            }
         }));
     }
 
