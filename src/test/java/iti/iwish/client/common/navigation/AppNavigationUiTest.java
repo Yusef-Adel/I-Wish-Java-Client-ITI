@@ -33,6 +33,14 @@ class AppNavigationUiTest {
                 body="{\"token\":\""+"a".repeat(43)+"\",\"expiresAt\":\""+Instant.now().plusSeconds(600)+"\",\"user\":{\"id\":\"1\",\"username\":\"demo\",\"email\":\"demo@example.test\",\"displayName\":\"Demo User\"}}";
             } else if(unauthorized.get()) {
                 status=401;body="{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Sign in again.\"}}";
+            } else if (path.equals("/api/friends")) {
+                body = """
+                        {"items":[{"id":"7","friend":{"id":"2","username":"maya","displayName":"Maya Adel"}}],"nextAfterId":null}
+                        """;
+            } else if (path.equals("/api/friend-requests")) {
+                body = """
+                        {"items":[],"nextAfterId":null}
+                        """;
             } else if(path.equals("/api/notifications")) {
                 assertEquals("Bearer "+"a".repeat(43),e.getRequestHeaders().getFirst("Authorization"));
                 body="{\"items\":[{\"id\":\"2\",\"kind\":\"GIFT_RECEIVED\",\"giftId\":\"3\",\"wishItemId\":\"4\",\"createdAt\":\"2026-12-08T12:00:00Z\",\"readAt\":null}],\"nextAfterId\":null}";
@@ -58,10 +66,17 @@ class AppNavigationUiTest {
             await(()->button(window[0],"Log in")!=null);
             login(window[0]);
             await(()->window[0].getScene().lookup("#firstWishMessage")!=null);
-            fx(()->{
-                assertTrue(((Label)window[0].getScene().lookup("#firstWishMessage")).getText().startsWith("Nothing here yet!"));
-                button(window[0],"Notifications").fire();
+            fx(() -> {
+                assertTrue(((Label) window[0].getScene().lookup("#firstWishMessage"))
+                        .getText().startsWith("Nothing here yet!"));
+                button(window[0], "Friends").fire();
+                assertNotNull(window[0].getScene().lookup("#friendsCount"), "Friends screen should open");
             });
+            await(() -> {
+                var label = window[0].getScene().lookup("#friendsCount");
+                return label instanceof Label count && count.getText().equals("1");
+            });
+            fx(() -> button(window[0], "Notifications").fire());
             await(()->button(window[0],"Open gift")!=null);
             fx(()->{assertNotNull(window[0].getScene().lookup("#navigation"));button(window[0],"Open gift").fire();});
             await(()->{var label=window[0].getScene().lookup("#wishName");return label instanceof Label l&&l.getText().equals("A shared wish");});
