@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -27,17 +27,27 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public final class FriendsController {
-
     @FXML private TextField friendSearchField;
-    @FXML private Label requestCount;
-    @FXML private VBox incomingRequests;
-    @FXML private Label noRequestsMessage;
     @FXML private Label friendsCount;
     @FXML private GridPane friendsGrid;
     @FXML private Label emptyFriendsState;
-    @FXML private VBox loadingState;
-    @FXML private VBox errorState;
-    @FXML private Label errorMessage;
+    @FXML private VBox friendsLoadingState;
+    @FXML private VBox friendsErrorState;
+    @FXML private Label friendsErrorMessage;
+
+    @FXML private Label requestCount;
+    @FXML private VBox incomingRequests;
+    @FXML private Label noRequestsMessage;
+    @FXML private VBox incomingLoadingState;
+    @FXML private VBox incomingErrorState;
+    @FXML private Label incomingErrorMessage;
+
+    @FXML private Label outgoingRequestCount;
+    @FXML private VBox outgoingRequests;
+    @FXML private Label noOutgoingRequestsMessage;
+    @FXML private VBox outgoingLoadingState;
+    @FXML private VBox outgoingErrorState;
+    @FXML private Label outgoingErrorMessage;
 
     private final FriendsApi friendsApi;
     private final FriendRequestsApi friendRequestsApi;
@@ -45,6 +55,7 @@ public final class FriendsController {
 
     private final List<Friend> allFriends = new ArrayList<>();
     private final List<Friendship> allIncomingRequests = new ArrayList<>();
+    private final List<Friendship> allOutgoingRequests = new ArrayList<>();
 
     public FriendsController(
             FriendsApi friendsApi,
@@ -58,31 +69,46 @@ public final class FriendsController {
 
     @FXML
     private void initialize() {
-        loadScreenData();
+        loadFriends();
+        loadIncomingRequests();
+        loadOutgoingRequests();
     }
 
     @FXML
-    private void handleRefresh() {
-        loadScreenData();
+    private void handleRefreshFriends() {
+        loadFriends();
+    }
+
+    @FXML
+    private void handleRefreshIncoming() {
+        loadIncomingRequests();
+    }
+
+    @FXML
+    private void handleRefreshOutgoing() {
+        loadOutgoingRequests();
     }
 
     @FXML
     private void handleSearch() {
-        String searchText = friendSearchField.getText().trim().toLowerCase();
+        String searchText = friendSearchField.getText()
+                .trim()
+                .toLowerCase();
 
-        List<Friend> filteredFriends = allFriends.stream()
+        List<Friend> filtered = allFriends.stream()
                 .filter(friend ->
-                        friend.friend().displayName().toLowerCase().contains(searchText)
-                        || friend.friend().username().toLowerCase().contains(searchText))
+                        friend.friend().displayName().toLowerCase()
+                                .contains(searchText)
+                        || friend.friend().username().toLowerCase()
+                                .contains(searchText))
                 .toList();
 
-        displayFriends(filteredFriends);
+        displayFriends(filtered);
     }
 
     @FXML
     private void handleAddFriend() {
-        Dialog<String> dialog = new Dialog<>();
-
+        Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Add a friend");
         dialog.initOwner(friendSearchField.getScene().getWindow());
 
@@ -106,158 +132,334 @@ public final class FriendsController {
         usernameField.setPromptText("Enter username");
         usernameField.getStyleClass().add("search-field");
 
-        VBox content = new VBox(12, title, description, usernameField);
+        Label message = new Label();
+        message.getStyleClass().add("dialog-error-message");
+        message.setWrapText(true);
+
+        VBox content = new VBox(
+                12,
+                title,
+                description,
+                usernameField,
+                message
+        );
         content.getStyleClass().add("dialog-content");
 
-        ButtonType addButton = new ButtonType(
-                "Add friend", ButtonBar.ButtonData.OK_DONE
-        );
-        ButtonType cancelButton = new ButtonType(
-                "Cancel", ButtonBar.ButtonData.CANCEL_CLOSE
+        ButtonType searchType = new ButtonType(
+                "Search",
+                ButtonBar.ButtonData.OK_DONE
         );
 
-        pane.getButtonTypes().addAll(addButton, cancelButton);
+        ButtonType cancelType = new ButtonType(
+                "Cancel",
+                ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        pane.getButtonTypes().addAll(searchType, cancelType);
         pane.setContent(content);
 
-        pane.lookupButton(addButton).getStyleClass().add("dialog-primary-button");
-        pane.lookupButton(cancelButton).getStyleClass().add("dialog-cancel-button");
+        Button searchButton = (Button) pane.lookupButton(searchType);
+        searchButton.getStyleClass().add("dialog-primary-button");
+        pane.lookupButton(cancelType).getStyleClass()
+                .add("dialog-cancel-button");
 
-        dialog.setResultConverter(button ->
-                button == addButton ? usernameField.getText() : null
+        searchButton.addEventFilter(
+                javafx.event.ActionEvent.ACTION,
+                event -> {
+                    String username = usernameField.getText().trim();
+
+                    if (username.isEmpty()) {
+                        message.setText("Please enter a username.");
+                        event.consume();
+                        return;
+                    }
+
+                    if (username.chars().anyMatch(Character::isWhitespace)) {
+                        message.setText("Username cannot contain spaces.");
+                        event.consume();
+                        return;
+                    }
+
+                    event.consume();
+                    searchButton.setDisable(true);
+                    searchButton.setText("Searching...");
+                    message.setText("");
+
+                    searchUser(
+                            username,
+                            dialog,
+                            searchButton,
+                            message
+                    );
+                }
         );
 
-        dialog.showAndWait().ifPresent(this::searchUser);
+        dialog.show();
     }
 
-    private void searchUser(String username) {
-        String cleanUsername = username.trim();
+    private void searchUser(
+            String username,
+            Dialog<Void> dialog,
+            Button searchButton,
+            Label message
+    ) {
+        try {
+            accountsApi.search(username).whenComplete((users, error) ->
+                    Platform.runLater(() -> {
+                        searchButton.setDisable(false);
+                        searchButton.setText("Search");
 
-        if (cleanUsername.isEmpty()) {
-            showMessage("Please enter a username.");
-            return;
+                        if (error != null) {
+                            message.setText(getErrorMessage(error));
+                            return;
+                        }
+
+                        if (users == null || users.isEmpty()) {
+                            message.setText(
+                                    "No user found with this username."
+                            );
+                            return;
+                        }
+
+                        var user = users.stream()
+                                .filter(candidate ->
+                                        candidate.username()
+                                                .equalsIgnoreCase(username))
+                                .findFirst()
+                                .orElse(null);
+
+                        if (user == null) {
+                            message.setText(
+                                    "No user found with this username."
+                            );
+                            return;
+                        }
+
+                        if (allFriends.stream().anyMatch(friend ->
+                                friend.friend().id().equals(user.id()))) {
+                            message.setText(
+                                    "You are already friends with this user."
+                            );
+                            return;
+                        }
+
+                        boolean alreadyOutgoing = allOutgoingRequests.stream()
+                                .anyMatch(request ->
+                                        request.recipient().id().equals(user.id())
+                                        && "PENDING".equals(request.status()));
+
+                        if (alreadyOutgoing) {
+                            message.setText(
+                                    "You already sent this user a friend request."
+                            );
+                            return;
+                        }
+
+                        boolean alreadyIncoming = allIncomingRequests.stream()
+                                .anyMatch(request ->
+                                        request.requester().id().equals(user.id())
+                                        && "PENDING".equals(request.status()));
+
+                        if (alreadyIncoming) {
+                            message.setText(
+                                    "This user has already sent you a request."
+                            );
+                            return;
+                        }
+
+                        dialog.close();
+
+                        if (showStyledConfirmation(
+                                "Send friend request",
+                                "Send a friend request to "
+                                        + user.displayName()
+                                        + " (@" + user.username() + ")?",
+                                "Send request"
+                        )) {
+                            sendRequest(user.id());
+                        }
+                    })
+            );
+        } catch (RuntimeException error) {
+            searchButton.setDisable(false);
+            searchButton.setText("Search");
+            message.setText(getErrorMessage(error));
         }
-
-        accountsApi.search(cleanUsername).whenComplete((users, error) ->
-                Platform.runLater(() -> {
-                    if (error != null) {
-                        showError(error);
-                        return;
-                    }
-
-                    if (users.isEmpty()) {
-                        showMessage("No user found with this username.");
-                        return;
-                    }
-
-                    var user = users.get(0);
-
-                    boolean alreadyFriend = allFriends.stream()
-                            .anyMatch(friend ->
-                                    friend.friend().id().equals(user.id()));
-
-                    if (alreadyFriend) {
-                        showMessage("You are already friends with this user.");
-                        return;
-                    }
-
-                    if (showStyledConfirmation(
-                            "Send friend request",
-                            "Send a friend request to " + user.displayName()
-                                    + " (@" + user.username() + ")?",
-                            "Send request",
-                            "dialog-primary-button"
-                    )) {
-                        sendRequest(user.id());
-                    }
-                })
-        );
     }
 
     private void sendRequest(String userId) {
-        friendsApi.sendFriendRequest(userId).whenComplete((result, error) ->
-                Platform.runLater(() -> {
-                    if (error != null) {
-                        showError(error);
-                        return;
-                    }
+        try {
+            friendsApi.sendFriendRequest(userId)
+                    .whenComplete((result, error) ->
+                            Platform.runLater(() -> {
+                                if (error != null) {
+                                    showMessage(getErrorMessage(error));
+                                    return;
+                                }
 
-                    showMessage("Friend request sent successfully.");
-                })
-        );
-    }
-
-    private void loadScreenData() {
-        showLoading();
-
-        CompletableFuture<List<Friend>> friendsFuture =
-                friendsApi.listFriends();
-
-        CompletableFuture<List<Friendship>> requestsFuture =
-                friendRequestsApi.listIncomingRequests();
-
-        CompletableFuture.allOf(friendsFuture, requestsFuture)
-                .whenComplete((result, error) ->
-                        Platform.runLater(() -> {
-                            if (error != null) {
-                                showError(error);
-                                return;
-                            }
-
-                            try {
-                                allFriends.clear();
-                                allFriends.addAll(friendsFuture.join());
-
-                                allIncomingRequests.clear();
-                                allIncomingRequests.addAll(requestsFuture.join());
-
-                                friendsCount.setText(String.valueOf(allFriends.size()));
-                                requestCount.setText(String.valueOf(allIncomingRequests.size()));
-
-                                displayFriends(allFriends);
-                                displayIncomingRequests();
-
-                                showContent();
-                            } catch (CompletionException exception) {
-                                showError(exception);
-                            }
-                        })
-                );
-    }
-
-    private void displayIncomingRequests() {
-        incomingRequests.getChildren().clear();
-
-        boolean hasRequests = !allIncomingRequests.isEmpty();
-
-        incomingRequests.setVisible(hasRequests);
-        incomingRequests.setManaged(hasRequests);
-
-        noRequestsMessage.setVisible(!hasRequests);
-        noRequestsMessage.setManaged(!hasRequests);
-
-        for (Friendship request : allIncomingRequests) {
-            incomingRequests.getChildren().add(createRequestCard(request));
+                                showMessage(
+                                        "Friend request sent successfully."
+                                );
+                                loadOutgoingRequests();
+                            })
+                    );
+        } catch (RuntimeException error) {
+            showMessage(getErrorMessage(error));
         }
     }
 
-    private VBox createRequestCard(Friendship request) {
-        Label name = new Label(request.requester().displayName());
+    private void loadFriends() {
+        showFriendsLoading();
+
+        try {
+            friendsApi.listFriends().whenComplete((friends, error) ->
+                    Platform.runLater(() -> {
+                        if (error != null) {
+                            showFriendsError(error);
+                            return;
+                        }
+
+                        allFriends.clear();
+                        allFriends.addAll(friends);
+
+                        friendsCount.setText(
+                                String.valueOf(allFriends.size())
+                        );
+
+                        handleSearch();
+                        showFriendsContent();
+                    })
+            );
+        } catch (RuntimeException error) {
+            showFriendsError(error);
+        }
+    }
+
+    private void loadIncomingRequests() {
+        showIncomingLoading();
+
+        try {
+            friendRequestsApi.listIncomingRequests()
+                    .whenComplete((requests, error) ->
+                            Platform.runLater(() -> {
+                                if (error != null) {
+                                    showIncomingError(error);
+                                    return;
+                                }
+
+                                allIncomingRequests.clear();
+                                allIncomingRequests.addAll(requests);
+
+                                displayIncomingRequests();
+                                showIncomingContent();
+                            })
+                    );
+        } catch (RuntimeException error) {
+            showIncomingError(error);
+        }
+    }
+
+    private void loadOutgoingRequests() {
+        showOutgoingLoading();
+
+        try {
+            friendRequestsApi.listOutgoingRequests()
+                    .whenComplete((requests, error) ->
+                            Platform.runLater(() -> {
+                                if (error != null) {
+                                    showOutgoingError(error);
+                                    return;
+                                }
+
+                                allOutgoingRequests.clear();
+                                allOutgoingRequests.addAll(requests);
+
+                                displayOutgoingRequests();
+                                showOutgoingContent();
+                            })
+                    );
+        } catch (RuntimeException error) {
+            showOutgoingError(error);
+        }
+    }
+
+    private void displayIncomingRequests() {
+        List<Friendship> visible = allIncomingRequests.stream()
+                .filter(request -> "PENDING".equals(request.status()))
+                .toList();
+
+        incomingRequests.getChildren().clear();
+        requestCount.setText(String.valueOf(visible.size()));
+
+        boolean hasRequests = !visible.isEmpty();
+
+        incomingRequests.setVisible(hasRequests);
+        incomingRequests.setManaged(hasRequests);
+        noRequestsMessage.setVisible(!hasRequests);
+        noRequestsMessage.setManaged(!hasRequests);
+
+        for (Friendship request : visible) {
+            incomingRequests.getChildren().add(
+                    createRequestCard(request, true)
+            );
+        }
+    }
+
+    private void displayOutgoingRequests() {
+        List<Friendship> visible = allOutgoingRequests.stream()
+                .filter(request -> "PENDING".equals(request.status()))
+                .toList();
+
+        outgoingRequests.getChildren().clear();
+        outgoingRequestCount.setText(String.valueOf(visible.size()));
+
+        boolean hasRequests = !visible.isEmpty();
+
+        outgoingRequests.setVisible(hasRequests);
+        outgoingRequests.setManaged(hasRequests);
+        noOutgoingRequestsMessage.setVisible(!hasRequests);
+        noOutgoingRequestsMessage.setManaged(!hasRequests);
+
+        for (Friendship request : visible) {
+            outgoingRequests.getChildren().add(
+                    createRequestCard(request, false)
+            );
+        }
+    }
+
+    private VBox createRequestCard(
+            Friendship request,
+            boolean incoming
+    ) {
+        Friend.FriendUser otherUser = incoming
+                ? request.requester()
+                : request.recipient();
+
+        Label name = new Label(otherUser.displayName());
         name.getStyleClass().add("request-name");
 
-        Label username = new Label(
-                "@" + request.requester().username());
+        Label username = new Label("@" + otherUser.username());
         username.getStyleClass().add("request-description");
 
-        Button acceptButton = new Button("Accept");
-        acceptButton.getStyleClass().add("accept-button");
-        acceptButton.setOnAction(event -> acceptRequest(request));
-
-        Button declineButton = new Button("Decline");
-        declineButton.getStyleClass().add("decline-button");
-        declineButton.setOnAction(event -> declineRequest(request));
-
         VBox details = new VBox(4, name, username);
-        HBox actions = new HBox(8, acceptButton, declineButton);
+        HBox actions = new HBox(8);
+
+        if (incoming) {
+            Button accept = new Button("Accept");
+            accept.getStyleClass().add("accept-button");
+            accept.setOnAction(event -> acceptRequest(request));
+
+            Button decline = new Button("Decline");
+            decline.getStyleClass().add("decline-button");
+            decline.setOnAction(event -> declineRequest(request));
+
+            actions.getChildren().addAll(accept, decline);
+        } else {
+            Button cancel = new Button("Cancel");
+            cancel.getStyleClass().add("decline-button");
+            cancel.setOnAction(event -> confirmCancel(request));
+            actions.getChildren().add(cancel);
+        }
 
         VBox card = new VBox(10, details, actions);
         card.getStyleClass().add("request-card");
@@ -267,33 +469,71 @@ public final class FriendsController {
     }
 
     private void acceptRequest(Friendship request) {
-        friendRequestsApi.acceptRequest(request.id())
-                .whenComplete((result, error) ->
-                        Platform.runLater(() -> {
-                            if (error != null) {
-                                showError(error);
-                                return;
-                            }
+        try {
+            friendRequestsApi.acceptRequest(request.id())
+                    .whenComplete((result, error) ->
+                            Platform.runLater(() -> {
+                                if (error != null) {
+                                    showMessage(getErrorMessage(error));
+                                    return;
+                                }
 
-                            showMessage("Friend request accepted.");
-                            loadScreenData();
-                        })
-                );
+                                showMessage("Friend request accepted.");
+                                loadIncomingRequests();
+                                loadFriends();
+                            })
+                    );
+        } catch (RuntimeException error) {
+            showMessage(getErrorMessage(error));
+        }
     }
 
     private void declineRequest(Friendship request) {
-        friendRequestsApi.declineRequest(request.id())
-                .whenComplete((result, error) ->
-                        Platform.runLater(() -> {
-                            if (error != null) {
-                                showError(error);
-                                return;
-                            }
+        try {
+            friendRequestsApi.declineRequest(request.id())
+                    .whenComplete((result, error) ->
+                            Platform.runLater(() -> {
+                                if (error != null) {
+                                    showMessage(getErrorMessage(error));
+                                    return;
+                                }
 
-                            showMessage("Friend request declined.");
-                            loadScreenData();
-                        })
-                );
+                                showMessage("Friend request declined.");
+                                loadIncomingRequests();
+                            })
+                    );
+        } catch (RuntimeException error) {
+            showMessage(getErrorMessage(error));
+        }
+    }
+
+    private void confirmCancel(Friendship request) {
+        if (!showStyledConfirmation(
+                "Cancel friend request",
+                "Cancel the friend request sent to "
+                        + request.recipient().displayName()
+                        + " (@" + request.recipient().username() + ")?",
+                "Cancel request"
+        )) {
+            return;
+        }
+
+        try {
+            friendRequestsApi.cancelRequest(request.id())
+                    .whenComplete((result, error) ->
+                            Platform.runLater(() -> {
+                                if (error != null) {
+                                    showMessage(getErrorMessage(error));
+                                    return;
+                                }
+
+                                showMessage("Friend request cancelled.");
+                                loadOutgoingRequests();
+                            })
+                    );
+        } catch (RuntimeException error) {
+            showMessage(getErrorMessage(error));
+        }
     }
 
     private void displayFriends(List<Friend> friends) {
@@ -303,8 +543,11 @@ public final class FriendsController {
         int row = 0;
 
         for (Friend friend : friends) {
-            VBox card = createFriendCard(friend);
-            friendsGrid.add(card, column, row);
+            friendsGrid.add(
+                    createFriendCard(friend),
+                    column,
+                    row
+            );
 
             column++;
 
@@ -315,25 +558,37 @@ public final class FriendsController {
         }
 
         boolean hasFriends = !friends.isEmpty();
+        boolean hasSearchText = friendSearchField != null
+                && !friendSearchField.getText().isBlank();
+
+        if (!hasFriends) {
+            emptyFriendsState.setText(
+                    allFriends.isEmpty()
+                            ? "Your friend circle is waiting to grow."
+                            : hasSearchText
+                                    ? "No friends match your search."
+                                    : "Your friend circle is waiting to grow."
+            );
+        }
 
         friendsGrid.setVisible(hasFriends);
         friendsGrid.setManaged(hasFriends);
-
-        emptyFriendsState.setVisible(!hasFriends && allFriends.isEmpty());
-        emptyFriendsState.setManaged(!hasFriends && allFriends.isEmpty());
+        emptyFriendsState.setVisible(!hasFriends);
+        emptyFriendsState.setManaged(!hasFriends);
     }
 
     private VBox createFriendCard(Friend friend) {
         Label avatar = new Label(
-                getInitials(friend.friend().displayName()));
-
+                getInitials(friend.friend().displayName())
+        );
         avatar.getStyleClass().addAll("avatar", "avatar-violet");
 
         Label name = new Label(friend.friend().displayName());
         name.getStyleClass().add("friend-name");
 
         Label username = new Label(
-                "@" + friend.friend().username());
+                "@" + friend.friend().username()
+        );
         username.getStyleClass().add("friend-birthday");
 
         Button removeButton = new Button("Remove");
@@ -356,7 +611,7 @@ public final class FriendsController {
                     getClass().getResource("remove-friend-dialog.fxml")
             );
 
-            Parent dialogContent = loader.load();
+            Parent content = loader.load();
 
             Label friendName = (Label) loader.getNamespace()
                     .get("removeFriendName");
@@ -379,11 +634,10 @@ public final class FriendsController {
             dialog.setTitle("Remove friend");
             dialog.setResizable(false);
 
-            Scene scene = new Scene(dialogContent);
+            Scene scene = new Scene(content);
             scene.getStylesheets().add(
                     getClass().getResource("friends.css").toExternalForm()
             );
-
             dialog.setScene(scene);
 
             cancelButton.setOnAction(event -> dialog.close());
@@ -392,41 +646,49 @@ public final class FriendsController {
                 confirmButton.setDisable(true);
                 confirmButton.setText("Removing...");
 
-                friendsApi.removeFriend(friend.friend().id())
-                        .whenComplete((result, error) ->
-                                Platform.runLater(() -> {
-                                    if (error != null) {
-                                        removeMessage.setText(
-                                                "Could not remove friend. Please try again."
-                                        );
-                                        confirmButton.setDisable(false);
-                                        confirmButton.setText("Remove friend");
-                                        return;
-                                    }
+                try {
+                    friendsApi.removeFriend(friend.friend().id())
+                            .whenComplete((result, error) ->
+                                    Platform.runLater(() -> {
+                                        if (error != null) {
+                                            removeMessage.setText(
+                                                    getErrorMessage(error)
+                                            );
+                                            confirmButton.setDisable(false);
+                                            confirmButton.setText(
+                                                    "Remove friend"
+                                            );
+                                            return;
+                                        }
 
-                                    dialog.close();
-                                    showMessage("Friend removed successfully.");
-                                    loadScreenData();
-                                })
-                        );
+                                        dialog.close();
+                                        showMessage(
+                                                "Friend removed successfully."
+                                        );
+                                        loadFriends();
+                                    })
+                            );
+                } catch (RuntimeException error) {
+                    removeMessage.setText(getErrorMessage(error));
+                    confirmButton.setDisable(false);
+                    confirmButton.setText("Remove friend");
+                }
             });
 
             dialog.show();
-
         } catch (IOException | RuntimeException error) {
-            error.printStackTrace();
-            showMessage("Could not open the remove friend dialog.");
+            showMessage(
+                    "Could not open the remove friend dialog."
+            );
         }
     }
 
     private boolean showStyledConfirmation(
             String titleText,
             String descriptionText,
-            String confirmText,
-            String confirmStyle
+            String confirmText
     ) {
         Dialog<ButtonType> dialog = new Dialog<>();
-
         dialog.setTitle(titleText);
         dialog.initOwner(friendSearchField.getScene().getWindow());
 
@@ -448,21 +710,25 @@ public final class FriendsController {
         VBox content = new VBox(12, title, description);
         content.getStyleClass().add("dialog-content");
 
-        ButtonType confirmButton = new ButtonType(
-                confirmText, ButtonBar.ButtonData.OK_DONE
-        );
-        ButtonType cancelButton = new ButtonType(
-                "Cancel", ButtonBar.ButtonData.CANCEL_CLOSE
+        ButtonType confirm = new ButtonType(
+                confirmText,
+                ButtonBar.ButtonData.OK_DONE
         );
 
-        pane.getButtonTypes().addAll(confirmButton, cancelButton);
+        ButtonType cancel = new ButtonType(
+                "Cancel",
+                ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        pane.getButtonTypes().addAll(confirm, cancel);
         pane.setContent(content);
-
-        pane.lookupButton(confirmButton).getStyleClass().add(confirmStyle);
-        pane.lookupButton(cancelButton).getStyleClass().add("dialog-cancel-button");
+        pane.lookupButton(confirm).getStyleClass()
+                .add("dialog-primary-button");
+        pane.lookupButton(cancel).getStyleClass()
+                .add("dialog-cancel-button");
 
         return dialog.showAndWait()
-                .filter(button -> button == confirmButton)
+                .filter(button -> button == confirm)
                 .isPresent();
     }
 
@@ -477,60 +743,109 @@ public final class FriendsController {
             return parts[0].substring(0, 1).toUpperCase();
         }
 
-        return (parts[0].substring(0, 1)
-                + parts[1].substring(0, 1)).toUpperCase();
+        return (
+                parts[0].substring(0, 1)
+                + parts[1].substring(0, 1)
+        ).toUpperCase();
     }
 
-    private void showLoading() {
-        loadingState.setVisible(true);
-        loadingState.setManaged(true);
-
-        errorState.setVisible(false);
-        errorState.setManaged(false);
-
+    private void showFriendsLoading() {
+        friendsLoadingState.setVisible(true);
+        friendsLoadingState.setManaged(true);
+        friendsErrorState.setVisible(false);
+        friendsErrorState.setManaged(false);
         friendsGrid.setVisible(false);
         friendsGrid.setManaged(false);
-
         emptyFriendsState.setVisible(false);
         emptyFriendsState.setManaged(false);
     }
 
-    private void showContent() {
-        loadingState.setVisible(false);
-        loadingState.setManaged(false);
-
-        errorState.setVisible(false);
-        errorState.setManaged(false);
+    private void showFriendsContent() {
+        friendsLoadingState.setVisible(false);
+        friendsLoadingState.setManaged(false);
+        friendsErrorState.setVisible(false);
+        friendsErrorState.setManaged(false);
     }
 
-    private void showError(Throwable error) {
+    private void showFriendsError(Throwable error) {
+        friendsLoadingState.setVisible(false);
+        friendsLoadingState.setManaged(false);
+        friendsErrorMessage.setText(getErrorMessage(error));
+        friendsErrorState.setVisible(true);
+        friendsErrorState.setManaged(true);
+    }
+
+    private void showIncomingLoading() {
+        incomingLoadingState.setVisible(true);
+        incomingLoadingState.setManaged(true);
+        incomingErrorState.setVisible(false);
+        incomingErrorState.setManaged(false);
+        incomingRequests.setVisible(false);
+        incomingRequests.setManaged(false);
+        noRequestsMessage.setVisible(false);
+        noRequestsMessage.setManaged(false);
+    }
+
+    private void showIncomingContent() {
+        incomingLoadingState.setVisible(false);
+        incomingLoadingState.setManaged(false);
+        incomingErrorState.setVisible(false);
+        incomingErrorState.setManaged(false);
+    }
+
+    private void showIncomingError(Throwable error) {
+        incomingLoadingState.setVisible(false);
+        incomingLoadingState.setManaged(false);
+        incomingErrorMessage.setText(getErrorMessage(error));
+        incomingErrorState.setVisible(true);
+        incomingErrorState.setManaged(true);
+    }
+
+    private void showOutgoingLoading() {
+        outgoingLoadingState.setVisible(true);
+        outgoingLoadingState.setManaged(true);
+        outgoingErrorState.setVisible(false);
+        outgoingErrorState.setManaged(false);
+        outgoingRequests.setVisible(false);
+        outgoingRequests.setManaged(false);
+        noOutgoingRequestsMessage.setVisible(false);
+        noOutgoingRequestsMessage.setManaged(false);
+    }
+
+    private void showOutgoingContent() {
+        outgoingLoadingState.setVisible(false);
+        outgoingLoadingState.setManaged(false);
+        outgoingErrorState.setVisible(false);
+        outgoingErrorState.setManaged(false);
+    }
+
+    private void showOutgoingError(Throwable error) {
+        outgoingLoadingState.setVisible(false);
+        outgoingLoadingState.setManaged(false);
+        outgoingErrorMessage.setText(getErrorMessage(error));
+        outgoingErrorState.setVisible(true);
+        outgoingErrorState.setManaged(true);
+    }
+
+    private String getErrorMessage(Throwable error) {
         Throwable cause = error;
 
         while ((cause instanceof CompletionException
-                || cause instanceof java.util.concurrent.ExecutionException)
+                || cause instanceof ExecutionException)
                 && cause.getCause() != null) {
             cause = cause.getCause();
         }
 
-        errorMessage.setText(
-                cause.getMessage() == null
-                        ? "Please try again."
-                        : cause.getMessage());
-
-        loadingState.setVisible(false);
-        loadingState.setManaged(false);
-
-        errorState.setVisible(true);
-        errorState.setManaged(true);
+        return cause.getMessage() == null
+                ? "Please try again."
+                : cause.getMessage();
     }
 
     private void showMessage(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-
         alert.setTitle("Friends");
         alert.setHeaderText(null);
         alert.setContentText(message);
-
         alert.showAndWait();
     }
-} 
+}

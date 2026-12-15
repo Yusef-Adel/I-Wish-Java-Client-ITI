@@ -366,3 +366,34 @@
 .iwish-dialog .remove-confirm-button:hover {
     -fx-background-color: #F45B3B;
 }
+
+.dialog-validation-error {
+    -fx-font-size: 11px;
+    -fx-text-fill: #D94B45;
+    -fx-wrap-text: true;
+}
+
+
+.accepted-status {
+    -fx-background-color: #DDF5E8;
+    -fx-background-radius: 18;
+    -fx-padding: 7 14;
+    -fx-text-fill: #287A50;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.declined-status {
+    -fx-background-color: #F5E8E8;
+    -fx-background-radius: 18;
+    -fx-padding: 7 14;
+    -fx-text-fill: #A34F4F;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.dialog-error-message {
+    -fx-font-size: 11px;
+    -fx-text-fill: #C44747;
+    -fx-wrap-text: true;
+}
