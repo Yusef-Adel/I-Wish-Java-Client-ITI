@@ -70,7 +70,7 @@ class AppNavigationUiTest {
                 assertTrue(((Label) window[0].getScene().lookup("#firstWishMessage"))
                         .getText().startsWith("Nothing here yet!"));
                 button(window[0], "Friends").fire();
-                assertNotNull(window[0].getScene().lookup("#friendsCount"), "Friends screen should open");
+                assertNotNull(window[0].getScene().lookup("#friendSearchField"), "Friends screen should open");
             });
             await(() -> {
                 var label = window[0].getScene().lookup("#friendsCount");
