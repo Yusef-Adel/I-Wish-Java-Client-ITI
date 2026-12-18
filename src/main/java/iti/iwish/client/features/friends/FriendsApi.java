@@ -1,4 +1,3 @@
-
 package iti.iwish.client.features.friends;
 
 import com.google.gson.JsonArray;
@@ -165,10 +164,16 @@ public final class FriendsApi {
                 JsonObject item = element.getAsJsonObject();
                 JsonObject friendObject = item.getAsJsonObject("friend");
 
+                String birthDate = friendObject.has("birthDate")
+                        && !friendObject.get("birthDate").isJsonNull()
+                        ? friendObject.get("birthDate").getAsString()
+                        : null;
+
                 Friend.FriendUser friendUser = new Friend.FriendUser(
                         friendObject.get("id").getAsString(),
                         friendObject.get("username").getAsString(),
-                        friendObject.get("displayName").getAsString()
+                        friendObject.get("displayName").getAsString(),
+                        birthDate
                 );
 
                 friends.add(new Friend(
