@@ -1,25 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefWidth="370" spacing="16" styleClass="dialog-card" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+<VBox prefWidth="340" spacing="0" styleClass="dialog-card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
 
-    <padding>
-        <Insets bottom="24" left="24" right="24" top="24" />
-    </padding>
+    <StackPane maxHeight="12" minHeight="12" prefHeight="12" styleClass="lid,lid-violet">
+        <Region maxHeight="12" maxWidth="40" minHeight="12" minWidth="40" prefHeight="12" prefWidth="40" styleClass="lid-knot" />
+    </StackPane>
 
-    <Label fx:id="removeFriendName" styleClass="request-name" />
+    <VBox alignment="TOP_CENTER" spacing="10">
+        <padding>
+            <Insets bottom="24" left="24" right="24" top="20" />
+        </padding>
 
-    <Label styleClass="dialog-description" text="Are you sure you want to remove this friend? &#10;You'll stop seeing each other's wishlists. You can add then again later." textAlignment="CENTER" wrapText="true" />
+        <StackPane>
+            <Label fx:id="removeAvatar" styleClass="avatar,large-avatar" text="MH" />
+            <Button fx:id="closeRemoveButton" styleClass="dialog-close-button" text="×" StackPane.alignment="TOP_RIGHT" />
+        </StackPane>
 
-    <Label fx:id="removeMessage" styleClass="dialog-description" text="" wrapText="true" />
+        <Label fx:id="removeFriendName" styleClass="dialog-title" text="Remove Friend?" />
 
-    <HBox alignment="CENTER_RIGHT" spacing="10">
-        <Button fx:id="cancelRemoveButton" styleClass="decline-button" text="Cancel" />
-        <Button fx:id="confirmRemoveButton" styleClass="remove-confirm-button" text="Remove friend" />
-    </HBox>
+        <Label alignment="CENTER" styleClass="dialog-description" text="You'll stop seeing each other's wishlists. You can add them again later." textAlignment="CENTER" wrapText="true" />
+
+        <Label fx:id="removeMessage" styleClass="dialog-error-message" text="" wrapText="true" />
+
+        <HBox alignment="CENTER" spacing="12">
+            <Button fx:id="cancelRemoveButton" minWidth="100" styleClass="dialog-text-button" text="Cancel" />
+            <Button fx:id="confirmRemoveButton" minWidth="150" styleClass="remove-confirm-button" text="Remove" />
+        </HBox>
+    </VBox>
 </VBox>
