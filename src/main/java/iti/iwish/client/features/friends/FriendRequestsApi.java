@@ -13,8 +13,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public final class FriendRequestsApi {
-    private static final int PAGE_SIZE = 50;
-
     private final ApiClient http;
     private final ClientSession session;
 
@@ -23,36 +21,32 @@ public final class FriendRequestsApi {
         this.session = session;
     }
 
-    public CompletableFuture<List<Friendship>> listIncomingRequests() {
-        return listRequests("incoming");
+    public CompletableFuture<RequestsPage> listIncomingRequests(long afterId, int limit) {
+        return listRequests("incoming", afterId, limit);
     }
 
-    public CompletableFuture<List<Friendship>> listOutgoingRequests() {
-        return listRequests("outgoing");
+    public CompletableFuture<RequestsPage> listOutgoingRequests(long afterId, int limit) {
+        return listRequests("outgoing", afterId, limit);
     }
 
-    private CompletableFuture<List<Friendship>> listRequests(
-            String direction
-    ) {
-        return listRequestsPage(
-                direction,
-                0,
-                new ArrayList<>()
-        );
-    }
-
-    private CompletableFuture<List<Friendship>> listRequestsPage(
+    private CompletableFuture<RequestsPage> listRequests(
             String direction,
             long afterId,
-            List<Friendship> allRequests
+            int limit
     ) {
+        if (afterId < 0 || limit < 1 || limit > 100) {
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("Invalid pagination parameters.")
+            );
+        }
+
         ClientSession.Snapshot snapshot = requireSession();
         String origin = snapshot.serverUrl();
         String token = snapshot.token();
 
         String path = "/api/friend-requests?direction=" + direction
                 + "&afterId=" + afterId
-                + "&limit=" + PAGE_SIZE;
+                + "&limit=" + limit;
 
         return http.request(
                 origin,
@@ -61,35 +55,9 @@ public final class FriendRequestsApi {
                 null,
                 token,
                 null
-        ).thenCompose(response -> {
+        ).thenApply(response -> {
             success(response, origin, token, 200);
-
-            RequestPage page = parseRequestPage(response.body());
-            allRequests.addAll(page.items());
-
-            if (page.nextAfterId() == null) {
-                return CompletableFuture.completedFuture(
-                        List.copyOf(allRequests)
-                );
-            }
-
-            long nextAfterId = parseNextAfterId(page.nextAfterId());
-
-            if (nextAfterId <= afterId) {
-                return CompletableFuture.failedFuture(
-                        new ApiException(
-                                502,
-                                "UNEXPECTED_RESPONSE",
-                                "The server returned an invalid pagination cursor."
-                        )
-                );
-            }
-
-            return listRequestsPage(
-                    direction,
-                    nextAfterId,
-                    allRequests
-            );
+            return parseRequestPage(response.body());
         });
     }
 
@@ -191,7 +159,7 @@ public final class FriendRequestsApi {
         throw ApiException.fromResponse(response);
     }
 
-    private RequestPage parseRequestPage(String responseBody) {
+    private RequestsPage parseRequestPage(String responseBody) {
         try {
             JsonObject root = JsonParser.parseString(responseBody)
                     .getAsJsonObject();
@@ -208,7 +176,13 @@ public final class FriendRequestsApi {
                     ? root.get("nextAfterId").getAsString()
                     : null;
 
-            return new RequestPage(requests, nextAfterId);
+            long totalCount = root.get("totalCount").getAsLong();
+
+            if (totalCount < 0) {
+                throw new IllegalArgumentException();
+            }
+
+            return new RequestsPage(requests, nextAfterId, totalCount);
         } catch (RuntimeException error) {
             throw new ApiException(
                     502,
@@ -257,24 +231,6 @@ public final class FriendRequestsApi {
         );
     }
 
-    private long parseNextAfterId(String value) {
-        try {
-            long id = Long.parseLong(value);
-
-            if (id <= 0) {
-                throw new NumberFormatException();
-            }
-
-            return id;
-        } catch (NumberFormatException error) {
-            throw new ApiException(
-                    502,
-                    "UNEXPECTED_RESPONSE",
-                    "The server returned an invalid pagination cursor."
-            );
-        }
-    }
-
     private String requireId(String id) {
         if (id == null || !id.matches("[1-9][0-9]*")) {
             throw new IllegalArgumentException("Invalid request ID.");
@@ -283,8 +239,9 @@ public final class FriendRequestsApi {
         return id;
     }
 
-    private record RequestPage(
+    public record RequestsPage(
             List<Friendship> items,
-            String nextAfterId
+            String nextAfterId,
+            long totalCount
     ) {}
 }

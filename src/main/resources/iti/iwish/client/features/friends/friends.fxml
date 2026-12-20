@@ -37,63 +37,71 @@
                 <padding>
                     <Insets bottom="16" left="0" right="0" top="4" />
                 </padding>
-            <VBox spacing="14.0">
-               <children>
-                  <Label styleClass="page-section-title" text="Friend Requests" />
-                  <VBox spacing="20.0">
-                     <children>
+                <VBox spacing="14.0">
+                    <children>
+                        <Label styleClass="page-section-title" text="Friend Requests" />
+                        <VBox spacing="20.0">
+                            <children>
 
-                                        <VBox spacing="12">
-                                <HBox alignment="CENTER_LEFT" spacing="9">
-                                    <Label styleClass="subsection-title" text="Incoming Requests" />
-                                    <Label fx:id="requestCount" styleClass="count-badge" text="0" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Button onAction="#handleRefreshIncoming" styleClass="text-button" text="Refresh" />
-                                </HBox>
+                                <VBox spacing="12">
+                                    <HBox alignment="CENTER_LEFT" spacing="9">
+                                        <Label styleClass="subsection-title" text="Incoming Requests" />
+                                        <Label fx:id="requestCount" styleClass="count-badge" text="0" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Button onAction="#handleRefreshIncoming" styleClass="text-button" text="Refresh" />
+                                    </HBox>
 
-                                            <VBox fx:id="incomingLoadingState" alignment="CENTER" managed="false" spacing="8" visible="false">
-                                    <ProgressIndicator prefHeight="26" prefWidth="26" />
-                                    <Label styleClass="state-message" text="Loading incoming requests..." />
+                                    <VBox fx:id="incomingLoadingState" alignment="CENTER" managed="false" spacing="8" visible="false">
+                                        <ProgressIndicator prefHeight="26" prefWidth="26" />
+                                        <Label styleClass="state-message" text="Loading incoming requests..." />
+                                    </VBox>
+
+                                    <VBox fx:id="incomingErrorState" alignment="CENTER" managed="false" spacing="8" visible="false">
+                                        <Label styleClass="state-title" text="Could not load incoming requests" />
+                                        <Label fx:id="incomingErrorMessage" styleClass="state-message" text="Please try again." wrapText="true" />
+                                        <Button onAction="#handleRefreshIncoming" styleClass="primary-button" text="Try again" />
+                                    </VBox>
+
+                                    <VBox fx:id="incomingRequests" fillWidth="true" maxWidth="Infinity" spacing="12" />
+
+                                    <HBox fx:id="showMoreIncomingContainer" alignment="CENTER" managed="false" visible="false">
+                                        <Button fx:id="showMoreIncomingButton" onAction="#handleShowMoreIncoming" styleClass="text-button" text="Show more" />
+                                    </HBox>
+
+                                    <Label fx:id="noRequestsMessage" managed="false" styleClass="empty-hint" text="You're all caught up! No incoming requests." visible="false" />
                                 </VBox>
 
-                                            <VBox fx:id="incomingErrorState" alignment="CENTER" managed="false" spacing="8" visible="false">
-                                    <Label styleClass="state-title" text="Could not load incoming requests" />
-                                    <Label fx:id="incomingErrorMessage" styleClass="state-message" text="Please try again." wrapText="true" />
-                                    <Button onAction="#handleRefreshIncoming" styleClass="primary-button" text="Try again" />
+                                <VBox spacing="12">
+                                    <HBox alignment="CENTER_LEFT" spacing="9">
+                                        <Label styleClass="subsection-title" text="Outgoing Requests" />
+                                        <Label fx:id="outgoingRequestCount" styleClass="count-badge" text="0" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Button onAction="#handleRefreshOutgoing" styleClass="text-button" text="Refresh" />
+                                    </HBox>
+
+                                    <VBox fx:id="outgoingLoadingState" alignment="CENTER" managed="false" spacing="8" visible="false">
+                                        <ProgressIndicator prefHeight="26" prefWidth="26" />
+                                        <Label styleClass="state-message" text="Loading outgoing requests..." />
+                                    </VBox>
+
+                                    <VBox fx:id="outgoingErrorState" alignment="CENTER" managed="false" spacing="8" visible="false">
+                                        <Label styleClass="state-title" text="Could not load outgoing requests" />
+                                        <Label fx:id="outgoingErrorMessage" styleClass="state-message" text="Please try again." wrapText="true" />
+                                        <Button onAction="#handleRefreshOutgoing" styleClass="primary-button" text="Try again" />
+                                    </VBox>
+
+                                    <VBox fx:id="outgoingRequests" fillWidth="true" maxWidth="Infinity" spacing="12" />
+
+                                    <HBox fx:id="showMoreOutgoingContainer" alignment="CENTER" managed="false" visible="false">
+                                        <Button fx:id="showMoreOutgoingButton" onAction="#handleShowMoreOutgoing" styleClass="text-button" text="Show more" />
+                                    </HBox>
+
+                                    <Label fx:id="noOutgoingRequestsMessage" managed="false" styleClass="empty-hint" text="You haven't sent any requests." visible="false" />
                                 </VBox>
-
-                                            <VBox fx:id="incomingRequests" fillWidth="true" maxWidth="Infinity" spacing="12" />
-
-                                            <Label fx:id="noRequestsMessage" managed="false" styleClass="empty-hint" text="You're all caught up! No incoming requests." visible="false" />
-                            </VBox>
-
-                            <VBox spacing="12">
-                                <HBox alignment="CENTER_LEFT" spacing="9">
-                                    <Label styleClass="subsection-title" text="Outgoing Requests" />
-                                    <Label fx:id="outgoingRequestCount" styleClass="count-badge" text="0" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Button onAction="#handleRefreshOutgoing" styleClass="text-button" text="Refresh" />
-                                </HBox>
-
-                                <VBox fx:id="outgoingLoadingState" alignment="CENTER" managed="false" spacing="8" visible="false">
-                                    <ProgressIndicator prefHeight="26" prefWidth="26" />
-                                    <Label styleClass="state-message" text="Loading outgoing requests..." />
-                                </VBox>
-
-                                <VBox fx:id="outgoingErrorState" alignment="CENTER" managed="false" spacing="8" visible="false">
-                                    <Label styleClass="state-title" text="Could not load outgoing requests" />
-                                    <Label fx:id="outgoingErrorMessage" styleClass="state-message" text="Please try again." wrapText="true" />
-                                    <Button onAction="#handleRefreshOutgoing" styleClass="primary-button" text="Try again" />
-                                </VBox>
-
-                                <VBox fx:id="outgoingRequests" fillWidth="true" maxWidth="Infinity" spacing="12" />
-
-                                <Label fx:id="noOutgoingRequestsMessage" managed="false" styleClass="empty-hint" text="You haven't sent any requests." visible="false" />
-                            </VBox>
-                     </children>
-                  </VBox>
-               </children>
-            </VBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
 
                 <VBox spacing="14">
                     <HBox alignment="CENTER_LEFT" spacing="9">
@@ -120,9 +128,12 @@
                             <ColumnConstraints fillWidth="true" hgrow="ALWAYS" minWidth="0" percentWidth="25" />
                             <ColumnConstraints fillWidth="true" hgrow="ALWAYS" minWidth="0" percentWidth="25" />
                             <ColumnConstraints fillWidth="true" hgrow="ALWAYS" minWidth="0" percentWidth="25" />
-
                         </columnConstraints>
                     </GridPane>
+
+                    <HBox fx:id="showMoreFriendsContainer" alignment="CENTER" managed="false" visible="false">
+                        <Button fx:id="showMoreFriendsButton" onAction="#handleShowMoreFriends" styleClass="text-button" text="Show more" />
+                    </HBox>
 
                     <Label fx:id="emptyFriendsState" managed="false" styleClass="empty-hint" text="Your friend circle is waiting to grow." visible="false" />
                 </VBox>
