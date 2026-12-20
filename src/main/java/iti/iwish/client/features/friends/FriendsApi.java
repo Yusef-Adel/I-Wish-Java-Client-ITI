@@ -1,4 +1,3 @@
-
 package iti.iwish.client.features.friends;
 
 import com.google.gson.JsonArray;
@@ -8,14 +7,14 @@ import com.google.gson.JsonParser;
 import iti.iwish.client.common.auth.ClientSession;
 import iti.iwish.client.common.http.ApiClient;
 import iti.iwish.client.common.http.ApiException;
+import java.net.URLEncoder;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public final class FriendsApi {
-    private static final int PAGE_SIZE = 50;
-
     private final ApiClient http;
     private final ClientSession session;
 
@@ -24,20 +23,21 @@ public final class FriendsApi {
         this.session = session;
     }
 
-    public CompletableFuture<List<Friend>> listFriends() {
-        return listFriendsPage(0, new ArrayList<>());
-    }
+    public CompletableFuture<FriendsPage> listFriends(long afterId, int limit, String search) {
+        if (afterId < 0 || limit < 1 || limit > 100) {
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("Invalid pagination parameters.")
+            );
+        }
 
-    private CompletableFuture<List<Friend>> listFriendsPage(
-            long afterId,
-            List<Friend> allFriends
-    ) {
         ClientSession.Snapshot snapshot = requireSession();
         String origin = snapshot.serverUrl();
         String token = snapshot.token();
+        String searchText = search == null ? "" : search.trim();
 
         String path = "/api/friends?afterId=" + afterId
-                + "&limit=" + PAGE_SIZE;
+                + "&limit=" + limit
+                + "&search=" + URLEncoder.encode(searchText, StandardCharsets.UTF_8);
 
         return http.request(
                 origin,
@@ -46,31 +46,38 @@ public final class FriendsApi {
                 null,
                 token,
                 null
-        ).thenCompose(response -> {
+        ).thenApply(response -> {
             success(response, origin, token, 200);
+            return parseFriendsPage(response.body());
+        });
+    }
 
-            FriendsPage page = parseFriendsPage(response.body());
-            allFriends.addAll(page.items());
+    public CompletableFuture<List<UserSearchResult>> searchUsers(String search) {
+        String searchText = search == null ? "" : search.trim();
 
-            if (page.nextAfterId() == null) {
-                return CompletableFuture.completedFuture(
-                        List.copyOf(allFriends)
-                );
-            }
+        if (searchText.length() > 32) {
+            return CompletableFuture.failedFuture(
+                    new IllegalArgumentException("Search text must not exceed 32 characters.")
+            );
+        }
 
-            long nextAfterId = parseNextAfterId(page.nextAfterId());
+        ClientSession.Snapshot snapshot = requireSession();
+        String origin = snapshot.serverUrl();
+        String token = snapshot.token();
 
-            if (nextAfterId <= afterId) {
-                return CompletableFuture.failedFuture(
-                        new ApiException(
-                                502,
-                                "UNEXPECTED_RESPONSE",
-                                "The server returned an invalid pagination cursor."
-                        )
-                );
-            }
+        String path = "/api/friends/search?search="
+                + URLEncoder.encode(searchText, StandardCharsets.UTF_8);
 
-            return listFriendsPage(nextAfterId, allFriends);
+        return http.request(
+                origin,
+                path,
+                "GET",
+                null,
+                token,
+                null
+        ).thenApply(response -> {
+            success(response, origin, token, 200);
+            return parseUserSearchResults(response.body());
         });
     }
 
@@ -165,10 +172,16 @@ public final class FriendsApi {
                 JsonObject item = element.getAsJsonObject();
                 JsonObject friendObject = item.getAsJsonObject("friend");
 
+                String birthDate = friendObject.has("birthDate")
+                        && !friendObject.get("birthDate").isJsonNull()
+                        ? friendObject.get("birthDate").getAsString()
+                        : null;
+
                 Friend.FriendUser friendUser = new Friend.FriendUser(
                         friendObject.get("id").getAsString(),
                         friendObject.get("username").getAsString(),
-                        friendObject.get("displayName").getAsString()
+                        friendObject.get("displayName").getAsString(),
+                        birthDate
                 );
 
                 friends.add(new Friend(
@@ -182,7 +195,13 @@ public final class FriendsApi {
                     ? root.get("nextAfterId").getAsString()
                     : null;
 
-            return new FriendsPage(friends, nextAfterId);
+            long totalCount = root.get("totalCount").getAsLong();
+
+            if (totalCount < 0) {
+                throw new IllegalArgumentException();
+            }
+
+            return new FriendsPage(friends, nextAfterId, totalCount);
         } catch (RuntimeException error) {
             throw new ApiException(
                     502,
@@ -192,20 +211,40 @@ public final class FriendsApi {
         }
     }
 
-    private long parseNextAfterId(String value) {
+    private List<UserSearchResult> parseUserSearchResults(String responseBody) {
         try {
-            long id = Long.parseLong(value);
+            JsonArray items = JsonParser.parseString(responseBody)
+                    .getAsJsonArray();
 
-            if (id <= 0) {
-                throw new NumberFormatException();
+            List<UserSearchResult> users = new ArrayList<>();
+
+            for (JsonElement element : items) {
+                JsonObject item = element.getAsJsonObject();
+                JsonObject userObject = item.getAsJsonObject("user");
+
+                String birthDate = userObject.has("birthDate")
+                        && !userObject.get("birthDate").isJsonNull()
+                        ? userObject.get("birthDate").getAsString()
+                        : null;
+
+                Friend.FriendUser user = new Friend.FriendUser(
+                        userObject.get("id").getAsString(),
+                        userObject.get("username").getAsString(),
+                        userObject.get("displayName").getAsString(),
+                        birthDate
+                );
+
+                String relationshipStatus = item.get("relationshipStatus").getAsString();
+
+                users.add(new UserSearchResult(user, relationshipStatus));
             }
 
-            return id;
-        } catch (NumberFormatException error) {
+            return users;
+        } catch (RuntimeException error) {
             throw new ApiException(
                     502,
                     "UNEXPECTED_RESPONSE",
-                    "The server returned an invalid pagination cursor."
+                    "The server returned an invalid user search response."
             );
         }
     }
@@ -218,8 +257,7 @@ public final class FriendsApi {
         return id;
     }
 
-    private record FriendsPage(
-            List<Friend> items,
-            String nextAfterId
-    ) {}
+    public record FriendsPage(List<Friend> items, String nextAfterId, long totalCount) {}
+
+    public record UserSearchResult(Friend.FriendUser user, String relationshipStatus) {}
 }
