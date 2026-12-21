@@ -15,6 +15,9 @@ import iti.iwish.client.features.gifts.GiftsApi;
 import iti.iwish.client.features.gifts.GiftsController;
 import iti.iwish.client.features.notifications.NotificationsApi;
 import iti.iwish.client.features.notifications.NotificationsController;
+import iti.iwish.client.features.catalog.CatalogApi;
+import iti.iwish.client.features.personal_wish_list.WishlistApi;
+import iti.iwish.client.features.personal_wish_list.WishlistController;
 import java.io.IOException;
 import java.util.Objects;
 import javafx.application.Application;
@@ -107,7 +110,7 @@ public class ClientApplication extends Application {
         closeScreen();
         shell = controller;
         scene.setRoot(root);
-
+        shell.addNavigation("My wishlist", () -> navigate(this::showWishlist));
         shell.addNavigation("Friends", () -> navigate(this::showFriends));
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
 
@@ -121,7 +124,7 @@ public class ClientApplication extends Application {
             VBox empty = new VBox(firstWish);
             empty.getStyleClass().addAll("page", "surface");
 
-            openFeature("Your wishlist", empty, null);
+            openFeature("Home", empty, null);
         } else {
             showNotifications();
         }
@@ -160,6 +163,25 @@ public class ClientApplication extends Application {
         openFeature(
                 "Notifications",
                 load("features/notifications/notifications.fxml", controller),
+                controller
+        );
+    }
+    
+    private void showWishlist() throws IOException {
+        if (session.snapshot().isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        WishlistController controller = new WishlistController(
+                new WishlistApi(apiClient, session),
+                new CatalogApi(apiClient),
+                session.snapshot().orElseThrow().serverUrl()
+        );
+
+        openFeature(
+                "My wishlist",
+                load("features/personal_wish_list/wishlist.fxml", controller),
                 controller
         );
     }
