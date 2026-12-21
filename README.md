@@ -1,5 +1,12 @@
 # I Wish Java Client ITI
 
+Team Members:
+
+Youssef Adel
+Soliman Ragab
+Ramez George
+Rokaya Elshafei
+
 JavaFX desktop client for Youssef, Rokaya, Ramez, and Soliman. This is the renamed original repository; its complete history is retained. The HTTP server and MySQL files now live in [https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI).
 
 ## App walkthrough
