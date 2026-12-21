@@ -3,9 +3,6 @@ package iti.iwish.client.features.friends;
 import iti.iwish.client.features.accounts.AccountsApi;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -626,7 +623,7 @@ public final class FriendsController {
             username.setText("@" + friend.friend().username());
 
             if (birthday != null) {
-                String text = birthdayText(friend.friend().birthDate());
+                String text = birthdayText(friend.friend().daysUntilBirthday());
                 birthday.setText(text);
                 birthday.setVisible(text != null);
                 birthday.setManaged(text != null);
@@ -648,24 +645,10 @@ public final class FriendsController {
         }
     }
 
-    private static String birthdayText(String birthDate) {
-        if (birthDate == null || birthDate.isBlank()) return null;
-
-        try {
-            LocalDate today = LocalDate.now();
-            LocalDate birth = LocalDate.parse(birthDate);
-            LocalDate next = birth.withYear(today.getYear());
-            if (next.isBefore(today)) next = birth.withYear(today.getYear() + 1);
-
-            long days = ChronoUnit.DAYS.between(today, next);
-            if (days == 0) return "Birthday today";
-            if (days < 31) return "Birthday in " + days + (days == 1 ? " day" : " days");
-
-            long months = ChronoUnit.MONTHS.between(today, next);
-            return "Birthday in " + months + (months == 1 ? " month" : " months");
-        } catch (DateTimeParseException error) {
-            return null;
-        }
+    static String birthdayText(Integer days) {
+        if (days == null) return null;
+        if (days == 0) return "Birthday today";
+        return "Birthday in " + days + (days == 1 ? " day" : " days");
     }
 
     private void confirmRemove(Friend friend) {
