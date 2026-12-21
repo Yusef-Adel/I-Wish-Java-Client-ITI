@@ -172,16 +172,11 @@ public final class FriendsApi {
                 JsonObject item = element.getAsJsonObject();
                 JsonObject friendObject = item.getAsJsonObject("friend");
 
-                String birthDate = friendObject.has("birthDate")
-                        && !friendObject.get("birthDate").isJsonNull()
-                        ? friendObject.get("birthDate").getAsString()
-                        : null;
-
                 Friend.FriendUser friendUser = new Friend.FriendUser(
                         friendObject.get("id").getAsString(),
                         friendObject.get("username").getAsString(),
                         friendObject.get("displayName").getAsString(),
-                        birthDate
+                        birthdayCountdown(friendObject)
                 );
 
                 friends.add(new Friend(
@@ -222,16 +217,11 @@ public final class FriendsApi {
                 JsonObject item = element.getAsJsonObject();
                 JsonObject userObject = item.getAsJsonObject("user");
 
-                String birthDate = userObject.has("birthDate")
-                        && !userObject.get("birthDate").isJsonNull()
-                        ? userObject.get("birthDate").getAsString()
-                        : null;
-
                 Friend.FriendUser user = new Friend.FriendUser(
                         userObject.get("id").getAsString(),
                         userObject.get("username").getAsString(),
                         userObject.get("displayName").getAsString(),
-                        birthDate
+                        birthdayCountdown(userObject)
                 );
 
                 String relationshipStatus = item.get("relationshipStatus").getAsString();
@@ -247,6 +237,16 @@ public final class FriendsApi {
                     "The server returned an invalid user search response."
             );
         }
+    }
+
+    private static Integer birthdayCountdown(JsonObject user) {
+        var value = user.get("daysUntilBirthday");
+        if (value == null || value.isJsonNull()) return null;
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber())
+            throw new IllegalArgumentException("Invalid birthday countdown");
+        int days = value.getAsBigDecimal().intValueExact();
+        if (days < 0 || days > 366) throw new IllegalArgumentException("Invalid birthday countdown");
+        return days;
     }
 
     private String requireId(String id) {

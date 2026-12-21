@@ -67,7 +67,7 @@ class AppNavigationUiTest {
                         """;
             } else if (path.equals("/api/friend-requests")) {
                 body = """
-                        {"items":[],"nextAfterId":null}
+                        {"items":[],"nextAfterId":null,"totalCount":0}
                         """;
             } else if(path.equals("/api/notifications")) {
                 assertEquals("Bearer "+"a".repeat(43),e.getRequestHeaders().getFirst("Authorization"));
@@ -104,6 +104,7 @@ class AppNavigationUiTest {
             fx(() -> {
                 assertTrue(((Label) window[0].getScene().lookup("#firstWishMessage"))
                         .getText().startsWith("Nothing here yet!"));
+
                 populated.set(true); button(window[0], "Home").fire();
             });
             await(() -> { var n = window[0].getScene().lookup(".home-count"); return n instanceof Label l && l.getText().equals("2"); });
@@ -180,8 +181,22 @@ class AppNavigationUiTest {
             });
             await(() -> button(window[0], "Open gift") != null);
             fx(() -> {
+
+                assertNotNull(window[0].getScene().lookup(".confetti-toggle"));
+                resizeScene(window[0], 1280, 800);
+            });
+            await(() -> window[0].getScene().getWidth() == 1280 && window[0].getScene().getHeight() == 800);
+            fx(() -> {
+                snapshot(window[0], "target/confetti-home.png");
+                resizeScene(window[0], 900, 640);
+            });
+            await(() -> window[0].getScene().getWidth() == 900 && window[0].getScene().getHeight() == 640);
+            fx(() -> {
+                snapshot(window[0], "target/confetti-home-small.png");
+
                 button(window[0], "Friends").fire();
                 assertNotNull(window[0].getScene().lookup("#friendSearchField"), "Friends screen should open");
+                assertNull(window[0].getScene().lookup(".confetti-toggle"));
             });
             await(() -> {
                 var label = window[0].getScene().lookup("#friendsCount");
@@ -207,6 +222,7 @@ class AppNavigationUiTest {
     }
     private static void login(Stage window)throws Exception {fx(()->{((TextField)window.getScene().lookup("#username")).setText("demo");((PasswordField)window.getScene().lookup("#password")).setText("a-long-demo-password");((Button)window.getScene().lookup("#submitButton")).fire();});}
     private static Button button(Stage window,String text){return window.getScene().getRoot().lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals(text)).map(n->(Button)n).findFirst().orElse(null);}
+
     @SuppressWarnings("unchecked") private static void setIfPresent(Stage window, String id, int value) {
         var node = window.getScene().lookup("#" + id);
         if (node instanceof ComboBox<?> combo) ((ComboBox<Integer>) combo).setValue(value);
@@ -246,6 +262,10 @@ class AppNavigationUiTest {
                 "searchResults":%s}
                 """.formatted(results);
     }
+    private static void snapshot(Stage window)throws Exception {snapshot(window,"target/app-navigation.png");}
+    private static void snapshot(Stage window,String path)throws Exception {window.getScene().getRoot().applyCss();window.getScene().getRoot().layout();var image=window.getScene().snapshot(null);var out=new BufferedImage((int)image.getWidth(),(int)image.getHeight(),BufferedImage.TYPE_INT_ARGB);for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));ImageIO.write(out,"png",Path.of(path).toFile());}
+    private static void resizeScene(Stage window,int width,int height) {window.setWidth(window.getWidth()+width-window.getScene().getWidth());window.setHeight(window.getHeight()+height-window.getScene().getHeight());}
+
     private static void await(Callable<Boolean> condition)throws Exception {long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);while(System.nanoTime()<deadline){var result=new CompletableFuture<Boolean>();Platform.runLater(()->{try{result.complete(condition.call());}catch(Throwable error){result.completeExceptionally(error);}});if(result.get(5,TimeUnit.SECONDS))return;Thread.sleep(30);}fail("Expected screen state did not appear");}
     private static void fx(Action action)throws Exception {var result=new CompletableFuture<Void>();Platform.runLater(()->{try{action.run();result.complete(null);}catch(Throwable error){result.completeExceptionally(error);}});result.get(15,TimeUnit.SECONDS);}
     private interface Action{void run()throws Exception;}

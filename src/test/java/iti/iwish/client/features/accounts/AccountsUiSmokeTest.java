@@ -4,11 +4,13 @@ import com.sun.net.httpserver.HttpServer;
 import iti.iwish.client.common.auth.ClientSession;
 import iti.iwish.client.common.http.ApiClient;
 import iti.iwish.client.common.styles.AppTheme;
+import iti.iwish.client.common.styles.ConfettiBackground;
 import java.awt.image.BufferedImage;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import javax.imageio.ImageIO;
@@ -50,10 +52,20 @@ class AccountsUiSmokeTest {
                 status.textProperty().addListener((o,old,text)->{if(text.startsWith("Account created"))created.countDown();if(text.startsWith("Username or password"))rejected.countDown();});
                 assertSame(stage[0].getScene().lookup("#username"),((Label)stage[0].getScene().lookup("#usernameLabel")).getLabelFor());
                 snapshot(stage[0],"target/accounts-login.png");
+                Button motion=(Button)stage[0].getScene().lookup(".confetti-toggle");
+                assertNotNull(motion);
+                assertEquals(Boolean.getBoolean("iwish.reduceMotion") ? "Play confetti" : "Pause confetti", motion.getText());
+                motion.fire();
+                assertEquals(Boolean.getBoolean("iwish.reduceMotion") ? "Pause confetti" : "Play confetti", motion.getText());
+                motion.fire();
                 ((Button)stage[0].getScene().lookup("#submitButton")).fire();
                 assertEquals(0,requests.get());assertTrue(status.getText().startsWith("Enter your username"));
                 ((Hyperlink)stage[0].getScene().lookup("#modeToggle")).fire();
                 snapshot(stage[0],"target/accounts-register.png");
+                var month=choice(stage[0],"birthMonth");var day=choice(stage[0],"birthDay");var year=choice(stage[0],"birthYear");
+                assertNull(month.getValue());assertNull(day.getValue());assertNull(year.getValue());
+                assertTrue(month.isVisible());assertTrue(month.getItems().contains(2));
+                assertTrue(year.getItems().contains(1900));assertEquals(LocalDate.now().getYear(),year.getItems().getFirst());
                 TextField masked=(TextField)field(stage[0],"password");
                 TextField confirmation=(TextField)field(stage[0],"confirmPassword");
                 TextField normal=(TextField)field(stage[0],"username");
@@ -61,14 +73,23 @@ class AccountsUiSmokeTest {
                 assertEquals(masked.getFont().getSize(),confirmation.getFont().getSize());
                 assertTrue(masked.getHeight()>=44);
                 var smallerController=new AccountsController(api,session,()->{});var smaller=load(smallerController,900,640);
+                snapshot(smaller,"target/accounts-login-small.png");
                 smallerController.showRegistration();snapshot(smaller,"target/accounts-register-small.png");smallerController.close();smaller.close();
                 field(stage[0],"username").setText("sara");field(stage[0],"displayName").setText("Sara");field(stage[0],"email").setText("sara@example.test");
                 field(stage[0],"password").setText("password");field(stage[0],"confirmPassword").setText("different-password");
                 ((Button)stage[0].getScene().lookup("#submitButton")).fire();assertTrue(status.getText().contains("do not match"));assertEquals(0,requests.get());
                 field(stage[0],"confirmPassword").setText("password");((Button)stage[0].getScene().lookup("#submitButton")).fire();
+                assertTrue(status.getText().contains("Select your birthdate"));assertEquals(0,requests.get());
+                year.setValue(2000);month.setValue(2);assertTrue(day.getItems().contains(29));day.setValue(29);
+                year.setValue(2001);assertFalse(day.getItems().contains(29));assertNull(day.getValue());
+                year.setValue(2000);day.setValue(29);
+                LocalDate future=LocalDate.now().plusDays(1);year.setValue(future.getYear());month.setValue(future.getMonthValue());day.setValue(future.getDayOfMonth());
+                ((Button)stage[0].getScene().lookup("#submitButton")).fire();assertTrue(status.getText().contains("future"));assertEquals(0,requests.get());
+                year.setValue(2000);month.setValue(2);day.setValue(29);
+                ((Button)stage[0].getScene().lookup("#submitButton")).fire();
             });
             assertTrue(created.await(10,TimeUnit.SECONDS));
-            onFx(()->{assertEquals("",field(stage[0],"password").getText());assertEquals("Log in",((Button)stage[0].getScene().lookup("#submitButton")).getText());field(stage[0],"password").setText("wrong-password-123");((Button)stage[0].getScene().lookup("#submitButton")).fire();});
+            onFx(()->{assertEquals("",field(stage[0],"password").getText());assertNull(choice(stage[0],"birthMonth").getValue());assertEquals("Log in",((Button)stage[0].getScene().lookup("#submitButton")).getText());assertFalse(stage[0].getScene().lookup("#registrationFields").isVisible());field(stage[0],"password").setText("wrong-password-123");((Button)stage[0].getScene().lookup("#submitButton")).fire();});
             assertTrue(rejected.await(10,TimeUnit.SECONDS));failLogin.set(false);
             onFx(()->{assertEquals("",field(stage[0],"password").getText());field(stage[0],"password").setText("long-password-123");((Button)stage[0].getScene().lookup("#submitButton")).fire();});
             assertTrue(signedIn.await(10,TimeUnit.SECONDS));assertTrue(session.user().isPresent());
@@ -77,9 +98,10 @@ class AccountsUiSmokeTest {
         }
     }
     private static TextInputControl field(Stage stage,String id){return (TextInputControl)stage.getScene().lookup("#"+id);}
+    @SuppressWarnings("unchecked") private static ComboBox<Integer> choice(Stage stage,String id){return (ComboBox<Integer>)stage.getScene().lookup("#"+id);}
     private static Stage load(AccountsController controller,int width,int height) throws Exception {
         FXMLLoader loader=new FXMLLoader(AccountsController.class.getResource("accounts.fxml"));loader.setControllerFactory(type->controller);
-        var stage=new Stage();var scene=new Scene(loader.load(),width,height);AppTheme.apply(scene);stage.setScene(scene);stage.show();return stage;
+        var stage=new Stage();var scene=new Scene(ConfettiBackground.wrap(loader.load()),width,height);AppTheme.apply(scene);stage.setScene(scene);stage.show();return stage;
     }
     private static void snapshot(Stage stage,String path) throws Exception {
         stage.getScene().getRoot().applyCss();stage.getScene().getRoot().layout();var image=stage.getScene().snapshot(null);
