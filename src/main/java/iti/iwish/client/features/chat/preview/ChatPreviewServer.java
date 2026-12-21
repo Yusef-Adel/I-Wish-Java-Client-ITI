@@ -37,6 +37,7 @@ public final class ChatPreviewServer implements AutoCloseable {
     /** An accepted friend with no conversation yet: POST /api/conversations/direct creates one. */
     public static final ChatUser MONA = new ChatUser("6", "mona", "Mona Fathy");
     private static final Pattern MESSAGES = Pattern.compile("/api/conversations/([1-9][0-9]*)/messages");
+    private static final Pattern SECRET_JOIN = Pattern.compile("/api/wish-items/([1-9][0-9]*)/secret-conversation");
 
     private final HttpServer server;
     private final ScheduledExecutorService replies = Executors.newSingleThreadScheduledExecutor(runnable -> {
@@ -79,6 +80,7 @@ public final class ChatPreviewServer implements AutoCloseable {
         direct("15", omar);
         direct("16", sara);
         secret("17", "12"); // Secret item chat: the direct screen must skip it.
+        secret("21", "30");
         direct("18", laila);
         direct("19", karim);
 
@@ -91,6 +93,7 @@ public final class ChatPreviewServer implements AutoCloseable {
         add("15", YOU, "On it. I'll check the remaining amount tonight.", today.minus(45, ChronoUnit.MINUTES));
         add("16", sara, "Thanks for the book suggestion!", today.minus(5, ChronoUnit.HOURS));
         add("18", laila, "Are we still meeting tomorrow?", yesterday);
+        SecretChatSamples.seed(this::add, YOU, today);
     }
 
     private void direct(String id, ChatUser friend) {
@@ -109,9 +112,10 @@ public final class ChatPreviewServer implements AutoCloseable {
         json.addProperty("kind", "SECRET");
         json.addProperty("wishItemId", wishItemId);
         conversations.add(json);
+        messages.put(id, new ArrayList<>());
     }
 
-    private synchronized Message add(String conversationId, ChatUser sender, String body, Instant at) {
+    synchronized Message add(String conversationId, ChatUser sender, String body, Instant at) {
         Message message = new Message(Long.toString(nextMessageId++), conversationId, sender, body, at);
         messages.get(conversationId).add(message);
         return message;
@@ -127,8 +131,11 @@ public final class ChatPreviewServer implements AutoCloseable {
             String query = exchange.getRequestURI().getRawQuery();
             String after = query != null && query.startsWith("afterId=") ? query.substring(8) : null;
             Matcher matcher = MESSAGES.matcher(path);
+            Matcher join = SECRET_JOIN.matcher(path);
             if (path.equals("/api/conversations/direct") && exchange.getRequestMethod().equals("POST")) {
                 openDirect(exchange);
+            } else if (join.matches() && exchange.getRequestMethod().equals("POST")) {
+                joinSecret(exchange, join.group(1));
             } else if (path.equals("/api/conversations") && exchange.getRequestMethod().equals("GET")) {
                 JsonArray items = new JsonArray();
                 conversations.stream().filter(c -> after == null || Long.parseLong(c.get("id").getAsString()) > Long.parseLong(after))
@@ -194,11 +201,31 @@ public final class ChatPreviewServer implements AutoCloseable {
         respond(exchange, 201, conversations.get(conversations.size() - 1).toString());
     }
 
+    /** Item 12 and 30 have chats, 40 gets a new one, 7 is the caller's own item (403), others are gone (404). */
+    private synchronized void joinSecret(HttpExchange exchange, String wishItemId) throws IOException {
+        exchange.getRequestBody().readAllBytes();
+        for (JsonObject conversation : conversations) {
+            if (conversation.has("wishItemId") && conversation.get("wishItemId").getAsString().equals(wishItemId)) {
+                respond(exchange, 200, conversation.toString());
+                return;
+            }
+        }
+        if (wishItemId.equals(SecretChatSamples.OWN_ITEM)) {
+            error(exchange, 403, "FORBIDDEN", "The owner cannot join this chat.");
+        } else if (!wishItemId.equals(SecretChatSamples.NEW_ITEM)) {
+            error(exchange, 404, "NOT_FOUND", "Not found.");
+        } else {
+            secret("22", wishItemId);
+            exchange.getResponseHeaders().set("Location", "/api/conversations/22");
+            respond(exchange, 201, conversations.get(conversations.size() - 1).toString());
+        }
+    }
+
     private void scheduleReply(String conversationId) {
         String[] lines = {"Sounds good!", "Haha yes 😄", "Let's do it.", "I'll check and get back to you."};
         String reply = lines[replyIndex++ % lines.length];
-        replies.schedule(() -> add(conversationId, friendByConversation.get(conversationId), reply, Instant.now()),
-                3, TimeUnit.SECONDS);
+        ChatUser friend = friendByConversation.getOrDefault(conversationId, SecretChatSamples.SARA);
+        replies.schedule(() -> add(conversationId, friend, reply, Instant.now()), 3, TimeUnit.SECONDS);
     }
 
     private static void page(HttpExchange exchange, JsonArray items) throws IOException {
