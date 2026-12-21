@@ -1,0 +1,8 @@
+.profile-page { -fx-padding: 8 4 32 4; }
+.profile-scroll, .profile-scroll > .viewport { -fx-background-color: transparent; }
+.profile-card { -fx-background-color: white; -fx-background-radius: 22; -fx-border-color: -iwish-outline; -fx-border-radius: 22; -fx-padding: 24; }
+.avatar-circle { -fx-background-color: -iwish-violet; -fx-background-radius: 999; }
+.avatar-initial { -fx-text-fill: white; -fx-font-family: "IWish Display"; -fx-font-size: 36px; }
+.stats-row { -fx-border-color: -iwish-outline transparent transparent transparent; -fx-padding: 16 0 0 0; }
+.profile-setting { -fx-background-color: white; -fx-alignment: CENTER_LEFT; -fx-background-radius: 18; -fx-border-radius: 18; }
+.profile-signout { -fx-border-color: transparent; -fx-text-fill: -iwish-violet; }

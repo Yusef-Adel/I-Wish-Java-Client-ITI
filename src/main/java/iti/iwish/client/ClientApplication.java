@@ -32,6 +32,8 @@ import iti.iwish.client.features.notifications.NotificationsController;
 import iti.iwish.client.features.catalog.CatalogApi;
 import iti.iwish.client.features.personal_wish_list.WishlistApi;
 import iti.iwish.client.features.personal_wish_list.WishlistController;
+import iti.iwish.client.features.profile.ProfileApi;
+import iti.iwish.client.features.profile.ProfileController;
 import java.io.IOException;
 import java.util.Objects;
 import javafx.application.Application;
@@ -133,6 +135,7 @@ public class ClientApplication extends Application {
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
         shell.addNavigation("Messages", () -> navigate(this::showMessages));
         shell.addNavigation("Secret chats", () -> navigate(this::showSecretChats));
+        shell.setProfileAction(() -> navigate(this::showProfile));
         if (firstSignIn) {
             Label firstWish = new Label(
                     "Nothing here yet! Add your first wish ✨"
@@ -226,6 +229,13 @@ public class ClientApplication extends Application {
                 new SecretChatService(new SecretChatApi(chatApi), conversations), chatSender,
                 new ChatUser(user.id(), user.username(), user.displayName()));
         openFeature("Secret chats", load("features/chat/secret/ui/secret-chat.fxml", controller), controller);
+    }
+
+    private void showProfile() throws IOException {
+        if (session.snapshot().isEmpty()) { showAccounts(); return; }
+        ProfileController controller = new ProfileController(new ProfileApi(apiClient, session), session,
+                this::logout, name -> { if (shell != null) shell.updateDisplayName(name); });
+        openFeature("Profile", load("features/profile/profile.fxml", controller), controller);
     }
 
     /** Loads the user's outbox file after sign-in and sends what was left from last time. */

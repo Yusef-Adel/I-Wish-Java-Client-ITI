@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iti.iwish.client.features.profile.ProfileController" fitToWidth="true" hbarPolicy="NEVER" styleClass="profile-scroll" stylesheets="@profile.css">
+ <VBox spacing="18" styleClass="profile-page">
+  <Label text="Your profile" styleClass="section-title"/>
+  <Label text="Manage how friends see you" styleClass="muted"/>
+  <Label fx:id="status" id="profileStatus" wrapText="true" accessibleRole="TEXT"/>
+  <Button fx:id="retry" text="Retry" onAction="#loadProfile" visible="false" managed="false"/>
+  <FlowPane hgap="18" vgap="18" prefWrapLength="800">
+   <VBox fx:id="summary" spacing="12" styleClass="profile-card" prefWidth="285" alignment="TOP_CENTER">
+    <StackPane prefWidth="90" prefHeight="90" maxWidth="90" maxHeight="90" styleClass="avatar-circle">
+     <Label fx:id="initial" text="?" styleClass="avatar-initial"/>
+     <ImageView fx:id="photoView" fitWidth="90" fitHeight="90" preserveRatio="true"/>
+    </StackPane>
+    <Label fx:id="summaryName" styleClass="card-title" wrapText="true"/>
+    <Label fx:id="summaryEmail" styleClass="muted" wrapText="true"/>
+    <HBox alignment="CENTER" spacing="4"><Button fx:id="changePhoto" text="Change photo" onAction="#changePhoto"/><Button fx:id="removePhoto" text="Remove" onAction="#removePhoto"/></HBox>
+    <HBox alignment="CENTER" spacing="16" styleClass="stats-row">
+     <VBox alignment="CENTER"><Label fx:id="wishes" styleClass="card-title"/><Label text="Wishes" styleClass="muted"/></VBox>
+     <VBox alignment="CENTER"><Label fx:id="friends" styleClass="card-title"/><Label text="Friends" styleClass="muted"/></VBox>
+     <VBox alignment="CENTER"><Label fx:id="gifts" styleClass="card-title"/><Label text="Gifts chipped in" styleClass="muted"/></VBox>
+    </HBox>
+   </VBox>
+   <VBox fx:id="form" spacing="12" styleClass="profile-card" prefWidth="460">
+    <Label text="Profile details" styleClass="card-title"/>
+    <Label text="Email" labelFor="$email" styleClass="field-label"/><TextField fx:id="email" id="email" editable="false" focusTraversable="true" accessibleText="Email, read only"/>
+    <Label text="Username" labelFor="$username" styleClass="field-label"/><TextField fx:id="username" id="username" editable="false" focusTraversable="true" accessibleText="Username, read only"/>
+    <Label text="Display name" labelFor="$displayName" styleClass="field-label"/><TextField fx:id="displayName" id="displayName" promptText="Your name"/>
+    <Label text="Phone number (optional)" labelFor="$phone" styleClass="field-label"/><TextField fx:id="phone" id="phone" promptText="Phone number"/>
+    <Label text="Birthdate" styleClass="field-label"/>
+    <HBox spacing="8"><ComboBox fx:id="month" id="month" promptText="Month" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><ComboBox fx:id="day" id="day" promptText="Day" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><ComboBox fx:id="year" id="year" promptText="Year" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+    <Label text="Optional for existing accounts. Select all three to add it." styleClass="muted" wrapText="true"/>
+    <Button fx:id="save" text="Save changes" onAction="#save" styleClass="primary"/>
+   </VBox>
+  </FlowPane>
+  <Button fx:id="password" text="Change password" onAction="#changePassword" styleClass="profile-setting" maxWidth="Infinity"/>
+  <Button text="Sign out" onAction="#signOut" styleClass="profile-signout"/>
+ </VBox>
+</ScrollPane>
