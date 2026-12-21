@@ -22,6 +22,9 @@ import iti.iwish.client.features.chat.shared.logic.OutgoingMessageQueue;
 import iti.iwish.client.features.chat.shared.model.ChatUser;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
+import iti.iwish.client.features.contributions.ContributionsApi;
+import iti.iwish.client.features.contributions.ContributionsController;
+import iti.iwish.client.features.friends.Friend;
 import iti.iwish.client.features.friends.FriendRequestsApi;
 import iti.iwish.client.features.friends.FriendsApi;
 import iti.iwish.client.features.friends.FriendsController;
@@ -158,13 +161,36 @@ public class ClientApplication extends Application {
         FriendsController controller = new FriendsController(
                 new FriendsApi(apiClient, session),
                 new FriendRequestsApi(apiClient, session),
-                accounts
+                accounts,
+                friend -> navigate(() -> showFriendWishlist(friend))
         );
 
         openFeature(
                 "Friends",
                 load("features/friends/friends.fxml", controller),
                 null
+        );
+    }
+
+    private void showFriendWishlist(Friend friend) throws IOException {
+        if (session.snapshot().isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        ContributionsController controller = new ContributionsController(
+                new ContributionsApi(apiClient, session),
+                friend.friend().id(),
+                friend.friend().displayName(),
+                friend.friend().username(),
+                () -> navigate(this::showFriends),
+                () -> navigate(this::showNotifications)
+        );
+
+        openFeature(
+                "Friends",
+                load("features/contributions/contributions.fxml", controller),
+                controller
         );
     }
 

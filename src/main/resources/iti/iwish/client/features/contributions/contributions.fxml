@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import iti.iwish.client.common.components.Avatar?>
+<?import iti.iwish.client.common.components.StateView?>
+<?import java.net.URL?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="iti.iwish.client.features.contributions.ContributionsController"
+            fitToWidth="true"
+            hbarPolicy="NEVER"
+            styleClass="contrib-page">
+    <stylesheets>
+        <URL value="@../../common/components/components.css"/>
+        <URL value="@contributions.css"/>
+    </stylesheets>
+
+    <VBox styleClass="page" spacing="20">
+        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="contrib-header">
+            <Button text="Back to friends" onAction="#back" styleClass="button"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="refreshButton" text="Refresh" onAction="#refresh" styleClass="button"/>
+        </HBox>
+
+        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="surface,contrib-friend-hero">
+            <Avatar fx:id="friendAvatar"/>
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="friendName" styleClass="title" wrapText="true"/>
+                    <Label fx:id="wishlistTitle" styleClass="badge"/>
+                </HBox>
+                <Label fx:id="friendHandle" styleClass="muted"/>
+                <Label text="Chip in any amount in EGP. When a wish hits 100%, everyone gets a gift notification!"
+                       styleClass="muted" wrapText="true"/>
+            </VBox>
+        </HBox>
+
+        <HBox fx:id="banner"
+              alignment="CENTER_LEFT"
+              spacing="12"
+              visible="false"
+              managed="false"
+              styleClass="contrib-banner">
+            <Label fx:id="bannerText" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button fx:id="bannerAction" text="Open notifications" styleClass="button,secondary" visible="false" managed="false"/>
+            <Button text="Dismiss" onAction="#dismissBanner" styleClass="button,contrib-dismiss-btn"/>
+        </HBox>
+
+        <StateView fx:id="stateView"/>
+
+        <FlowPane fx:id="itemsGrid" hgap="18" vgap="18"/>
+
+        <HBox alignment="CENTER">
+            <Button fx:id="loadMoreButton"
+                    text="Load more"
+                    onAction="#loadMore"
+                    styleClass="button"
+                    visible="false"
+                    managed="false"/>
+        </HBox>
+    </VBox>
+</ScrollPane>
