@@ -1,0 +1,535 @@
+.friends-page {
+    -fx-background-color: #FFF8F2;
+    -fx-font-family: "Commissioner";
+}
+
+.friends-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.friends-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.friends-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+}
+
+.friends-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #E5DAD2;
+    -fx-background-radius: 10;
+}
+
+.page-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.page-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8B8190;
+}
+
+.page-section-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.subsection-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6B5A7B;
+}
+
+.section-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.count-badge {
+    -fx-background-color: #E9DFFF;
+    -fx-background-radius: 20;
+    -fx-padding: 3 8 3 8;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7B4DFF;
+}
+
+.empty-hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: #9B909E;
+    -fx-padding: 5 0 5 0;
+}
+
+.search-field {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 20;
+    -fx-border-color: #EEE5DE;
+    -fx-border-radius: 20;
+    -fx-padding: 9 14 9 14;
+    -fx-font-size: 11px;
+    -fx-prompt-text-fill: #A69BA8;
+}
+
+.search-field:focused {
+    -fx-border-color: #7B4DFF;
+    -fx-border-width: 1.2;
+}
+
+.primary-button {
+    -fx-background-color: #FF6B4A;
+    -fx-background-radius: 20;
+    -fx-padding: 9 17 9 17;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #F45B3B;
+}
+
+.text-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #7B4DFF;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+
+.accept-button {
+    -fx-background-color: #FF6B4A;
+    -fx-background-radius: 18;
+    -fx-padding: 7 16 7 16;
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.decline-button {
+    -fx-background-color: #F5F0F7;
+    -fx-background-radius: 18;
+    -fx-padding: 7 14 7 14;
+    -fx-text-fill: #625767;
+    -fx-font-size: 10px;
+    -fx-cursor: hand;
+}
+
+.request-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 16;
+}
+
+.request-card:hover {
+    -fx-effect: dropshadow(gaussian, #E7DAD0, 9, 0.12, 0, 3);
+}
+
+.request-name {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.request-description {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8B8190;
+}
+
+.friends-grid {
+    -fx-background-color: transparent;
+    -fx-max-width: Infinity;
+}
+
+.friend-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 16;
+}
+
+.friend-card:hover {
+    -fx-effect: dropshadow(gaussian, #E7DAD0, 10, 0.14, 0, 3);
+}
+
+.friend-name {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.friend-birthday {
+    -fx-font-size: 10px;
+    -fx-text-fill: #8B8190;
+}
+
+.friend-status {
+    -fx-font-size: 10px;
+    -fx-text-fill: #8B8190;
+}
+
+.friend-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-text-fill: #7B4DFF;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+
+.friend-link:hover {
+    -fx-underline: true;
+}
+
+.friend-icon-button {
+    -fx-background-color: #FFF3EC;
+    -fx-background-radius: 50;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-max-width: 30;
+    -fx-max-height: 30;
+    -fx-font-size: 9px;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+}
+
+.friend-more-button {
+    -fx-background-color: #F5F0F7;
+    -fx-background-radius: 50;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-max-width: 30;
+    -fx-max-height: 30;
+    -fx-text-fill: #625767;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+}
+
+.avatar {
+    -fx-background-radius: 50;
+    -fx-min-width: 42;
+    -fx-min-height: 42;
+    -fx-max-width: 42;
+    -fx-max-height: 42;
+    -fx-alignment: center;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.avatar-coral {
+    -fx-background-color: #FFE0D7;
+}
+
+.avatar-yellow {
+    -fx-background-color: #FFF0B8;
+}
+
+.avatar-violet {
+    -fx-background-color: #E9DFFF;
+}
+
+.avatar-mint {
+    -fx-background-color: #D7F8EC;
+}
+
+.lid {
+    -fx-background-radius: 15 15 0 0;
+}
+
+.lid-violet {
+    -fx-background-color: #7B4DFF;
+}
+
+.lid-coral {
+    -fx-background-color: #FF6B4A;
+}
+
+.lid-mint {
+    -fx-background-color: #2FD6A3;
+}
+
+.lid-knot {
+    -fx-background-color: #FFC93C;
+}
+
+.state-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.state-message {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8B8190;
+}
+
+.dialog-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.20), 24, 0.1, 0, 8);
+}
+
+.dialog-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.dialog-description {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8B8190;
+}
+
+.remove-confirm-button {
+    -fx-background-color: #FF6B4A;
+    -fx-background-radius: 18;
+    -fx-padding: 8 15 8 15;
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.remove-confirm-button:hover {
+    -fx-background-color: #F45B3B;
+}
+
+.iwish-dialog {
+    -fx-background-color: #FFF8F2;
+    -fx-background-radius: 18;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 18;
+    -fx-padding: 18;
+    -fx-font-family: "Commissioner";
+}
+
+.iwish-dialog > .content {
+    -fx-background-color: transparent;
+    -fx-padding: 8 4 12 4;
+}
+
+.dialog-content {
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+    -fx-pref-width: 340;
+}
+
+.iwish-dialog .dialog-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: #8B8190;
+}
+
+.iwish-dialog .dialog-primary-button {
+    -fx-background-color: #FF6B4A;
+    -fx-background-radius: 18;
+    -fx-padding: 9 18;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.iwish-dialog .dialog-primary-button:hover {
+    -fx-background-color: #F45B3B;
+}
+
+.iwish-dialog .dialog-cancel-button {
+    -fx-background-color: #F0E9FF;
+    -fx-background-radius: 18;
+    -fx-padding: 9 18;
+    -fx-text-fill: #7B4DFF;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.iwish-dialog .dialog-cancel-button:hover {
+    -fx-background-color: #E5D9FF;
+}
+
+.dialog-validation-error {
+    -fx-font-size: 11px;
+    -fx-text-fill: #D94B45;
+    -fx-wrap-text: true;
+}
+
+.accepted-status {
+    -fx-background-color: #DDF5E8;
+    -fx-background-radius: 18;
+    -fx-padding: 7 14;
+    -fx-text-fill: #287A50;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.declined-status {
+    -fx-background-color: #F5E8E8;
+    -fx-background-radius: 18;
+    -fx-padding: 7 14;
+    -fx-text-fill: #A34F4F;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.dialog-error-message {
+    -fx-font-size: 11px;
+    -fx-text-fill: #C44747;
+    -fx-wrap-text: true;
+}
+
+.friend-card .separator .line {
+    -fx-background-color: transparent;
+    -fx-border-color: #E7DEFF;
+    -fx-border-width: 1 0 0 0;
+}
+
+.friends-page .button,
+.iwish-dialog .button,
+.dialog-card .button {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.friend-menu {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12;
+    -fx-border-color: #F1EAE4;
+    -fx-border-radius: 12;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.16), 14, 0.1, 0, 4);
+}
+
+.friend-menu .menu-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 8 18 8 12;
+}
+
+.friend-menu .menu-item .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #D94B45;
+}
+
+.friend-menu .menu-item:focused {
+    -fx-background-color: #FFF0EC;
+}
+
+.friend-menu .menu-item:focused .label {
+    -fx-text-fill: #D94B45;
+}
+
+.friend-birthday-date {
+    -fx-font-size: 10px;
+    -fx-text-fill: #7B4DFF;
+}
+
+.dialog-close-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 50;
+    -fx-text-fill: #513F64;
+    -fx-font-size: 20px;
+    -fx-padding: 0 0 2 0;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-max-width: 30;
+    -fx-max-height: 30;
+    -fx-cursor: hand;
+}
+
+.dialog-close-button:hover {
+    -fx-background-color: #F5F0F7;
+}
+
+.dialog-text-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 18;
+    -fx-padding: 9 18;
+    -fx-text-fill: #513F64;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.dialog-text-button:hover {
+    -fx-background-color: #F5F0F7;
+}
+
+.dialog-search-field {
+    -fx-background-color: #FFF3EC;
+    -fx-background-radius: 20;
+    -fx-border-color: transparent;
+    -fx-border-radius: 20;
+    -fx-padding: 10 16 10 40;
+    -fx-font-size: 12px;
+    -fx-prompt-text-fill: #A69BA8;
+}
+
+.dialog-search-field:focused {
+    -fx-border-color: #7B4DFF;
+    -fx-border-width: 1.2;
+}
+
+.large-avatar {
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+    -fx-max-width: 52;
+    -fx-max-height: 52;
+    -fx-font-size: 16px;
+}
+
+.small-avatar {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-font-size: 11px;
+}
+
+.result-row {
+    -fx-border-color: transparent transparent #F1EAE4 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.status-pill {
+    -fx-background-radius: 18;
+    -fx-padding: 7 14;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.status-pill:disabled {
+    -fx-opacity: 1;
+}
+
+.status-sent {
+    -fx-background-color: #FFF3EC;
+    -fx-text-fill: #625767;
+}
+
+.status-friends {
+    -fx-background-color: #D7F8EC;
+    -fx-text-fill: #287A50;
+}

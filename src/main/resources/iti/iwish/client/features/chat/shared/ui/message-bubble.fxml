@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import iti.iwish.client.common.components.Avatar?>
+
+<fx:root type="javafx.scene.layout.HBox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="message-row" spacing="8" alignment="BOTTOM_LEFT">
+    <VBox fx:id="avatarColumn" styleClass="message-avatar">
+        <Avatar fx:id="senderAvatar" size="28"/>
+    </VBox>
+    <VBox fx:id="column" spacing="2" maxWidth="448" alignment="TOP_LEFT">
+        <Label fx:id="senderName" styleClass="message-time" text="Sender" visible="false" managed="false"/>
+        <VBox fx:id="bubble" styleClass="message-received">
+            <Label fx:id="body" styleClass="message-body" wrapText="true" text="Message text"/>
+        </VBox>
+        <Label fx:id="time" styleClass="message-time" text="9:41 AM"/>
+    </VBox>
+</fx:root>

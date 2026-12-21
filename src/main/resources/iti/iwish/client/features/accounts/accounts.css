@@ -1,0 +1,6 @@
+/* Local layout only; identity, typography and controls come from shared app.css. */
+.account-header { -fx-padding: 24 28; }
+.account-page { -fx-padding: 16 28 24 28; }
+.account-form { -fx-padding: 0 0 16 0; }
+.account-form .password-field { -fx-font-size: 12px; }
+#status { -fx-min-height: 24; }

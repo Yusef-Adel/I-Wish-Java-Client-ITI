@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="dialog-card"
+      prefWidth="400"
+      spacing="0">
+
+    <StackPane styleClass="lid,lid-violet"
+               minHeight="12" prefHeight="12" maxHeight="12">
+        <Region styleClass="lid-knot"
+                minWidth="40" prefWidth="40" maxWidth="40"
+                minHeight="12" prefHeight="12" maxHeight="12"/>
+    </StackPane>
+
+    <VBox spacing="14">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <HBox alignment="TOP_LEFT">
+            <VBox spacing="4">
+                <Label text="Add a friend" styleClass="dialog-title"/>
+                <Label text="Search by username" styleClass="dialog-description"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="closeButton" text="×" styleClass="dialog-close-button"/>
+        </HBox>
+
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <StackPane alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                <TextField fx:id="usernameField"
+                           promptText="Enter username"
+                           maxWidth="Infinity"
+                           styleClass="dialog-search-field"/>
+                <ImageView fitWidth="18" fitHeight="18"
+                           preserveRatio="true"
+                           mouseTransparent="true">
+                    <StackPane.margin>
+                        <Insets left="14"/>
+                    </StackPane.margin>
+                    <image>
+                        <Image url="@search-icon.png"/>
+                    </image>
+                </ImageView>
+            </StackPane>
+            <Button fx:id="findButton" text="Find" styleClass="primary-button"/>
+        </HBox>
+
+        <Label fx:id="dialogMessage"
+               text="Enter an exact username."
+               wrapText="true"
+               styleClass="dialog-description"/>
+
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    prefHeight="120"
+                    styleClass="friends-scroll">
+            <content>
+                <VBox fx:id="resultsBox" spacing="2"/>
+            </content>
+        </ScrollPane>
+    </VBox>
+</VBox>

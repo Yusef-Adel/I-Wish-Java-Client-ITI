@@ -1,0 +1,36 @@
+.profile-page { -fx-padding: 8 8 24 4; -fx-spacing: 12; }
+.profile-page > .section-title { -fx-padding: 0 0 0 0; }
+.profile-subtitle { -fx-padding: 0 0 2 0; }
+.profile-scroll, .profile-scroll > .viewport { -fx-background-color: transparent; }
+.profile-layout { -fx-alignment: TOP_LEFT; }
+.profile-card { -fx-background-color: -iwish-surface; -fx-background-radius: 24; -fx-border-color: -iwish-outline; -fx-border-radius: 24; -fx-padding: 20 24; }
+.profile-summary { -fx-alignment: TOP_CENTER; }
+.avatar-circle { -fx-background-color: -iwish-violet; -fx-background-radius: 999; }
+.avatar-initial { -fx-text-fill: white; -fx-font-family: "IWish Display"; -fx-font-size: 34; }
+.avatar-edit-accent { -fx-fill: -iwish-yellow; -fx-stroke: -iwish-surface; -fx-stroke-width: 2; }
+.profile-summary-name { -fx-padding: 1 0 0 0; }
+.profile-summary-email { -fx-text-alignment: center; }
+.photo-actions { -fx-padding: 0 0 2 0; }
+.profile-page .text-field { -fx-background-color: -iwish-surface; -fx-background-radius: 16; -fx-border-color: -iwish-outline; -fx-border-radius: 16; -fx-min-height: 38; -fx-padding: 7 13; }
+.profile-page .text-field:focused { -fx-border-color: -iwish-violet; }
+.profile-page .profile-locked { -fx-background-color: -iwish-canvas; -fx-text-fill: -iwish-muted; }
+.profile-page .combo-box-base { -fx-background-color: -iwish-surface; -fx-background-radius: 16; -fx-border-color: -iwish-outline; -fx-border-radius: 16; -fx-min-height: 38; }
+.profile-page .combo-box-base:focused { -fx-border-color: -iwish-violet; }
+.profile-page .profile-link { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -iwish-violet; -fx-padding: 6 8; }
+.profile-page .profile-link:hover { -fx-underline: true; }
+.profile-page .profile-remove { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -iwish-muted; -fx-padding: 6 8; }
+.profile-page .profile-remove:hover { -fx-text-fill: -iwish-error; }
+.stat-divider { -fx-fill: -iwish-outline; }
+.stats-row { -fx-border-color: -iwish-outline transparent transparent transparent; -fx-padding: 12 0 0 0; }
+.profile-stat-number { -fx-font-family: "IWish Display"; -fx-font-size: 22; -fx-font-weight: bold; -fx-text-fill: -iwish-ink; }
+.profile-stat-label { -fx-font-family: "IWish Body"; -fx-font-size: 12; -fx-text-fill: -iwish-muted; -fx-text-alignment: center; }
+.profile-form { -fx-spacing: 9; }
+.profile-form .field-label { -fx-padding: 0 0 0 2; }
+.birthdate-row { -fx-spacing: 8; }
+.birthdate-help { -fx-padding: 1 2 0 2; }
+.profile-save { -fx-min-width: 128; -fx-min-height: 40; }
+.profile-setting { -fx-background-color: -iwish-surface; -fx-alignment: CENTER_LEFT; -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: -iwish-outline; -fx-padding: 10 16; }
+.profile-password-label { -fx-font-family: "IWish Display"; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: -iwish-ink; }
+.profile-chevron { -fx-stroke: -iwish-violet; -fx-stroke-width: 1.5; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; -fx-font-family: "IWish Body"; -fx-font-size: 22; -fx-text-fill: -iwish-violet; }
+.profile-signout { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -iwish-violet; -fx-padding: 4 8; -fx-alignment: CENTER_LEFT; }
+.profile-signout:hover { -fx-underline: true; }

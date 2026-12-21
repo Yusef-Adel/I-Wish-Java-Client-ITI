@@ -1,0 +1,15 @@
+.home-page { -fx-background-color: -iwish-canvas; }
+.home-content { -fx-padding: 4 8 28 4; }
+.home-header { -fx-padding: 0 0 4 0; }
+.home-search { -fx-pref-width: 280; -fx-max-width: 280; }
+.home-summary { -fx-background-color: -iwish-surface; -fx-background-radius: 20; -fx-border-color: -iwish-outline; -fx-border-radius: 20; -fx-padding: 18 20; -fx-pref-width: 192; -fx-min-width: 170; -fx-pref-height: 112; }
+.home-count { -fx-font-family: "IWish Display"; -fx-font-size: 28px; -fx-font-weight: bold; }
+.home-gift { -fx-background-color: -iwish-surface; -fx-background-radius: 20; -fx-border-color: -iwish-outline; -fx-border-radius: 20; -fx-padding: 14; -fx-pref-width: 194; -fx-min-width: 170; }
+.home-gift-image { -fx-background-color: #FFF0EA; -fx-background-radius: 14; -fx-min-height: 110; -fx-alignment: center; }
+.home-gift-image .image-view { -fx-fit-width: 100; -fx-fit-height: 100; }
+.home-text-button { -fx-border-color: transparent; -fx-text-fill: -iwish-violet; -fx-padding: 4 8; -fx-min-height: 32; }
+.home-activity { -fx-background-color: -iwish-surface; -fx-background-radius: 18; -fx-padding: 12 18; }
+.home-activity-row { -fx-padding: 8 0; }
+.home-search-panel { -fx-background-color: -iwish-surface; -fx-background-radius: 18; -fx-padding: 16; }
+.home-search-result { -fx-alignment: center-left; -fx-max-width: Infinity; -fx-background-radius: 10; -fx-border-color: transparent; }
+.home-empty { -fx-background-color: -iwish-surface; -fx-background-radius: 18; -fx-padding: 20; }

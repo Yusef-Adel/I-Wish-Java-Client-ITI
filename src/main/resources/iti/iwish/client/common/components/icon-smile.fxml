@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Arc?>
+<?import javafx.scene.shape.Circle?>
+
+<fx:root type="javafx.scene.layout.StackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="icon" stylesheets="@components.css" mouseTransparent="true" focusTraversable="false">
+    <Group fx:id="shapes">
+        <Circle centerX="12" centerY="12" radius="9" styleClass="icon-line" strokeLineCap="ROUND"/>
+        <Circle centerX="9" centerY="10" radius="1.2" styleClass="icon-fill"/>
+        <Circle centerX="15" centerY="10" radius="1.2" styleClass="icon-fill"/>
+        <Arc centerX="12" centerY="13" radiusX="4" radiusY="3.2" startAngle="200" length="140" type="OPEN"
+             styleClass="icon-line" strokeLineCap="ROUND"/>
+    </Group>
+</fx:root>

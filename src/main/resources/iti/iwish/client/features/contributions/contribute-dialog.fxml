@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           styleClass="contrib-dialog-backdrop">
+    <VBox styleClass="contrib-dialog-card" maxWidth="440" prefWidth="420">
+        <StackPane styleClass="gift-lid">
+            <Circle radius="6" styleClass="gift-knot"/>
+        </StackPane>
+
+        <VBox spacing="16">
+            <padding>
+                <Insets top="22" right="24" bottom="24" left="24"/>
+            </padding>
+
+            <HBox alignment="TOP_LEFT" spacing="12">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label fx:id="itemName" styleClass="section-title" wrapText="true"/>
+                    <Label fx:id="itemSubtitle" styleClass="muted" wrapText="true"/>
+                </VBox>
+                <Button fx:id="closeButton" text="X" styleClass="button,contrib-close-btn" accessibleText="Close"/>
+            </HBox>
+
+            <VBox spacing="8" styleClass="contrib-summary-box">
+                <ProgressBar fx:id="previewBar" maxWidth="Infinity"/>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="fundedText" styleClass="amount,muted,contrib-meta"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="remainingText" styleClass="amount,contrib-remaining"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="8">
+                <Label text="Your contribution (EGP)" styleClass="field-label"/>
+                <TextField fx:id="amountField"
+                           promptText="e.g. 150.00"
+                           accessibleText="Contribution amount in EGP"
+                           styleClass="text-input,amount"/>
+
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Button fx:id="quarterButton" text="25%" styleClass="button,contrib-chip"/>
+                    <Button fx:id="halfButton" text="50%" styleClass="button,contrib-chip"/>
+                    <Button fx:id="fullButton" text="Fund remaining" styleClass="button,contrib-chip,contrib-chip-accent"/>
+                </HBox>
+
+                <Label fx:id="feedback" styleClass="error-text" wrapText="true" minHeight="18"/>
+            </VBox>
+
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button fx:id="cancelButton" text="Cancel" styleClass="button"/>
+                <Button fx:id="submitButton" text="Send contribution" styleClass="button,primary"/>
+            </HBox>
+        </VBox>
+    </VBox>
+</StackPane>

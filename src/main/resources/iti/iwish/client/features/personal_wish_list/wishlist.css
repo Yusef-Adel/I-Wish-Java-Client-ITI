@@ -1,0 +1,300 @@
+/*
+ * Wishlist styles.
+ * Shared classes (lid, lid-violet, lid-knot, dialog-card, dialog-title, dialog-description,
+ * dialog-close-button, dialog-text-button, dialog-search-field, dialog-error-message,
+ * primary-button, page-title, page-subtitle, state-title, state-message, empty-hint)
+ * come from friends.css, so load friends.css first and this file after it.
+ */
+
+.wishlist-page {
+    -fx-background-color: #FFF8F2;
+    -fx-font-family: "Commissioner";
+}
+
+.wishlist-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.wishlist-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.wishlist-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+}
+
+.wishlist-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #E5DAD2;
+    -fx-background-radius: 10;
+}
+
+.wish-grid {
+    -fx-background-color: transparent;
+    -fx-max-width: Infinity;
+}
+
+/* Remove the default focus rings and borders (same fix as friends.css) */
+.wishlist-page .button,
+.wishlist-page .toggle-button {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ---------- Filter chips ---------- */
+.wishlist-page .filter-chip {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-border-color: #E7DEFF;
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+    -fx-padding: 6 16 6 16;
+    -fx-text-fill: #513F64;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.wishlist-page .filter-chip:hover {
+    -fx-background-color: #FFF2E8;
+}
+
+.wishlist-page .filter-chip:selected {
+    -fx-background-color: #7B4DFF;
+    -fx-border-color: #7B4DFF;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(123, 77, 255, 0.35), 10, 0, 0, 4);
+}
+
+/* ---------- Wish card ---------- */
+.wish-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #EADFD5;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.06), 16, 0, 0, 6);
+}
+
+.wish-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.12), 18, 0, 0, 8);
+}
+
+/* Different corner radii, the controller cycles through these (order: top-left, top-right, bottom-right, bottom-left) */
+.wish-card-shape-a {
+    -fx-background-radius: 16 24 16 24;
+    -fx-border-radius: 16 24 16 24;
+}
+
+.wish-card-shape-b {
+    -fx-background-radius: 24 16 24 16;
+    -fx-border-radius: 24 16 24 16;
+}
+
+.wish-card-shape-c {
+    -fx-background-radius: 32;
+    -fx-border-radius: 32;
+}
+
+.wish-card-shape-d {
+    -fx-background-radius: 16 16 32 20;
+    -fx-border-radius: 16 16 32 20;
+}
+
+.wish-image-box {
+    -fx-background-color: #FFF2E8;
+    -fx-background-radius: 16;
+}
+
+.wish-icon-button {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 50;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-max-width: 28;
+    -fx-max-height: 28;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.12), 4, 0, 0, 1);
+}
+
+.wish-icon-button:hover {
+    -fx-background-color: #FFF2E8;
+}
+
+.wish-delete-button:hover {
+    -fx-background-color: #FFDAD2;
+}
+
+/* A locked wish: the controller disables the buttons, JavaFX dims disabled controls by itself */
+.wish-icon-button:disabled {
+    -fx-cursor: default;
+    -fx-effect: null;
+}
+
+.wish-title {
+    -fx-font-family: "Nunito";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.wish-price {
+    -fx-font-family: "Source Code Pro";
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.wish-meta {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #625767;
+}
+
+/* ---------- Priority boxes (buttons created by the controller) ---------- */
+.priority-button {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+    -fx-cursor: hand;
+}
+
+.priority-button:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+/* ---------- Progress segments (created by the controller) ---------- */
+.progress-segment {
+    -fx-min-height: 10;
+    -fx-pref-height: 10;
+    -fx-max-height: 10;
+    -fx-background-radius: 5;
+}
+
+.segment-empty {
+    -fx-background-color: #FFF2E8;
+    -fx-border-color: #E7DEFF;
+    -fx-border-radius: 5;
+}
+
+.segment-peach-20 {
+    -fx-background-color: #FFDAD2;
+}
+
+.segment-peach-30 {
+    -fx-background-color: #FFB4A3;
+}
+
+.segment-peach-40 {
+    -fx-background-color: #FF8B70;
+}
+
+.segment-coral {
+    -fx-background-color: #FF6B4A;
+}
+
+.segment-magenta {
+    -fx-background-color: #D62E63;
+}
+
+.ready-badge {
+    -fx-background-color: rgba(255, 201, 60, 0.25);
+    -fx-background-radius: 12;
+    -fx-padding: 2 8 2 8;
+}
+
+.ready-badge-text {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+/* ---------- Dialogs (Make a wish / Edit wish) ---------- */
+.dialog-field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.dialog-input {
+    -fx-background-color: #FFF3EC;
+    -fx-background-radius: 20;
+    -fx-border-color: transparent;
+    -fx-border-radius: 20;
+    -fx-padding: 10 16 10 16;
+    -fx-font-size: 12px;
+    -fx-prompt-text-fill: #A69BA8;
+}
+
+.dialog-input:focused {
+    -fx-border-color: #7B4DFF;
+    -fx-border-width: 1.2;
+}
+
+.edit-item-box {
+    -fx-background-color: rgba(255, 242, 232, 0.6);
+    -fx-background-radius: 16;
+    -fx-border-color: #EADFD5;
+    -fx-border-radius: 16;
+}
+
+.price-pill {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-border-color: #EADFD5;
+    -fx-border-radius: 20;
+    -fx-padding: 3 12 3 12;
+    -fx-font-family: "Source Code Pro";
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513F64;
+}
+
+/* ---------- Catalog tiles ---------- */
+.catalog-tile {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #EADFD5;
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-cursor: hand;
+}
+
+.catalog-tile:hover {
+    -fx-background-color: #FFF2E8;
+}
+
+.catalog-tile-selected,
+.catalog-tile-selected:hover {
+    -fx-background-color: rgba(245, 238, 255, 0.6);
+    -fx-border-color: #7B4DFF;
+    -fx-border-width: 2;
+}
+
+.tile-image-box {
+    -fx-background-color: #FFF2E8;
+    -fx-background-radius: 8;
+}
+
+.tile-name {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.tile-price {
+    -fx-font-family: "Source Code Pro";
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B1B3D;
+}
+
+.check-badge {
+    -fx-background-color: #7B4DFF;
+    -fx-background-radius: 50;
+}
