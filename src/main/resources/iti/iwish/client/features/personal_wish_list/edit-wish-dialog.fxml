@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="dialog-card"
+      prefWidth="440"
+      spacing="0">
+
+    <!-- Lid + knot: same classes as the friends dialogs -->
+    <StackPane styleClass="lid,lid-violet"
+               minHeight="14" prefHeight="14" maxHeight="14">
+        <Region styleClass="lid-knot"
+                minWidth="40" prefWidth="40" maxWidth="40"
+                minHeight="14" prefHeight="14" maxHeight="14"/>
+    </StackPane>
+
+    <VBox spacing="14">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <HBox alignment="CENTER_LEFT">
+            <Label text="Edit wish" styleClass="dialog-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="closeButton" text="×" styleClass="dialog-close-button"/>
+        </HBox>
+
+        <!-- The wish being edited: image, title, price, lock notice -->
+        <VBox spacing="8" styleClass="edit-item-box">
+            <padding>
+                <Insets top="8" right="8" bottom="8" left="8"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <StackPane fx:id="wishImageBox"
+                           styleClass="tile-image-box"
+                           minWidth="64" prefWidth="64" maxWidth="64"
+                           minHeight="64" prefHeight="64" maxHeight="64">
+                    <ImageView fx:id="wishImage"
+                               fitWidth="64"
+                               fitHeight="64"
+                               preserveRatio="true"/>
+                </StackPane>
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label fx:id="wishTitle"
+                           styleClass="wish-title"
+                           wrapText="true"/>
+                    <Label fx:id="wishPrice" styleClass="price-pill"/>
+                </VBox>
+            </HBox>
+
+            <HBox fx:id="lockedNotice"
+                  alignment="CENTER_LEFT"
+                  spacing="6"
+                  visible="false"
+                  managed="false">
+                <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                    <image>
+                        <Image url="@lock-icon.png"/>
+                    </image>
+                </ImageView>
+                <Label text="You can no longer delete this wish because someone has contributed." styleClass="wish-meta"/>
+            </HBox>
+        </VBox>
+
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="Priority" styleClass="dialog-field-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox fx:id="priorityBoxes"
+                  alignment="CENTER_RIGHT"
+                  spacing="6"
+                  minHeight="20"/>
+        </HBox>
+
+        <VBox spacing="4">
+            <Label text="Note for your friends" styleClass="wish-meta"/>
+            <TextField fx:id="noteField"
+                       promptText="Add a note for your friends"
+                       styleClass="dialog-input"/>
+        </VBox>
+
+        <Label fx:id="dialogMessage"
+               text=""
+               wrapText="true"
+               styleClass="dialog-error-message"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="8">
+            <Button fx:id="cancelButton"
+                    text="Cancel"
+                    styleClass="dialog-text-button"/>
+            <Button fx:id="saveButton"
+                    text="Save changes"
+                    styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</VBox>

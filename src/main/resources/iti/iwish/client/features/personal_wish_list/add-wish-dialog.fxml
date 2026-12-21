@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="dialog-card"
+      prefWidth="600"
+      spacing="0">
+
+    <!-- Lid + knot: same classes as the friends dialogs -->
+    <StackPane styleClass="lid,lid-violet"
+               minHeight="14" prefHeight="14" maxHeight="14">
+        <Region styleClass="lid-knot"
+                minWidth="40" prefWidth="40" maxWidth="40"
+                minHeight="14" prefHeight="14" maxHeight="14"/>
+    </StackPane>
+
+    <VBox spacing="14">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <HBox alignment="TOP_LEFT">
+            <VBox spacing="4">
+                <Label text="Make a wish" styleClass="dialog-title"/>
+                <Label text="Pick an item from the catalog" styleClass="dialog-description"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="closeButton" text="×" styleClass="dialog-close-button"/>
+        </HBox>
+
+        <StackPane alignment="CENTER_LEFT">
+            <TextField fx:id="catalogSearchField"
+                       promptText="Search the catalog"
+                       maxWidth="Infinity"
+                       styleClass="dialog-search-field"/>
+            <ImageView fitWidth="18" fitHeight="18"
+                       preserveRatio="true"
+                       mouseTransparent="true">
+                <StackPane.margin>
+                    <Insets left="14"/>
+                </StackPane.margin>
+                <image>
+                    <Image url="@/iti/iwish/client/features/friends/search-icon.png"/>
+                </image>
+            </ImageView>
+        </StackPane>
+
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    prefHeight="270"
+                    styleClass="wishlist-scroll">
+            <content>
+                <GridPane fx:id="catalogGrid" hgap="8" vgap="8">
+                    <padding>
+                        <Insets right="6"/>
+                    </padding>
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="33.33"
+                                           hgrow="ALWAYS"
+                                           fillWidth="true"
+                                           minWidth="0"/>
+                        <ColumnConstraints percentWidth="33.33"
+                                           hgrow="ALWAYS"
+                                           fillWidth="true"
+                                           minWidth="0"/>
+                        <ColumnConstraints percentWidth="33.33"
+                                           hgrow="ALWAYS"
+                                           fillWidth="true"
+                                           minWidth="0"/>
+                    </columnConstraints>
+                </GridPane>
+            </content>
+        </ScrollPane>
+
+        <!-- Loading / empty / error text for the catalog -->
+        <Label fx:id="catalogMessage"
+               text=""
+               wrapText="true"
+               styleClass="dialog-description"/>
+
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="Priority" styleClass="dialog-field-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox fx:id="priorityBoxes"
+                  alignment="CENTER_RIGHT"
+                  spacing="6"
+                  minHeight="20"/>
+        </HBox>
+
+        <TextField fx:id="noteField"
+                   promptText="Add a note for your friends"
+                   styleClass="dialog-input"/>
+
+        <Label fx:id="dialogMessage"
+               text=""
+               wrapText="true"
+               styleClass="dialog-error-message"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="8">
+            <Button fx:id="cancelButton"
+                    text="Cancel"
+                    styleClass="dialog-text-button"/>
+            <Button fx:id="addButton"
+                    text="Add to my wishlist"
+                    styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</VBox>
