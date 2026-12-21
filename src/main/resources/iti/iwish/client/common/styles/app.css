@@ -97,6 +97,13 @@
 .progress-bar > .bar { -fx-background-color: -iwish-progress; -fx-background-radius: 999; -fx-background-insets: 0; -fx-padding: 5; }
 .progress-indicator { -fx-progress-color: -iwish-violet; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: -iwish-canvas; }
+.confetti-surface { -fx-background-color: -iwish-canvas; }
+.confetti-surface .confetti-content,
+.confetti-surface .scroll-pane,
+.confetti-surface .scroll-pane > .viewport,
+.confetti-surface .home-page { -fx-background-color: transparent; }
+.confetti-surface .surface { -fx-background-color: -iwish-surface; }
+.confetti-toggle { -fx-min-height: 32; -fx-padding: 4 12; -fx-font-size: 12px; }
 .scroll-pane { -fx-padding: 0; -fx-background-insets: 0; }
 .scroll-bar { -fx-background-color: transparent; }
 .scroll-bar .thumb { -fx-background-color: #A794AF; -fx-background-radius: 999; }
