@@ -1,5 +1,6 @@
 package iti.iwish.client.features.accounts;
 
+import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
 import iti.iwish.client.common.auth.*;
 import iti.iwish.client.common.http.*;
@@ -19,6 +20,7 @@ class AccountsApiTest {
     private ExecutorService executor;
     private final AtomicReference<String> responseBody=new AtomicReference<>();
     private final AtomicReference<String> authorization=new AtomicReference<>();
+    private final AtomicReference<String> requestBody=new AtomicReference<>();
     private final CountDownLatch requestStarted=new CountDownLatch(1);
     private final CountDownLatch releaseResponse=new CountDownLatch(1);
     private volatile boolean delay;
@@ -30,6 +32,7 @@ class AccountsApiTest {
         executor=Executors.newVirtualThreadPerTaskExecutor();server.setExecutor(executor);
         server.createContext("/api/",exchange->{
             authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            requestBody.set(new String(exchange.getRequestBody().readAllBytes(),StandardCharsets.UTF_8));
             requestStarted.countDown();
             if(delay) try { releaseResponse.await(5,TimeUnit.SECONDS); } catch(InterruptedException interrupted){ Thread.currentThread().interrupt(); }
             byte[] body=responseBody.get().getBytes(StandardCharsets.UTF_8);
@@ -43,6 +46,12 @@ class AccountsApiTest {
     @Test void loginEstablishesOriginScopedMemorySession() throws Exception {
         assertEquals(USER,api.login("sara","long-password-123").get(5,TimeUnit.SECONDS));
         assertEquals("a".repeat(43),session.token().orElseThrow());assertNull(authorization.get());
+    }
+    @Test void registrationSendsExactBirthdateAndDoesNotEstablishSession() throws Exception {
+        responseBody.set("{\"id\":\"2\",\"username\":\"sara\",\"email\":\"sara@example.test\",\"displayName\":\"Sara\"}");
+        assertEquals(USER,api.register("sara","sara@example.test","Sara","long-password-123","2000-02-29").get(5,TimeUnit.SECONDS));
+        assertEquals(JsonParser.parseString("{\"username\":\"sara\",\"email\":\"sara@example.test\",\"displayName\":\"Sara\",\"password\":\"long-password-123\",\"birthDate\":\"2000-02-29\"}"),JsonParser.parseString(requestBody.get()));
+        assertTrue(session.token().isEmpty());
     }
     @Test void lateUnauthorizedCannotClearNewLogin() throws Exception {
         session.establish(session.serverUrl(),"a".repeat(43),Instant.now().plusSeconds(60),USER);

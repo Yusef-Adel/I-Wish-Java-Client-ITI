@@ -21,6 +21,15 @@
       <VBox fx:id="registrationFields" spacing="12" visible="false" managed="false">
        <VBox spacing="8"><Label fx:id="displayNameLabel" text="Display name" styleClass="field-label"/><TextField fx:id="displayName" promptText="How friends see you" onAction="#submit"/></VBox>
        <VBox spacing="8"><Label fx:id="emailLabel" text="Email" styleClass="field-label"/><TextField fx:id="email" promptText="you@example.com" onAction="#submit"/></VBox>
+       <VBox spacing="8">
+        <Label text="Birthdate" styleClass="field-label"/>
+        <HBox spacing="8">
+         <ComboBox fx:id="birthMonth" promptText="Month" accessibleText="Birth month" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+         <ComboBox fx:id="birthDay" promptText="Day" accessibleText="Birth day" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+         <ComboBox fx:id="birthYear" promptText="Year" accessibleText="Birth year" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+        <Label text="Accepted friends can see how many days remain until your birthday." wrapText="true" styleClass="muted"/>
+       </VBox>
       </VBox>
       <VBox spacing="8"><Label fx:id="passwordLabel" text="Password" styleClass="field-label"/>
        <StackPane><PasswordField fx:id="password" promptText="Your password" onAction="#submit"/><TextField fx:id="visiblePassword" promptText="Your password" visible="false" managed="false" onAction="#submit"/></StackPane>

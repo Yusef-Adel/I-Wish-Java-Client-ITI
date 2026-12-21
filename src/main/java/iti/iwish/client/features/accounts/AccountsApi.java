@@ -18,9 +18,9 @@ public final class AccountsApi {
     private final ClientSession session;
     public AccountsApi(ApiClient http,ClientSession session) { this.http=http; this.session=session; }
 
-    public CompletableFuture<SessionUser> register(String username,String email,String displayName,String password) {
+    public CompletableFuture<SessionUser> register(String username,String email,String displayName,String password,String birthDate) {
         JsonObject body = new JsonObject(); body.addProperty("username",username);body.addProperty("email",email);
-        body.addProperty("displayName",displayName);body.addProperty("password",password);
+        body.addProperty("displayName",displayName);body.addProperty("password",password);body.addProperty("birthDate",birthDate);
         String origin=session.serverUrl();
         return http.request(origin,"/api/accounts","POST",body.toString(),null,null)
                 .thenApply(response -> user(object(success(response,201,null,null))));

@@ -9,6 +9,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import javax.imageio.ImageIO;
@@ -54,6 +55,10 @@ class AccountsUiSmokeTest {
                 assertEquals(0,requests.get());assertTrue(status.getText().startsWith("Enter your username"));
                 ((Hyperlink)stage[0].getScene().lookup("#modeToggle")).fire();
                 snapshot(stage[0],"target/accounts-register.png");
+                var month=choice(stage[0],"birthMonth");var day=choice(stage[0],"birthDay");var year=choice(stage[0],"birthYear");
+                assertNull(month.getValue());assertNull(day.getValue());assertNull(year.getValue());
+                assertTrue(month.isVisible());assertTrue(month.getItems().contains(2));
+                assertTrue(year.getItems().contains(1900));assertEquals(LocalDate.now().getYear(),year.getItems().getFirst());
                 TextField masked=(TextField)field(stage[0],"password");
                 TextField confirmation=(TextField)field(stage[0],"confirmPassword");
                 TextField normal=(TextField)field(stage[0],"username");
@@ -66,9 +71,17 @@ class AccountsUiSmokeTest {
                 field(stage[0],"password").setText("password");field(stage[0],"confirmPassword").setText("different-password");
                 ((Button)stage[0].getScene().lookup("#submitButton")).fire();assertTrue(status.getText().contains("do not match"));assertEquals(0,requests.get());
                 field(stage[0],"confirmPassword").setText("password");((Button)stage[0].getScene().lookup("#submitButton")).fire();
+                assertTrue(status.getText().contains("Select your birthdate"));assertEquals(0,requests.get());
+                year.setValue(2000);month.setValue(2);assertTrue(day.getItems().contains(29));day.setValue(29);
+                year.setValue(2001);assertFalse(day.getItems().contains(29));assertNull(day.getValue());
+                year.setValue(2000);day.setValue(29);
+                LocalDate future=LocalDate.now().plusDays(1);year.setValue(future.getYear());month.setValue(future.getMonthValue());day.setValue(future.getDayOfMonth());
+                ((Button)stage[0].getScene().lookup("#submitButton")).fire();assertTrue(status.getText().contains("future"));assertEquals(0,requests.get());
+                year.setValue(2000);month.setValue(2);day.setValue(29);
+                ((Button)stage[0].getScene().lookup("#submitButton")).fire();
             });
             assertTrue(created.await(10,TimeUnit.SECONDS));
-            onFx(()->{assertEquals("",field(stage[0],"password").getText());assertEquals("Log in",((Button)stage[0].getScene().lookup("#submitButton")).getText());field(stage[0],"password").setText("wrong-password-123");((Button)stage[0].getScene().lookup("#submitButton")).fire();});
+            onFx(()->{assertEquals("",field(stage[0],"password").getText());assertNull(choice(stage[0],"birthMonth").getValue());assertEquals("Log in",((Button)stage[0].getScene().lookup("#submitButton")).getText());assertFalse(stage[0].getScene().lookup("#registrationFields").isVisible());field(stage[0],"password").setText("wrong-password-123");((Button)stage[0].getScene().lookup("#submitButton")).fire();});
             assertTrue(rejected.await(10,TimeUnit.SECONDS));failLogin.set(false);
             onFx(()->{assertEquals("",field(stage[0],"password").getText());field(stage[0],"password").setText("long-password-123");((Button)stage[0].getScene().lookup("#submitButton")).fire();});
             assertTrue(signedIn.await(10,TimeUnit.SECONDS));assertTrue(session.user().isPresent());
@@ -77,6 +90,7 @@ class AccountsUiSmokeTest {
         }
     }
     private static TextInputControl field(Stage stage,String id){return (TextInputControl)stage.getScene().lookup("#"+id);}
+    @SuppressWarnings("unchecked") private static ComboBox<Integer> choice(Stage stage,String id){return (ComboBox<Integer>)stage.getScene().lookup("#"+id);}
     private static Stage load(AccountsController controller,int width,int height) throws Exception {
         FXMLLoader loader=new FXMLLoader(AccountsController.class.getResource("accounts.fxml"));loader.setControllerFactory(type->controller);
         var stage=new Stage();var scene=new Scene(loader.load(),width,height);AppTheme.apply(scene);stage.setScene(scene);stage.show();return stage;
