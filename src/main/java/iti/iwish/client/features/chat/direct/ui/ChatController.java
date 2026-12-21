@@ -2,6 +2,8 @@ package iti.iwish.client.features.chat.direct.ui;
 
 import iti.iwish.client.common.components.StateView;
 import iti.iwish.client.features.chat.direct.logic.DirectChatService;
+import iti.iwish.client.features.chat.seen.logic.SeenService;
+import iti.iwish.client.features.chat.seen.ui.SeenLabel;
 import iti.iwish.client.features.chat.shared.logic.ChatErrors;
 import iti.iwish.client.features.chat.shared.logic.ConversationService;
 import iti.iwish.client.features.chat.shared.logic.MessageSender;
@@ -11,6 +13,7 @@ import iti.iwish.client.features.chat.shared.model.ConversationKind;
 import iti.iwish.client.features.chat.shared.model.Message;
 import iti.iwish.client.features.chat.shared.model.PendingMessage;
 import iti.iwish.client.features.chat.shared.model.SendState;
+import iti.iwish.client.features.chat.shared.ui.MessageBubble;
 import iti.iwish.client.features.chat.shared.ui.MessageComposer;
 import iti.iwish.client.features.chat.shared.ui.MessageThread;
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +28,7 @@ import javafx.util.Duration;
 /**
  * Direct messages screen. Loads the direct conversations, opens one, polls every 2 seconds with afterId,
  * and sends through the outbox (MessageSender), so unsent messages survive offline time and restarts.
- * Close it when navigating away.
+ * Marks shown messages as read and shows "Sent" / "Seen" under my newest message. Close it when navigating away.
  */
 public class ChatController implements AutoCloseable, MessageSender.Listener {
     static final Duration POLL_INTERVAL = Duration.seconds(2);
@@ -40,20 +43,25 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
     private final ConversationService conversations;
     private final DirectChatService directChats;
     private final MessageSender sender;
+    private final SeenService seen;
     private final ChatUser me;
+    private final SeenLabel seenLabel = new SeenLabel();
     private final Timeline poller = new Timeline(new KeyFrame(POLL_INTERVAL, event -> poll()));
 
     private Conversation open;
     private long generation;
     private boolean polling;
     private boolean closed;
+    private String markedReadId;
+    private MessageBubble seenBubble;
 
     /** @param me the signed-in user, used to place bubbles left or right */
     public ChatController(ConversationService conversations, DirectChatService directChats, MessageSender sender,
-            ChatUser me) {
+            SeenService seen, ChatUser me) {
         this.conversations = conversations;
         this.directChats = directChats;
         this.sender = sender;
+        this.seen = seen;
         this.me = me;
         poller.setCycleCount(Animation.INDEFINITE);
     }
@@ -99,6 +107,9 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         conversationList.select(conversation.id());
         header.setConversation(conversation);
         hideConnectionNote();
+        seen.reset();
+        markedReadId = null;
+        seenBubble = null;
         thread.reset(me);
         thread.setVisible(false);
         threadState.showLoading("Loading messages…");
@@ -116,6 +127,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
                 thread.showPending(pending, SendState.SENDING);
             }
             showHistoryOrEmpty();
+            afterNewMessages();
             composer.setDisable(false);
             composer.focusInput();
             poller.play();
@@ -136,6 +148,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         if (closed || open == null || !open.id().equals(pending.conversationId())) return;
         thread.confirm(pending.clientMessageId(), saved);
         showHistoryOrEmpty();
+        afterNewMessages();
     }
 
     @Override
@@ -178,6 +191,36 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
             }
             hideConnectionNote();
             if (thread.append(page.items())) showHistoryOrEmpty();
+            afterNewMessages();
+        }));
+    }
+
+    /** Marks the newest shown message as read and refreshes "Sent" / "Seen" under my newest message. */
+    private void afterNewMessages() {
+        String lastId = thread.lastMessageId();
+        if (lastId != null && !lastId.equals(markedReadId)) {
+            markedReadId = lastId;
+            conversations.markRead(open.id(), lastId);
+        }
+        updateSeenLabel();
+    }
+
+    private void updateSeenLabel() {
+        MessageBubble last = thread.lastBubble();
+        if (last != seenBubble) {
+            if (seenBubble != null) seenBubble.setStatus(null);
+            seenBubble = last != null && last.isMine() ? last : null;
+            if (seenBubble != null) seenBubble.setStatus(seenLabel);
+        }
+        if (seenBubble == null) return;
+        String messageId = last.message().id();
+        seenLabel.setSeen(seen.isSeen(messageId));
+        if (seen.isSeen(messageId)) return;
+        long current = generation;
+        var check = seen.checkMyLastMessage(open.id(), messageId);
+        if (check == null) return;
+        check.thenAccept(isSeen -> Platform.runLater(() -> {
+            if (!stale(current) && isSeen && messageId.equals(thread.lastMessageId())) seenLabel.setSeen(true);
         }));
     }
 

@@ -12,16 +12,16 @@ public class SecretChatRow extends ToggleButton {
     private final SecretChat chat;
     @FXML private Avatar avatar;
     @FXML private Label item;
-    @FXML private Label owner;
+    @FXML private Label detail;
 
     public SecretChatRow(SecretChat chat) {
         this.chat = chat;
         FxmlComponent.load(this, "secret-chat-row.fxml");
         getStyleClass().setAll("conversation-row");
-        avatar.setPerson(chat.owner().displayName(), chat.owner().username());
-        item.setText(chat.itemName());
-        owner.setText("For " + chat.owner().displayName());
-        setAccessibleText("Secret chat about " + chat.itemName() + " for " + chat.owner().displayName());
+        avatar.setPerson(chat.title(), "gift");
+        item.setText(chat.title());
+        detail.setText("Secret gift chat");
+        setAccessibleText("Secret chat about " + chat.title());
     }
 
     public SecretChat chat() {
@@ -29,7 +29,7 @@ public class SecretChatRow extends ToggleButton {
     }
 
     boolean matches(String query) {
-        String q = query.strip().toLowerCase(Locale.ROOT);
-        return (chat.itemName() + " " + chat.owner().displayName()).toLowerCase(Locale.ROOT).contains(q);
+        String q = query.strip().toLowerCase(Locale.ROOT).replaceFirst("^#", "");
+        return q.isEmpty() || chat.title().toLowerCase(Locale.ROOT).contains(q);
     }
 }
