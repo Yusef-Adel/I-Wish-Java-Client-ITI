@@ -1,0 +1,30 @@
+
+
+.catalog-card {
+    -fx-background-color: -iwish-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: -iwish-outline;
+    -fx-border-radius: 20;
+    -fx-padding: 20;
+    -fx-spacing: 12;
+    -fx-pref-width: 240;
+    -fx-min-width: 220;
+}
+
+.catalog-card .product-name {
+    -fx-font-family: "IWish Display";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -iwish-ink;
+}
+
+.catalog-card .product-description {
+    -fx-text-fill: -iwish-muted;
+}
+
+.catalog-card .product-price {
+    -fx-font-family: "IWish Amount";
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -iwish-ink;
+}

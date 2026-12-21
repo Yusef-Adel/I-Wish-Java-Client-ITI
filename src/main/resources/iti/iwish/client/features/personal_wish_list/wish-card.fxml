@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="wish-card"
+      spacing="8"
+      maxWidth="Infinity">
+
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <StackPane fx:id="wishImageBox"
+               styleClass="wish-image-box"
+               minHeight="96" prefHeight="96" maxHeight="96">
+
+        <ImageView fx:id="wishImage"
+                   fitHeight="96"
+                   preserveRatio="true"/>
+
+        <HBox alignment="TOP_RIGHT"
+              spacing="4"
+              maxWidth="-Infinity"
+              maxHeight="-Infinity"
+              StackPane.alignment="TOP_RIGHT">
+            <StackPane.margin>
+                <Insets top="8" right="8"/>
+            </StackPane.margin>
+
+            <Button fx:id="editButton" styleClass="wish-icon-button">
+                <graphic>
+                    <ImageView fitWidth="15" fitHeight="15" preserveRatio="true">
+                        <image>
+                            <Image url="@edit-icon.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+
+            <Button fx:id="deleteButton" styleClass="wish-icon-button,wish-delete-button">
+                <graphic>
+                    <ImageView fitWidth="15" fitHeight="15" preserveRatio="true">
+                        <image>
+                            <Image url="@delete-icon.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+        </HBox>
+    </StackPane>
+
+    <HBox alignment="TOP_LEFT" spacing="8">
+        <Label fx:id="wishTitle"
+               styleClass="wish-title"
+               wrapText="true"
+               maxWidth="Infinity"
+               HBox.hgrow="ALWAYS"/>
+        <Label fx:id="wishPrice" styleClass="wish-price"/>
+    </HBox>
+
+    <Label fx:id="wishNote"
+           styleClass="wish-note"
+           wrapText="true"
+           maxWidth="Infinity"
+           visible="false"
+           managed="false"/>
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <Label text="Priority" styleClass="wish-meta"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <HBox fx:id="priorityBoxes"
+              alignment="CENTER_RIGHT"
+              spacing="4"
+              minHeight="16"/>
+    </HBox>
+
+    <VBox spacing="4">
+        <padding>
+            <Insets top="4"/>
+        </padding>
+
+        <HBox fx:id="progressSegments"
+              spacing="4"
+              minHeight="10"
+              maxWidth="Infinity"/>
+
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label fx:id="progressLabel"
+                   text="0 of 0 chipped in"
+                   styleClass="wish-meta"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <HBox fx:id="readyBadge"
+                  alignment="CENTER"
+                  spacing="4"
+                  styleClass="ready-badge"
+                  visible="false"
+                  managed="false">
+                <ImageView fitWidth="12" fitHeight="12" preserveRatio="true">
+                    <image>
+                        <Image url="@star-icon.png"/>
+                    </image>
+                </ImageView>
+                <Label text="Ready to unwrap" styleClass="ready-badge-text"/>
+            </HBox>
+        </HBox>
+
+        <HBox fx:id="lockedNotice"
+              alignment="CENTER_LEFT"
+              spacing="4"
+              visible="false"
+              managed="false">
+            <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                <image>
+                    <Image url="@lock-icon.png"/>
+                </image>
+            </ImageView>
+            <Label text="You can no longer delete this wish because someone has contributed." styleClass="wish-meta"/>
+        </HBox>
+    </VBox>
+</VBox>

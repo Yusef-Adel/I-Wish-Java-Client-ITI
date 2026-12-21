@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane maxWidth="Infinity" styleClass="catalog-tile" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+
+    <VBox spacing="6">
+        <padding>
+            <Insets bottom="8" left="8" right="8" top="8" />
+        </padding>
+
+        <StackPane fx:id="tileImageBox" maxHeight="80" minHeight="80" prefHeight="80" styleClass="tile-image-box">
+            <ImageView fx:id="tileImage" fitHeight="80" preserveRatio="false" />
+        </StackPane>
+
+        <HBox alignment="CENTER_LEFT" spacing="6">
+            <Label fx:id="tileName" maxWidth="Infinity" styleClass="tile-name" HBox.hgrow="ALWAYS" />
+            <Label fx:id="tilePrice" styleClass="tile-price" />
+        </HBox>
+    </VBox>
+
+    <!-- Shown only when the tile is selected (visible only, not managed, so StackPane alignment works) -->
+    <StackPane fx:id="checkBadge" maxHeight="20" maxWidth="20" minHeight="20" minWidth="20" prefHeight="20" prefWidth="20" styleClass="check-badge" visible="false" StackPane.alignment="TOP_RIGHT">
+        <StackPane.margin>
+            <Insets right="12" top="12" />
+        </StackPane.margin>
+
+        <ImageView fitHeight="12" fitWidth="12" preserveRatio="true">
+            <image>
+                <Image url="@check-icon.png" />
+            </image>
+        </ImageView>
+    </StackPane>
+</StackPane>

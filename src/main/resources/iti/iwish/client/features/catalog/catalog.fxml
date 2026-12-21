@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      spacing="20"
+      styleClass="page"
+      stylesheets="@catalog.css">
+
+    <HBox alignment="CENTER_LEFT"
+          spacing="15">
+
+        <VBox spacing="5"
+              HBox.hgrow="ALWAYS">
+
+            <Label text="Catalog"
+                   styleClass="title"/>
+
+            <Label text="Discover products for your wishlist"
+                   styleClass="muted"/>
+
+        </VBox>
+
+        <Button text="Refresh"
+                onAction="#refresh"
+                styleClass="secondary"/>
+
+    </HBox>
+
+    <Label fx:id="statusLabel"
+           text="Loading catalog..."
+           wrapText="true"/>
+
+    <ScrollPane fitToWidth="true"
+                VBox.vgrow="ALWAYS">
+
+        <content>
+
+            <FlowPane fx:id="itemsContainer"
+                      hgap="20"
+                      vgap="20"/>
+
+        </content>
+
+    </ScrollPane>
+
+    <HBox alignment="CENTER">
+
+        <Button fx:id="loadMoreButton"
+                text="Load more"
+                onAction="#loadMore"
+                styleClass="secondary"
+                visible="false"
+                managed="false"/>
+
+    </HBox>
+
+</VBox>

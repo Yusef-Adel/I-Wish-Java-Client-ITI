@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="iti.iwish.client.features.personal_wish_list.WishlistController"
+      styleClass="wishlist-page"
+      spacing="20">
+
+    <stylesheets>
+        <URL value="@/iti/iwish/client/features/friends/friends.css"/>
+        <URL value="@wishlist.css"/>
+    </stylesheets>
+
+    <padding>
+        <Insets top="28" right="24" bottom="20" left="24"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <VBox spacing="4">
+            <Label text="My Wishlist" styleClass="page-title"/>
+            <Label fx:id="wishCountLabel"
+                   text="0 wishes"
+                   styleClass="page-subtitle"/>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="deleteListButton"
+                text="Delete list"
+                onAction="#handleDeleteList"
+                styleClass="dialog-text-button"/>
+
+        <Button text="+ Add wish"
+                onAction="#handleAddWish"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <ToggleButton fx:id="filterAll"
+                      text="All"
+                      selected="true"
+                      onAction="#handleFilterChanged"
+                      styleClass="filter-chip">
+            <toggleGroup>
+                <ToggleGroup fx:id="wishFilterGroup"/>
+            </toggleGroup>
+        </ToggleButton>
+
+        <ToggleButton fx:id="filterWaiting"
+                      text="Waiting"
+                      toggleGroup="$wishFilterGroup"
+                      onAction="#handleFilterChanged"
+                      styleClass="filter-chip"/>
+
+        <ToggleButton fx:id="filterChipping"
+                      text="Chipping in"
+                      toggleGroup="$wishFilterGroup"
+                      onAction="#handleFilterChanged"
+                      styleClass="filter-chip"/>
+
+        <ToggleButton fx:id="filterReady"
+                      text="Ready to unwrap"
+                      toggleGroup="$wishFilterGroup"
+                      onAction="#handleFilterChanged"
+                      styleClass="filter-chip"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true"
+                hbarPolicy="NEVER"
+                vbarPolicy="AS_NEEDED"
+                VBox.vgrow="ALWAYS"
+                styleClass="wishlist-scroll">
+
+        <content>
+            <VBox spacing="16">
+                <padding>
+                    <Insets top="4" right="8" bottom="16" left="0"/>
+                </padding>
+
+                <VBox fx:id="wishLoadingState"
+                      alignment="CENTER"
+                      spacing="8"
+                      visible="false"
+                      managed="false">
+                    <ProgressIndicator prefWidth="26" prefHeight="26"/>
+                    <Label text="Loading your wishes..."
+                           styleClass="state-message"/>
+                </VBox>
+
+                <VBox fx:id="wishErrorState"
+                      alignment="CENTER"
+                      spacing="8"
+                      visible="false"
+                      managed="false">
+                    <Label text="Could not load your wishlist"
+                           styleClass="state-title"/>
+                    <Label fx:id="wishErrorMessage"
+                           text="Please try again."
+                           styleClass="state-message"
+                           wrapText="true"/>
+                    <Button text="Try again"
+                            onAction="#handleRefreshWishes"
+                            styleClass="primary-button"/>
+                </VBox>
+
+                <GridPane fx:id="wishGrid"
+                          hgap="16"
+                          vgap="16"
+                          styleClass="wish-grid">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="33.33"
+                                           hgrow="ALWAYS"
+                                           fillWidth="true"
+                                           minWidth="0"/>
+                        <ColumnConstraints percentWidth="33.33"
+                                           hgrow="ALWAYS"
+                                           fillWidth="true"
+                                           minWidth="0"/>
+                        <ColumnConstraints percentWidth="33.33"
+                                           hgrow="ALWAYS"
+                                           fillWidth="true"
+                                           minWidth="0"/>
+                    </columnConstraints>
+                </GridPane>
+
+                <Label fx:id="emptyWishState"
+                       text="Your wishlist is empty. Make your first wish!"
+                       styleClass="empty-hint"
+                       visible="false"
+                       managed="false"/>
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>
