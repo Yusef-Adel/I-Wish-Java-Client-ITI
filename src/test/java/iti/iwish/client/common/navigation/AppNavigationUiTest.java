@@ -227,8 +227,6 @@ class AppNavigationUiTest {
         var node = window.getScene().lookup("#" + id);
         if (node instanceof ComboBox<?> combo) ((ComboBox<Integer>) combo).setValue(value);
     }
-    private static void snapshot(Stage window)throws Exception {snapshot(window, "target/app-navigation.png");}
-    private static void snapshot(Stage window, String path)throws Exception {var image=window.getScene().snapshot(null);var out=new BufferedImage((int)image.getWidth(),(int)image.getHeight(),BufferedImage.TYPE_INT_ARGB);for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));ImageIO.write(out,"png",Path.of(path).toFile());}
     private static void resizeAndSnapshot(Stage window, int width, int height, String path) throws Exception {
         fx(() -> {
             double chromeHeight = window.getHeight() - window.getScene().getHeight();

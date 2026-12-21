@@ -13,8 +13,10 @@ public final class AppShellController {
     @FXML private StackPane featureHost;
     @FXML private Label currentUser;
     @FXML private Label screenTitle;
+    @FXML private Button profileAction;
     private final String displayName;
     private final Runnable logout;
+    private Runnable openProfile = () -> {};
 
     public AppShellController(String displayName, Runnable logout) {
         this.displayName = displayName;
@@ -23,6 +25,9 @@ public final class AppShellController {
 
     @FXML private void initialize() { currentUser.setText(displayName); }
     @FXML private void signOut() { logout.run(); }
+    @FXML private void openProfile() { openProfile.run(); }
+    public void setProfileAction(Runnable action) { openProfile = action; }
+    public void updateDisplayName(String name) { currentUser.setText(name); }
 
     public void addNavigation(String title, Runnable action) {
         Button button = new Button(title);
@@ -41,6 +46,8 @@ public final class AppShellController {
             button.getStyleClass().remove("primary");
             if (button.getText().equals(title)) button.getStyleClass().add("primary");
         }
+        profileAction.getStyleClass().remove("primary");
+        if ("Profile".equals(title)) profileAction.getStyleClass().add("primary");
     }
 
 }
