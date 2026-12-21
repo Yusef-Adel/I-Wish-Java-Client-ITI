@@ -21,6 +21,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
@@ -51,6 +52,7 @@ public final class ProfileController implements AutoCloseable {
         var snapshot=session.snapshot().orElseThrow(); revision=snapshot.revision(); origin=snapshot.serverUrl();
     }
     @FXML private void initialize() {
+        photoView.setClip(new Circle(39,39,39));
         status.managedProperty().bind(status.textProperty().isNotEmpty());
         status.visibleProperty().bind(status.textProperty().isNotEmpty());
         month.getItems().setAll(Month.values());
