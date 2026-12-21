@@ -35,11 +35,11 @@ class AppNavigationUiTest {
                 status=401;body="{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Sign in again.\"}}";
             } else if (path.equals("/api/friends")) {
                 body = """
-                        {"items":[{"id":"7","friend":{"id":"2","username":"maya","displayName":"Maya Adel"}}],"nextAfterId":null}
+                        {"items":[{"id":"7","friend":{"id":"2","username":"maya","displayName":"Maya Adel"}}],"nextAfterId":null,"totalCount":1}
                         """;
             } else if (path.equals("/api/friend-requests")) {
                 body = """
-                        {"items":[],"nextAfterId":null}
+                        {"items":[],"nextAfterId":null,"totalCount":0}
                         """;
             } else if(path.equals("/api/notifications")) {
                 assertEquals("Bearer "+"a".repeat(43),e.getRequestHeaders().getFirst("Authorization"));

@@ -9,10 +9,12 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.Year;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -20,6 +22,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.stage.Window;
 
 public final class ProfileController implements AutoCloseable {
     private final ProfileApi api;
@@ -30,6 +33,8 @@ public final class ProfileController implements AutoCloseable {
     private final String origin;
     private boolean closed;
     private boolean busy;
+    private boolean hasPhoto;
+    private Function<Window, Path> photoPicker=this::choosePhoto;
     private Profile profile;
     private int operation;
     private Dialog<Void> passwordDialog;
@@ -72,6 +77,7 @@ public final class ProfileController implements AutoCloseable {
     }
     private void show(Profile value) {
         profile=value;
+        hasPhoto=value.hasPhoto();
         email.setText(value.email()); username.setText(value.username());displayName.setText(value.displayName());
         phone.setText(value.phone()==null?"":value.phone());
         month.setValue(null);day.setValue(null);year.setValue(null);
@@ -84,7 +90,7 @@ public final class ProfileController implements AutoCloseable {
         initial.setText(text);
         wishes.setText(Long.toString(value.wishCount()));friends.setText(Long.toString(value.friendCount()));
         gifts.setText(Long.toString(value.giftsChippedInCount()));
-        photoView.setImage(null);initial.setVisible(true);removePhoto.setDisable(!value.hasPhoto());
+        photoView.setImage(null);initial.setVisible(true);removePhoto.setDisable(busy || !hasPhoto);
         if (value.hasPhoto()) loadPhoto();
     }
     private void loadPhoto() {
@@ -132,24 +138,31 @@ public final class ProfileController implements AutoCloseable {
     }
     @FXML private void changePhoto() {
         if (!current() || busy) return;
-        FileChooser chooser=new FileChooser();chooser.setTitle("Choose a profile photo");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JPEG or PNG","*.jpg","*.jpeg","*.png"));
-        var file=chooser.showOpenDialog(changePhoto.getScene().getWindow());if (file==null) return;
+        Path file=photoPicker.apply(changePhoto.getScene().getWindow());if (file==null) return;
         int request=++operation;setBusy(true);status.setText("Preparing photo…");
-        api.upload(file.toPath()).whenComplete((ignored,error)->Platform.runLater(()->{
+        api.upload(file).whenComplete((ignored,error)->Platform.runLater(()->{
             if (!current() || request!=operation) return;
-            setBusy(false);
             if (error!=null) {fail(error);return;}
-            status.setText("Photo updated.");removePhoto.setDisable(false);loadPhoto();
+            hasPhoto=true;
+            setBusy(false);
+            status.setText("Photo updated.");loadPhoto();
         }));
     }
+    private Path choosePhoto(Window owner) {
+        FileChooser chooser=new FileChooser();chooser.setTitle("Choose a profile photo");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JPEG or PNG","*.jpg","*.jpeg","*.png"));
+        var file=chooser.showOpenDialog(owner);return file==null?null:file.toPath();
+    }
+    void setPhotoPicker(Function<Window, Path> picker) { photoPicker=picker; }
     @FXML private void removePhoto() {
         if (!current() || busy) return;
         int request=++operation;setBusy(true);status.setText("Removing photo…");
         api.removePhoto().whenComplete((ignored,error)->Platform.runLater(()->{
             if (!current() || request!=operation) return;
-            setBusy(false);if (error!=null) {fail(error);return;}
-            photoView.setImage(null);initial.setVisible(true);removePhoto.setDisable(true);status.setText("Photo removed.");
+            if (error!=null) {setBusy(false);fail(error);return;}
+            hasPhoto=false;
+            setBusy(false);
+            photoView.setImage(null);initial.setVisible(true);status.setText("Photo removed.");
         }));
     }
     @FXML private void changePassword() {
@@ -187,7 +200,7 @@ public final class ProfileController implements AutoCloseable {
     @FXML private void signOut() { logout.run(); }
     private void setBusy(boolean value) {
         busy=value;save.setDisable(value);changePhoto.setDisable(value);password.setDisable(value);
-        removePhoto.setDisable(value || profile==null || !profile.hasPhoto() || photoView.getImage()==null);
+        removePhoto.setDisable(value || !hasPhoto);
     }
     private void fail(Throwable error) {
         Throwable problem=cause(error);

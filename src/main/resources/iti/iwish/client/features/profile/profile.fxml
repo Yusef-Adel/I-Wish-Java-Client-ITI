@@ -9,8 +9,8 @@
   <Label text="Manage how friends see you" styleClass="muted"/>
   <Label fx:id="status" id="profileStatus" wrapText="true" accessibleRole="TEXT"/>
   <Button fx:id="retry" text="Retry" onAction="#loadProfile" visible="false" managed="false"/>
-  <FlowPane hgap="18" vgap="18" prefWrapLength="800">
-   <VBox fx:id="summary" spacing="12" styleClass="profile-card" prefWidth="285" alignment="TOP_CENTER">
+  <FlowPane hgap="18" vgap="18" prefWrapLength="800" rowValignment="TOP">
+   <VBox fx:id="summary" spacing="12" styleClass="profile-card" prefWidth="285" maxHeight="-Infinity" alignment="TOP_CENTER">
     <StackPane prefWidth="90" prefHeight="90" maxWidth="90" maxHeight="90" styleClass="avatar-circle">
      <Label fx:id="initial" text="?" styleClass="avatar-initial"/>
      <ImageView fx:id="photoView" fitWidth="90" fitHeight="90" preserveRatio="true"/>
