@@ -52,12 +52,8 @@ class AccountsUiSmokeTest {
                 status.textProperty().addListener((o,old,text)->{if(text.startsWith("Account created"))created.countDown();if(text.startsWith("Username or password"))rejected.countDown();});
                 assertSame(stage[0].getScene().lookup("#username"),((Label)stage[0].getScene().lookup("#usernameLabel")).getLabelFor());
                 snapshot(stage[0],"target/accounts-login.png");
-                Button motion=(Button)stage[0].getScene().lookup(".confetti-toggle");
-                assertNotNull(motion);
-                assertEquals(Boolean.getBoolean("iwish.reduceMotion") ? "Play confetti" : "Pause confetti", motion.getText());
-                motion.fire();
-                assertEquals(Boolean.getBoolean("iwish.reduceMotion") ? "Pause confetti" : "Play confetti", motion.getText());
-                motion.fire();
+                assertNotNull(stage[0].getScene().lookup(".confetti-surface"));
+                assertNull(stage[0].getScene().lookup(".confetti-toggle"));
                 ((Button)stage[0].getScene().lookup("#submitButton")).fire();
                 assertEquals(0,requests.get());assertTrue(status.getText().startsWith("Enter your username"));
                 ((Hyperlink)stage[0].getScene().lookup("#modeToggle")).fire();
