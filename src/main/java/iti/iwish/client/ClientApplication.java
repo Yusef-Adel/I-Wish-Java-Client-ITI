@@ -6,6 +6,20 @@ import iti.iwish.client.common.navigation.AppShellController;
 import iti.iwish.client.common.styles.AppTheme;
 import iti.iwish.client.features.accounts.AccountsApi;
 import iti.iwish.client.features.accounts.AccountsController;
+import iti.iwish.client.features.chat.direct.data.DirectChatApi;
+import iti.iwish.client.features.chat.direct.logic.DirectChatService;
+import iti.iwish.client.features.chat.direct.ui.ChatController;
+import iti.iwish.client.features.chat.secret.data.SecretChatApi;
+import iti.iwish.client.features.chat.secret.logic.SecretChatService;
+import iti.iwish.client.features.chat.secret.ui.SecretChatController;
+import iti.iwish.client.features.chat.seen.data.SeenApi;
+import iti.iwish.client.features.chat.seen.logic.SeenService;
+import iti.iwish.client.features.chat.shared.data.ChatApi;
+import iti.iwish.client.features.chat.shared.data.OutboxFile;
+import iti.iwish.client.features.chat.shared.logic.ConversationService;
+import iti.iwish.client.features.chat.shared.logic.MessageSender;
+import iti.iwish.client.features.chat.shared.logic.OutgoingMessageQueue;
+import iti.iwish.client.features.chat.shared.model.ChatUser;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
 import iti.iwish.client.features.friends.FriendRequestsApi;
@@ -37,6 +51,8 @@ public class ClientApplication extends Application {
     private AccountsApi accounts;
     private AutoCloseable activeController;
     private AppShellController shell;
+    /** Sends chat messages that are still in the signed-in user's outbox file. */
+    private MessageSender chatSender;
     private Scene scene;
     private Stage stage;
     private boolean stopped;
@@ -87,6 +103,7 @@ public class ClientApplication extends Application {
         Parent root = load("features/accounts/accounts.fxml", controller);
 
         closeScreen();
+        stopChatSender();
         shell = null;
         activeController = controller;
         scene.setRoot(root);
@@ -108,12 +125,14 @@ public class ClientApplication extends Application {
         Parent root = load("common/navigation/app-shell.fxml", controller);
 
         closeScreen();
+        startChatSender(snapshot.orElseThrow().user().id());
         shell = controller;
         scene.setRoot(root);
         shell.addNavigation("My wishlist", () -> navigate(this::showWishlist));
         shell.addNavigation("Friends", () -> navigate(this::showFriends));
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
-
+        shell.addNavigation("Messages", () -> navigate(this::showMessages));
+        shell.addNavigation("Secret chats", () -> navigate(this::showSecretChats));
         if (firstSignIn) {
             Label firstWish = new Label(
                     "Nothing here yet! Add your first wish ✨"
@@ -184,6 +203,43 @@ public class ClientApplication extends Application {
                 load("features/personal_wish_list/wishlist.fxml", controller),
                 controller
         );
+    }
+
+    private void showMessages() throws IOException {
+        var snapshot = session.snapshot();
+        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return; }
+        var user = snapshot.orElseThrow().user();
+        ChatApi chatApi = new ChatApi(apiClient, session);
+        ChatController controller = new ChatController(new ConversationService(chatApi),
+                new DirectChatService(new DirectChatApi(chatApi)), chatSender, new SeenService(new SeenApi(chatApi)),
+                new ChatUser(user.id(), user.username(), user.displayName()));
+        openFeature("Messages", load("features/chat/direct/ui/chat.fxml", controller), controller);
+    }
+
+    private void showSecretChats() throws IOException {
+        var snapshot = session.snapshot();
+        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return; }
+        var user = snapshot.orElseThrow().user();
+        ChatApi chatApi = new ChatApi(apiClient, session);
+        ConversationService conversations = new ConversationService(chatApi);
+        SecretChatController controller = new SecretChatController(conversations,
+                new SecretChatService(new SecretChatApi(chatApi), conversations), chatSender,
+                new ChatUser(user.id(), user.username(), user.displayName()));
+        openFeature("Secret chats", load("features/chat/secret/ui/secret-chat.fxml", controller), controller);
+    }
+
+    /** Loads the user's outbox file after sign-in and sends what was left from last time. */
+    private void startChatSender(String userId) {
+        stopChatSender();
+        OutgoingMessageQueue queue = new OutgoingMessageQueue(OutboxFile.forUser(userId));
+        chatSender = new MessageSender(new ChatApi(apiClient, session), queue, Platform::runLater);
+        chatSender.tick();
+    }
+
+    /** Sign-out: stop sending. Unsent messages stay in the outbox file for the next sign-in. */
+    private void stopChatSender() {
+        if (chatSender != null) chatSender.stop();
+        chatSender = null;
     }
 
     private void showGift(String giftId) throws IOException {
@@ -318,6 +374,7 @@ public class ClientApplication extends Application {
     public void stop() {
         stopped = true;
         closeScreen();
+        stopChatSender();
 
         if (session != null) {
             session.setOnInvalidated(() -> {});
