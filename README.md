@@ -90,3 +90,15 @@ Run each opt-in GUI suite in a separate Maven invocation on a desktop:
 ```
 
 After registration, the first sign-in on that screen shows the first-wish empty state. The Notifications action opens the inbox. The recipient can play the bundled two-second greeting as soon as an authorized completed gift loads. JavaFX Media plays a temporary copy and releases it on navigation or sign-out. Playback requires compatible platform media codecs.
+
+### Linux video playback (Ubuntu 26.04+ / FFmpeg 8)
+
+JavaFX `21.0.9` (`javafx-media-21.0.9-linux.jar`) bundles `libavplugin-ffmpeg-56` through `libavplugin-ffmpeg-60`. Newer Linux releases such as Ubuntu 26.04 ship FFmpeg 8 (`libavformat.so.62` / `libavcodec.so.62`), which causes `MediaPlayer` to show *"This computer cannot play the greeting. Check its JavaFX media codecs, then try again."*
+
+To play gift videos inside the app on Ubuntu 26.04+ without changing system packages:
+
+```bash
+./scripts/run-linux-ffmpeg60.sh -Diwish.server.url=http://127.0.0.1:9000
+```
+
+The script checks whether `libavformat.so.60` is available on the host. If not, it creates an isolated symlink directory at `~/.local/lib/iwish-ffmpeg60` pointing to only the FFmpeg 6.x (`.so.60`) libraries and their direct dependencies inside the `gnome-46-2404` and `mesa-2404` snaps, then launches `./mvnw javafx:run` with `LD_LIBRARY_PATH` set to that directory.
