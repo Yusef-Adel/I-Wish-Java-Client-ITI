@@ -59,14 +59,19 @@ public final class HomeController implements AutoCloseable {
                 searchField.setPrefWidth(width.doubleValue() < 700 ? 240 : 280));
         searchField.textProperty().addListener((observable, before, value) -> {
             if (pendingSearch != null) pendingSearch.cancel(false);
-            if (value.strip().codePointCount(0, value.strip().length()) > 80) {
+            clearSearchResults();
+            String query = value.strip();
+            if (query.codePointCount(0, query.length()) > 80) {
                 status.setText("Search must be 80 characters or fewer.");
-                searchPanel.setVisible(false); searchPanel.setManaged(false);
+                status.setVisible(true); status.setManaged(true);
+                retryButton.setVisible(false); retryButton.setManaged(false);
                 requestId++;
                 return;
             }
+            status.setVisible(false); status.setManaged(false);
+            retryButton.setVisible(false); retryButton.setManaged(false);
             long id = ++requestId;
-            pendingSearch = searchTimer.schedule(() -> Platform.runLater(() -> load(value.strip(), id)), 300, TimeUnit.MILLISECONDS);
+            pendingSearch = searchTimer.schedule(() -> Platform.runLater(() -> load(query, id)), 300, TimeUnit.MILLISECONDS);
         });
         Platform.runLater(() -> load("", ++requestId));
     }
@@ -104,7 +109,7 @@ public final class HomeController implements AutoCloseable {
         summaryCards.getChildren().setAll(
                 summary("My Wishes", home.wishCount(), "Open wishlist", openWishlist),
                 summary("Friends' Birthdays soon", home.upcomingBirthdayCount(), "View birthdays", this::toggleBirthdays),
-                summary("Gifts in progress", home.giftsInProgressCount(), "View gifts", this::showAllGifts));
+                summary("Gifts in progress", home.giftsInProgressCount(), "View gifts", this::openAllGifts));
         List<Home.ProgressGift> gifts = list(home.giftsInProgress());
         int limit = allGifts ? gifts.size() : Math.min(3, gifts.size());
         giftCards.getChildren().clear();
@@ -148,14 +153,12 @@ public final class HomeController implements AutoCloseable {
         ImageView image = new ImageView(fallback);
         image.setFitWidth(86); image.setFitHeight(86); image.setPreserveRatio(true);
         String url = gift.imageUrl();
-        if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
-            try {
-                Image remote = new Image(url, 86, 86, true, true, true);
-                remote.errorProperty().addListener((observable, before, failed) -> {
-                    if (failed) Platform.runLater(() -> image.setImage(fallback));
-                });
-                image.setImage(remote);
-            } catch (RuntimeException ignored) { image.setImage(fallback); }
+        if (url != null && url.matches("features/catalog/[a-zA-Z0-9_-]+[.]png")) {
+            var resource = getClass().getResource("/iti/iwish/client/" + url);
+            if (resource != null) {
+                var photo = new Image(resource.toExternalForm(), 86, 86, true, true);
+                if (!photo.isError()) image.setImage(photo);
+            }
         }
         StackPane art = new StackPane(image); art.getStyleClass().add("home-gift-image");
         Label name = label(safe(gift.name(), "Gift"), "card-title"); name.setWrapText(true);
@@ -178,8 +181,11 @@ public final class HomeController implements AutoCloseable {
         HBox row = new HBox(12, copy, spacer); row.getStyleClass().add("home-activity-row");
         if (item.giftId() != null && !item.giftId().isBlank()) {
             Button open = new Button("Open gift"); open.setOnAction(e -> openGift.accept(item.giftId())); row.getChildren().add(open);
-        } else if ("GIFT_RECEIVED".equals(item.kind()) || "GIFT_COMPLETED".equals(item.kind())) {
+        } else if ("GIFT_RECEIVED".equals(item.kind()) || "GIFT_COMPLETED".equals(item.kind())
+                || "GIFT_FUNDED".equals(item.kind())) {
             Button open = new Button("Notifications"); open.setOnAction(e -> openNotifications.run()); row.getChildren().add(open);
+        } else if ("FRIEND_ACCEPTED".equals(item.kind()) || "CONTRIBUTION".equals(item.kind())) {
+            Button open = new Button("Friends"); open.setOnAction(e -> openFriends.run()); row.getChildren().add(open);
         } else if (item.kind() != null && item.kind().contains("MESSAGE")) {
             Button open = new Button("Messages"); open.setOnAction(e -> openMessages.run()); row.getChildren().add(open);
         }
@@ -199,7 +205,14 @@ public final class HomeController implements AutoCloseable {
         if (searchResults.getChildren().isEmpty()) searchResults.getChildren().add(label("No matches found.", "muted"));
     }
 
+    private void clearSearchResults() {
+        searchResults.getChildren().clear();
+        searchPanel.setVisible(false);
+        searchPanel.setManaged(false);
+    }
+
     @FXML private void showAllGifts() { allGifts = !allGifts; if (current != null) render(current); }
+    private void openAllGifts() { allGifts = true; if (current != null) render(current); }
     @FXML private void toggleBirthdays() { birthdaysVisible = !birthdaysVisible; birthdayList.setVisible(birthdaysVisible); birthdayList.setManaged(birthdaysVisible); }
     private VBox empty(String text, String action, Runnable onAction) {
         Label message = label(text, "muted"); message.setWrapText(true);

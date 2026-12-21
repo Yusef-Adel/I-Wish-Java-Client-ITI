@@ -39,7 +39,8 @@ class ConnectionUiSmokeTest {
         server.start();
         System.setProperty("iwish.connectionOnly", "true");
         System.setProperty("iwish.server.url", "http://127.0.0.1:" + server.getAddress().getPort());
-        Platform.startup(() -> {});
+        try { Platform.startup(() -> {}); } catch (IllegalStateException alreadyStarted) { }
+        Platform.setImplicitExit(false);
         ClientApplication app = new ClientApplication();
         Stage[] stage = new Stage[1];
         CountDownLatch connected = new CountDownLatch(1);
@@ -97,7 +98,6 @@ class ConnectionUiSmokeTest {
             });
         } finally {
             onFx(() -> { app.stop(); if (stage[0] != null) stage[0].close(); });
-            Platform.exit();
             server.stop(0);
             System.clearProperty("iwish.server.url");
             System.clearProperty("iwish.connectionOnly");

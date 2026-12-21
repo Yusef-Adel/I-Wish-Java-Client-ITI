@@ -35,7 +35,12 @@ class AppNavigationUiTest {
             } else if(unauthorized.get()) {
                 status=401;body="{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Sign in again.\"}}";
             } else if (path.equals("/api/me/home")) {
-                body = populated.get() ? """
+                String query = e.getRequestURI().getRawQuery();
+                if ("q=fail".equals(query)) { status = 503; body = "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"Search temporarily unavailable.\"}}"; }
+                else if ("q=Omar".equals(query)) body = """
+                        {"displayName":"Demo User","wishCount":2,"upcomingBirthdayCount":1,"giftsInProgressCount":1,"birthdays":[],"giftsInProgress":[],"recentActivity":[],"searchResults":[{"kind":"FRIEND","id":"2","label":"Omar","detail":"omar"}]}
+                        """;
+                else body = populated.get() ? """
                         {"displayName":"Demo User","wishCount":2,"upcomingBirthdayCount":1,"giftsInProgressCount":1,"birthdays":[{"id":"2","displayName":"Maya","daysUntil":5}],"giftsInProgress":[{"wishItemId":"7","name":"Camera","recipientId":"2","recipientName":"Maya","imageUrl":null,"fundedAmount":"25.00","targetAmount":"100.00","currency":"EGP"}],"recentActivity":[{"kind":"GIFT_RECEIVED","text":"Your gift is ready","createdAt":"2026-12-21T12:00:00Z","giftId":"3"}],"searchResults":[]}
                         """ : """
                         {"displayName":"Demo User","wishCount":0,"upcomingBirthdayCount":0,"giftsInProgressCount":0,"birthdays":[],"giftsInProgress":[],"recentActivity":[],"searchResults":[]}
@@ -57,7 +62,8 @@ class AppNavigationUiTest {
             try(e){e.getResponseHeaders().set("Content-Type","application/json");byte[] bytes=body.getBytes(StandardCharsets.UTF_8);e.sendResponseHeaders(status,status==204?-1:bytes.length);if(status!=204)e.getResponseBody().write(bytes);}
         });
         server.start();System.setProperty("iwish.server.url","http://127.0.0.1:"+server.getAddress().getPort());
-        Platform.startup(()->{});Platform.setImplicitExit(false);
+        try { Platform.startup(()->{}); } catch (IllegalStateException alreadyStarted) { }
+        Platform.setImplicitExit(false);
         ClientApplication app=new ClientApplication();Stage[] window=new Stage[1];
         try {
             fx(()->{window[0]=new Stage();app.start(window[0]);});
@@ -68,6 +74,9 @@ class AppNavigationUiTest {
                 ((TextField)window[0].getScene().lookup("#email")).setText("demo@example.test");
                 ((PasswordField)window[0].getScene().lookup("#password")).setText("password");
                 ((PasswordField)window[0].getScene().lookup("#confirmPassword")).setText("password");
+                setIfPresent(window[0], "birthMonth", 2);
+                setIfPresent(window[0], "birthDay", 29);
+                setIfPresent(window[0], "birthYear", 2000);
                 ((Button)window[0].getScene().lookup("#submitButton")).fire();
             });
             await(()->button(window[0],"Log in")!=null);
@@ -83,7 +92,24 @@ class AppNavigationUiTest {
                 populated.set(true); button(window[0], "Home").fire();
             });
             await(() -> { var n = window[0].getScene().lookup(".home-count"); return n instanceof Label l && l.getText().equals("2"); });
+            fx(() -> { window[0].setWidth(1280); window[0].setHeight(800); snapshot(window[0], "target/home-populated-1280x800.png");
+                window[0].setWidth(900); window[0].setHeight(640); });
             fx(() -> snapshot(window[0], "target/home-populated-900x640.png"));
+            fx(() -> ((TextField) window[0].getScene().lookup("#searchField")).setText("Omar"));
+            await(() -> window[0].getScene().lookup(".home-search-result") != null);
+            fx(() -> {
+                var field = (TextField) window[0].getScene().lookup("#searchField");
+                field.setText("x".repeat(81));
+                assertNull(window[0].getScene().lookup(".home-search-result"), "Old results must disappear immediately");
+                assertTrue(((Label) window[0].getScene().lookup("#status")).isVisible(), "Invalid query should show its error");
+                assertFalse(((Button) window[0].getScene().lookup("#retryButton")).isVisible(), "Invalid query cannot be retried");
+                field.setText("fail");
+                assertNull(window[0].getScene().lookup(".home-search-result"), "Results must stay cleared for a new query");
+            });
+            await(() -> {
+                var retry = window[0].getScene().lookup("#retryButton");
+                return retry instanceof Button button && button.isVisible();
+            });
             fx(() -> {
                 button(window[0], "Friends").fire();
                 assertNotNull(window[0].getScene().lookup("#friendSearchField"), "Friends screen should open");
@@ -108,10 +134,14 @@ class AppNavigationUiTest {
             unauthorized.set(true);fx(()->((Button)window[0].getScene().lookup("#refreshButton")).fire());
             await(()->window[0].getScene().lookup("#submitButton")!=null);
             fx(()->assertNull(window[0].getScene().lookup("#navigation")));
-        } finally {fx(()->{app.stop();if(window[0]!=null)window[0].close();});Platform.exit();server.stop(0);System.clearProperty("iwish.server.url");}
+        } finally {fx(()->{app.stop();if(window[0]!=null)window[0].close();});server.stop(0);System.clearProperty("iwish.server.url");}
     }
     private static void login(Stage window)throws Exception {fx(()->{((TextField)window.getScene().lookup("#username")).setText("demo");((PasswordField)window.getScene().lookup("#password")).setText("a-long-demo-password");((Button)window.getScene().lookup("#submitButton")).fire();});}
     private static Button button(Stage window,String text){return window.getScene().getRoot().lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals(text)).map(n->(Button)n).findFirst().orElse(null);}
+    @SuppressWarnings("unchecked") private static void setIfPresent(Stage window, String id, int value) {
+        var node = window.getScene().lookup("#" + id);
+        if (node instanceof ComboBox<?> combo) ((ComboBox<Integer>) combo).setValue(value);
+    }
     private static void snapshot(Stage window)throws Exception {snapshot(window, "target/app-navigation.png");}
     private static void snapshot(Stage window, String path)throws Exception {var image=window.getScene().snapshot(null);var out=new BufferedImage((int)image.getWidth(),(int)image.getHeight(),BufferedImage.TYPE_INT_ARGB);for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));ImageIO.write(out,"png",Path.of(path).toFile());}
     private static void await(Callable<Boolean> condition)throws Exception {long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);while(System.nanoTime()<deadline){var result=new CompletableFuture<Boolean>();Platform.runLater(()->{try{result.complete(condition.call());}catch(Throwable error){result.completeExceptionally(error);}});if(result.get(5,TimeUnit.SECONDS))return;Thread.sleep(30);}fail("Expected screen state did not appear");}
