@@ -45,7 +45,7 @@ import javafx.stage.StageStyle;
 public final class WishlistController implements AutoCloseable {
     private static final int COLUMNS = 3;
     private static final int SEGMENTS = 5;
-    private static final String[] SEGMENT_COLORS = {"segment-peach-20", "segment-peach-30", "segment-peach-40", "segment-coral", "segment-magenta"};   // light to dark
+    private static final String[] SEGMENT_COLORS = {"segment-peach-20", "segment-peach-30", "segment-peach-40", "segment-coral", "segment-magenta"};
     private static final int NOTE_MAX = 500;
     private static final int PRIORITIES = 5;
     private static final int DEFAULT_PRIORITY = 0;
@@ -185,7 +185,7 @@ public final class WishlistController implements AutoCloseable {
         show(noteLabel, !noteText.isBlank());
 
         showWishImage(card.get("wishImage"), card.get("wishImageBox"), wish, 96, isFunded(wish));
-        showPriority(card.get("priorityBoxes"), wish.priority(), 16, null);
+        showCardPriority(card.get("priorityBoxes"), wish);
 
         fillSegments(card.get("progressSegments"), wish);
         show(card.get("readyBadge"), isFunded(wish));
@@ -198,6 +198,23 @@ public final class WishlistController implements AutoCloseable {
         edit.setOnAction(event -> handleEditWish(wish));
         delete.setOnAction(event -> handleDeleteWish(wish));
         return root;
+    }
+
+    private void showCardPriority(HBox box, WishItem wish) {
+        showPriority(box, wish.priority(), 16, value -> {
+            box.setDisable(true);
+            api.updatePriority(wish.id(), value).whenComplete((updated, error) -> ui(() -> {
+                if (error != null) {
+                    box.setDisable(false);
+                    showCardPriority(box, wish);
+                    wishErrorMessage.setText(message(error));
+                    show(wishErrorState, true);
+                    return;
+                }
+                wishes.replaceAll(item -> item.id().equals(updated.id()) ? updated : item);
+                showWishes();
+            }));
+        });
     }
 
     private void fillSegments(HBox box, WishItem wish) {
@@ -457,7 +474,7 @@ public final class WishlistController implements AutoCloseable {
     private void showWishImage(ImageView image, StackPane box, WishItem wish, double height, boolean funded) {
         Image photo = photo(wish.catalogItem().imageUrl(), height, true);
         if (photo != null) {
-            image.setPreserveRatio(true);   // keep the product's shape, centered in the box
+            image.setPreserveRatio(true);
             image.setFitHeight(height);
             image.setImage(photo);
         } else {
