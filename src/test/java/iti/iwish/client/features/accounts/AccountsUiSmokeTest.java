@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer;
 import iti.iwish.client.common.auth.ClientSession;
 import iti.iwish.client.common.http.ApiClient;
 import iti.iwish.client.common.styles.AppTheme;
+import iti.iwish.client.common.styles.ConfettiBackground;
 import java.awt.image.BufferedImage;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -50,6 +51,12 @@ class AccountsUiSmokeTest {
                 status.textProperty().addListener((o,old,text)->{if(text.startsWith("Account created"))created.countDown();if(text.startsWith("Username or password"))rejected.countDown();});
                 assertSame(stage[0].getScene().lookup("#username"),((Label)stage[0].getScene().lookup("#usernameLabel")).getLabelFor());
                 snapshot(stage[0],"target/accounts-login.png");
+                Button motion=(Button)stage[0].getScene().lookup(".confetti-toggle");
+                assertNotNull(motion);
+                assertEquals(Boolean.getBoolean("iwish.reduceMotion") ? "Play confetti" : "Pause confetti", motion.getText());
+                motion.fire();
+                assertEquals(Boolean.getBoolean("iwish.reduceMotion") ? "Pause confetti" : "Play confetti", motion.getText());
+                motion.fire();
                 ((Button)stage[0].getScene().lookup("#submitButton")).fire();
                 assertEquals(0,requests.get());assertTrue(status.getText().startsWith("Enter your username"));
                 ((Hyperlink)stage[0].getScene().lookup("#modeToggle")).fire();
@@ -61,6 +68,7 @@ class AccountsUiSmokeTest {
                 assertEquals(masked.getFont().getSize(),confirmation.getFont().getSize());
                 assertTrue(masked.getHeight()>=44);
                 var smallerController=new AccountsController(api,session,()->{});var smaller=load(smallerController,900,640);
+                snapshot(smaller,"target/accounts-login-small.png");
                 smallerController.showRegistration();snapshot(smaller,"target/accounts-register-small.png");smallerController.close();smaller.close();
                 field(stage[0],"username").setText("sara");field(stage[0],"displayName").setText("Sara");field(stage[0],"email").setText("sara@example.test");
                 field(stage[0],"password").setText("password");field(stage[0],"confirmPassword").setText("different-password");
@@ -79,7 +87,7 @@ class AccountsUiSmokeTest {
     private static TextInputControl field(Stage stage,String id){return (TextInputControl)stage.getScene().lookup("#"+id);}
     private static Stage load(AccountsController controller,int width,int height) throws Exception {
         FXMLLoader loader=new FXMLLoader(AccountsController.class.getResource("accounts.fxml"));loader.setControllerFactory(type->controller);
-        var stage=new Stage();var scene=new Scene(loader.load(),width,height);AppTheme.apply(scene);stage.setScene(scene);stage.show();return stage;
+        var stage=new Stage();var scene=new Scene(ConfettiBackground.wrap(loader.load()),width,height);AppTheme.apply(scene);stage.setScene(scene);stage.show();return stage;
     }
     private static void snapshot(Stage stage,String path) throws Exception {
         stage.getScene().getRoot().applyCss();stage.getScene().getRoot().layout();var image=stage.getScene().snapshot(null);

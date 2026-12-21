@@ -106,7 +106,7 @@ public class ClientApplication extends Application {
         stopChatSender();
         shell = null;
         activeController = controller;
-        scene.setRoot(root);
+        scene.setRoot(iti.iwish.client.common.styles.ConfettiBackground.wrap(root));
     }
 
     private void showSignedIn(boolean firstSignIn) throws IOException {
