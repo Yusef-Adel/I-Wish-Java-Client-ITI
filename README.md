@@ -86,6 +86,7 @@ Run each opt-in GUI suite in a separate Maven invocation on a desktop:
 ./mvnw -Dtest=ConnectionUiSmokeTest -Diwish.uiTest=true test
 ./mvnw -Dtest=AccountsUiSmokeTest -Diwish.accountsUiTest=true test
 ./mvnw -Dtest=GiftsUiSmokeTest -Diwish.giftsUiTest=true test
+./mvnw "-Dtest=ChatUiSmokeTest,SecretChatUiSmokeTest" -Diwish.chatUiTest=true test
 ```
 
 After registration, the first sign-in on that screen shows the first-wish empty state. The Notifications action opens the inbox. The recipient can play the bundled two-second greeting as soon as an authorized completed gift loads. JavaFX Media plays a temporary copy and releases it on navigation or sign-out. Playback requires compatible platform media codecs.

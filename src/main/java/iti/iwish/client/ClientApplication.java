@@ -6,8 +6,15 @@ import iti.iwish.client.common.navigation.AppShellController;
 import iti.iwish.client.common.styles.AppTheme;
 import iti.iwish.client.features.accounts.AccountsApi;
 import iti.iwish.client.features.accounts.AccountsController;
-import iti.iwish.client.features.chat.ChatApi;
-import iti.iwish.client.features.chat.ChatController;
+import iti.iwish.client.features.chat.direct.data.DirectChatApi;
+import iti.iwish.client.features.chat.direct.logic.DirectChatService;
+import iti.iwish.client.features.chat.direct.ui.ChatController;
+import iti.iwish.client.features.chat.shared.data.ChatApi;
+import iti.iwish.client.features.chat.shared.data.OutboxFile;
+import iti.iwish.client.features.chat.shared.logic.ConversationService;
+import iti.iwish.client.features.chat.shared.logic.MessageSender;
+import iti.iwish.client.features.chat.shared.logic.OutgoingMessageQueue;
+import iti.iwish.client.features.chat.shared.model.ChatUser;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
 import iti.iwish.client.features.friends.FriendRequestsApi;
@@ -39,6 +46,8 @@ public class ClientApplication extends Application {
     private AccountsApi accounts;
     private AutoCloseable activeController;
     private AppShellController shell;
+    /** Sends chat messages that are still in the signed-in user's outbox file. */
+    private MessageSender chatSender;
     private Scene scene;
     private Stage stage;
     private boolean stopped;
@@ -89,6 +98,7 @@ public class ClientApplication extends Application {
         Parent root = load("features/accounts/accounts.fxml", controller);
 
         closeScreen();
+        stopChatSender();
         shell = null;
         activeController = controller;
         scene.setRoot(root);
@@ -110,6 +120,7 @@ public class ClientApplication extends Application {
         Parent root = load("common/navigation/app-shell.fxml", controller);
 
         closeScreen();
+        startChatSender(snapshot.orElseThrow().user().id());
         shell = controller;
         scene.setRoot(root);
         shell.addNavigation("My wishlist", () -> navigate(this::showWishlist));
@@ -190,9 +201,27 @@ public class ClientApplication extends Application {
 
     private void showMessages() throws IOException {
         var snapshot = session.snapshot();
-        if (snapshot.isEmpty()) { showAccounts(); return; }
-        ChatController controller = new ChatController(new ChatApi(apiClient, session), snapshot.orElseThrow().user().id());
-        openFeature("Messages", load("features/chat/chat.fxml", controller), controller);
+        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return; }
+        var user = snapshot.orElseThrow().user();
+        ChatApi chatApi = new ChatApi(apiClient, session);
+        ChatController controller = new ChatController(new ConversationService(chatApi),
+                new DirectChatService(new DirectChatApi(chatApi)), chatSender,
+                new ChatUser(user.id(), user.username(), user.displayName()));
+        openFeature("Messages", load("features/chat/direct/ui/chat.fxml", controller), controller);
+    }
+
+    /** Loads the user's outbox file after sign-in and sends what was left from last time. */
+    private void startChatSender(String userId) {
+        stopChatSender();
+        OutgoingMessageQueue queue = new OutgoingMessageQueue(OutboxFile.forUser(userId));
+        chatSender = new MessageSender(new ChatApi(apiClient, session), queue, Platform::runLater);
+        chatSender.tick();
+    }
+
+    /** Sign-out: stop sending. Unsent messages stay in the outbox file for the next sign-in. */
+    private void stopChatSender() {
+        if (chatSender != null) chatSender.stop();
+        chatSender = null;
     }
 
     private void showGift(String giftId) throws IOException {
@@ -327,6 +356,7 @@ public class ClientApplication extends Application {
     public void stop() {
         stopped = true;
         closeScreen();
+        stopChatSender();
 
         if (session != null) {
             session.setOnInvalidated(() -> {});
