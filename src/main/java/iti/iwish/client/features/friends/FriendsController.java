@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import javafx.application.Platform;
@@ -59,6 +60,7 @@ public final class FriendsController {
     private final FriendsApi friendsApi;
     private final FriendRequestsApi friendRequestsApi;
     private final AccountsApi accountsApi;
+    private final Consumer<Friend> onViewWishlist;
 
     private final List<Friend> allFriends = new ArrayList<>();
     private final List<Friendship> allIncomingRequests = new ArrayList<>();
@@ -79,9 +81,19 @@ public final class FriendsController {
     private String friendsSearch = "";
 
     public FriendsController(FriendsApi friendsApi, FriendRequestsApi friendRequestsApi, AccountsApi accountsApi) {
+        this(friendsApi, friendRequestsApi, accountsApi, friend -> {});
+    }
+
+    public FriendsController(
+            FriendsApi friendsApi,
+            FriendRequestsApi friendRequestsApi,
+            AccountsApi accountsApi,
+            Consumer<Friend> onViewWishlist
+    ) {
         this.friendsApi = friendsApi;
         this.friendRequestsApi = friendRequestsApi;
         this.accountsApi = accountsApi;
+        this.onViewWishlist = onViewWishlist == null ? friend -> {} : onViewWishlist;
     }
 
     @FXML
@@ -614,7 +626,12 @@ public final class FriendsController {
             Label name = (Label) namespace.get("friendName");
             Label username = (Label) namespace.get("friendUsername");
             Label birthday = (Label) namespace.get("friendBirthday");
+            Button viewWishlistButton = (Button) namespace.get("viewWishlistButton");
             Button moreButton = (Button) namespace.get("moreButton");
+
+            if (viewWishlistButton != null) {
+                viewWishlistButton.setOnAction(event -> onViewWishlist.accept(friend));
+            }
 
             avatar.getStyleClass().removeIf(c -> c.startsWith("avatar-"));
             avatar.getStyleClass().add(avatarClass(friend.friend().id()));
