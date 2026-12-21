@@ -5,7 +5,6 @@ import java.util.concurrent.TimeUnit;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -38,15 +37,7 @@ class ConfettiBackgroundUiTest {
             int moved = pixels(canvas[0]);
             assertNotEquals(first, moved, "visible confetti should drift");
 
-            onFx(() -> ((Button) stage[0].getScene().lookup(".confetti-toggle")).fire());
-            int paused = pixels(canvas[0]);
-            Thread.sleep(250);
-            assertEquals(paused, pixels(canvas[0]), "pause should freeze the canvas");
-
-            onFx(() -> {
-                ((Button) stage[0].getScene().lookup(".confetti-toggle")).fire();
-                stage[0].hide();
-            });
+            onFx(() -> stage[0].hide());
             int hidden = pixels(canvas[0]);
             Thread.sleep(250);
             assertEquals(hidden, pixels(canvas[0]), "hidden window should stop the timer");

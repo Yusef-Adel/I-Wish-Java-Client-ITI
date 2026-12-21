@@ -103,7 +103,6 @@
 .confetti-surface .scroll-pane > .viewport,
 .confetti-surface .home-page { -fx-background-color: transparent; }
 .confetti-surface .surface { -fx-background-color: -iwish-surface; }
-.confetti-toggle { -fx-min-height: 32; -fx-padding: 4 12; -fx-font-size: 12px; }
 .scroll-pane { -fx-padding: 0; -fx-background-insets: 0; }
 .scroll-bar { -fx-background-color: transparent; }
 .scroll-bar .thumb { -fx-background-color: #A794AF; -fx-background-radius: 999; }
@@ -118,24 +117,4 @@
 .dialog-pane { -fx-padding: 24; -fx-background-color: -iwish-canvas; }
 .dialog-pane > .content.label { -fx-wrap-text: true; }
 .message-received { -fx-padding: 14 18; -fx-background-radius: 18 18 18 4; -fx-border-radius: 18 18 18 4; }
-.splash-content { -fx-background-color: transparent; -fx-padding: 32; -fx-cursor: hand; }
-.splash-card {
-    -fx-background-color: rgba(255, 255, 255, 0.92);
-    -fx-background-radius: 32;
-    -fx-border-color: -iwish-outline;
-    -fx-border-width: 1.5;
-    -fx-border-radius: 32;
-    -fx-padding: 40 44 32 44;
-    -fx-effect: dropshadow(gaussian, rgba(43, 27, 61, 0.10), 28, 0.12, 0, 10);
-}
-.splash-emblem-glow {
-    -fx-background-color: -iwish-lilac;
-    -fx-background-radius: 999;
-}
-.splash-title { -fx-font-size: 46px; -fx-text-fill: -iwish-ink; }
-.splash-tagline { -fx-text-alignment: center; }
-.splash-progress { -fx-pref-height: 8; -fx-min-height: 8; -fx-max-height: 8; }
-.splash-progress > .track { -fx-background-color: -iwish-peach; -fx-background-radius: 999; }
-.splash-progress > .bar { -fx-background-color: -iwish-coral; -fx-background-radius: 999; -fx-padding: 4; }
-.splash-hint { -fx-font-size: 12px; -fx-opacity: 0.72; }
 .message-sent { -fx-background-color: -iwish-lilac; -fx-background-radius: 18 18 4 18; -fx-padding: 14 18; }

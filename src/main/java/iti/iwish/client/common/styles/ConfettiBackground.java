@@ -7,22 +7,19 @@ import java.util.Random;
 import javafx.animation.AnimationTimer;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-/** Quiet, decorative confetti behind selected screens. Motion choice lasts for this process only. */
+/** Quiet, decorative confetti behind selected screens. Honors -Diwish.reduceMotion=true. */
 public final class ConfettiBackground {
-    private static boolean motionEnabled = !Boolean.getBoolean("iwish.reduceMotion");
+    private static final boolean MOTION_ENABLED = !Boolean.getBoolean("iwish.reduceMotion");
     private static final Color[] COLORS = {
         Color.web("#FF6B4A"), Color.web("#7B4DFF"),
         Color.web("#FFC93C"), Color.web("#2FD6A3")
@@ -34,10 +31,6 @@ public final class ConfettiBackground {
     private ConfettiBackground() {}
 
     public static Parent wrap(Parent content) {
-        return wrap(content, true);
-    }
-
-    public static Parent wrap(Parent content, boolean showToggle) {
         Canvas canvas = new Canvas();
         canvas.setMouseTransparent(true);
         canvas.setManaged(false);
@@ -51,16 +44,6 @@ public final class ConfettiBackground {
 
         BorderPane wrapper = new BorderPane(stack);
         wrapper.getStyleClass().add("confetti-surface");
-
-        Button toggle = new Button(motionEnabled ? "Pause confetti" : "Play confetti");
-        toggle.setAccessibleText("Toggle confetti animation");
-        toggle.getStyleClass().add("confetti-toggle");
-        if (showToggle) {
-            HBox footer = new HBox(toggle);
-            footer.setAlignment(Pos.CENTER_RIGHT);
-            footer.setPadding(new Insets(4, 12, 4, 12));
-            wrapper.setBottom(footer);
-        }
 
         Particles particles = new Particles(canvas);
         canvas.widthProperty().addListener((value, oldWidth, newWidth) -> particles.draw());
@@ -89,11 +72,6 @@ public final class ConfettiBackground {
                 windowChange.changed(newScene.windowProperty(), null, newScene.getWindow());
             }
         });
-        toggle.setOnAction(event -> {
-            motionEnabled = !motionEnabled;
-            toggle.setText(motionEnabled ? "Pause confetti" : "Play confetti");
-            updateTimer(wrapper, particles);
-        });
         particles.draw();
         return wrapper;
     }
@@ -101,7 +79,7 @@ public final class ConfettiBackground {
     private static void updateTimer(BorderPane wrapper, Particles particles) {
         Scene scene = wrapper.getScene();
         Window window = scene == null ? null : scene.getWindow();
-        if (motionEnabled && window != null && window.isShowing()
+        if (MOTION_ENABLED && window != null && window.isShowing()
                 && (!(window instanceof Stage stage) || !stage.isIconified())) {
             particles.start();
         } else {
@@ -128,7 +106,7 @@ public final class ConfettiBackground {
                     random.nextDouble(),
                     random.nextDouble(),
                     (0.022 + random.nextDouble() * 0.026) * depth,
-                    (5.0 + random.nextDouble() * 6.0) * depth,
+                    (6.0 + random.nextDouble() * 7.2) * depth,
                     random.nextDouble() * Math.PI * 2.0,
                     (random.nextBoolean() ? 1 : -1) * (0.35 + random.nextDouble() * 0.55),
                     random.nextDouble() * Math.PI * 2.0,

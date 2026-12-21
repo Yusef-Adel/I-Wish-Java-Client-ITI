@@ -33,7 +33,7 @@ public final class GiftCelebration implements AutoCloseable {
         for (int i = 0; i < count; i++) {
             vx[i] = (random.nextDouble() - 0.5) * 520;
             vy[i] = -80 - random.nextDouble() * 280;
-            size[i] = 4 + random.nextDouble() * 7;
+            size[i] = 4.8 + random.nextDouble() * 8.4;
             spin[i] = (random.nextDouble() - 0.5) * 10.5;
         }
         timer = new AnimationTimer() {

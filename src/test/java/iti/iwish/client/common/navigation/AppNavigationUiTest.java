@@ -182,7 +182,7 @@ class AppNavigationUiTest {
             await(() -> button(window[0], "Open gift") != null);
             fx(() -> {
 
-                assertNotNull(window[0].getScene().lookup(".confetti-toggle"));
+                assertNotNull(window[0].getScene().lookup(".confetti-surface"));
                 resizeScene(window[0], 1280, 800);
             });
             await(() -> window[0].getScene().getWidth() == 1280 && window[0].getScene().getHeight() == 800);
@@ -196,7 +196,7 @@ class AppNavigationUiTest {
 
                 button(window[0], "Friends").fire();
                 assertNotNull(window[0].getScene().lookup("#friendSearchField"), "Friends screen should open");
-                assertNull(window[0].getScene().lookup(".confetti-toggle"));
+                assertNull(window[0].getScene().lookup(".confetti-surface"));
             });
             await(() -> {
                 var label = window[0].getScene().lookup("#friendsCount");
