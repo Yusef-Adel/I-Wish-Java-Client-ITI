@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.media.*;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.beans.binding.Bindings;
 
 import javafx.util.Duration;
 
@@ -45,6 +46,7 @@ public class GiftsController implements AutoCloseable {
     @FXML private void initialize(){
         celebrationCanvas.widthProperty().bind(celebrationStage.widthProperty());
         celebrationCanvas.heightProperty().bind(celebrationStage.heightProperty());
+        mediaView.fitWidthProperty().bind(Bindings.min(560, Bindings.max(0, videoPane.widthProperty().subtract(48))));
         celebration=new GiftCelebration(celebrationCanvas);
         Platform.runLater(this::refresh);
     }

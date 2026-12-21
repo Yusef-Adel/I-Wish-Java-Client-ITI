@@ -55,7 +55,7 @@ class GiftsUiSmokeTest {
                 var inboxLoader=new FXMLLoader(NotificationsController.class.getResource("notifications.fxml"));
                 var inbox=new NotificationsController(new NotificationsApi(http,session),ignored->{});inboxLoader.setControllerFactory(t->inbox);inboxLoader.load();inbox.close();
                 var loader=new FXMLLoader(GiftsController.class.getResource("gift-reveal.fxml"));controller[0]=new GiftsController(new GiftsApi(http,session),"1",()->{});loader.setControllerFactory(t->controller[0]);
-                Scene scene=new Scene(loader.load(),1000,760);AppTheme.apply(scene);stage[0]=new Stage();stage[0].setScene(scene);stage[0].show();
+                Scene scene=new Scene(loader.load(),1000,760);AppTheme.apply(scene);stage[0]=new Stage(javafx.stage.StageStyle.UNDECORATED);stage[0].setScene(scene);stage[0].show();
                 ((Label)scene.lookup("#wishName")).textProperty().addListener((o,a,b)->{if(b.startsWith("A fictional"))loaded.countDown();});
             });
             assertTrue(loaded.await(15,TimeUnit.SECONDS));
@@ -65,19 +65,21 @@ class GiftsUiSmokeTest {
                 assertTrue(scene.lookup("#skipAnimationButton").isVisible());
                 assertTrue(scene.lookup("#giftDetails").isVisible());
                 assertTrue(scene.lookup("#videoPane").isVisible());
-                stage[0].setWidth(1280);stage[0].setHeight(800);
+                resizeScene(stage[0],1280,800);
             });
-            Thread.sleep(100);
+            Thread.sleep(700);
             fx(()->{
+                assertRevealFits(stage[0],1280,800);
+                assertBurstVisible(stage[0]);
                 snapshot(stage[0],"target/f09-reveal-1280x800.png");
-                assertTrue(stage[0].getScene().getWidth()>=1200);
-                stage[0].setWidth(900);stage[0].setHeight(640);
+                resizeScene(stage[0],900,640);
             });
-            Thread.sleep(100);
+            Thread.sleep(150);
             fx(()->{
                 Scene scene=stage[0].getScene();
+                assertRevealFits(stage[0],900,640);
+                assertBurstVisible(stage[0]);
                 snapshot(stage[0],"target/f09-reveal-900x640.png");
-                assertTrue(scene.getWidth()<=950);
                 ((Button)scene.lookup("#skipAnimationButton")).fire();
                 assertFalse(scene.lookup("#skipAnimationButton").isVisible());
                 assertNull(stage[0].getScene().lookup("#uploadButton"));
@@ -203,6 +205,35 @@ class GiftsUiSmokeTest {
         var image=stage.getScene().snapshot(null);var pixels=image.getPixelReader();var out=new BufferedImage((int)image.getWidth(),(int)image.getHeight(),BufferedImage.TYPE_INT_ARGB);
         for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,pixels.getArgb(x,y));
         ImageIO.write(out,"png",Path.of(filename).toFile());
+    }
+    private static void resizeScene(Stage stage,double width,double height) {
+        stage.setWidth(stage.getWidth()+width-stage.getScene().getWidth());
+        stage.setHeight(stage.getHeight()+height-stage.getScene().getHeight());
+    }
+    private static void assertRevealFits(Stage stage,double expectedWidth,double expectedHeight) {
+        Scene scene=stage.getScene();
+        scene.getRoot().applyCss();scene.getRoot().layout();
+        var viewport=scene.lookup(".viewport");
+        var stagePane=scene.lookup("#celebrationStage");
+        var canvas=(javafx.scene.canvas.Canvas)scene.lookup("#celebrationCanvas");
+        var viewportBounds=viewport.localToScene(viewport.getBoundsInLocal());
+        var paneBounds=stagePane.localToScene(stagePane.getBoundsInLocal());
+        var canvasBounds=canvas.localToScene(canvas.getBoundsInLocal());
+        assertEquals(expectedWidth,scene.getWidth(),1.0,"The requested scene width must settle before capture");
+        assertEquals(expectedHeight,scene.getHeight(),1.0,"The requested scene height must settle before capture");
+        assertTrue(canvasBounds.getMinX()>=viewportBounds.getMinX()-1,"Celebration canvas must start inside viewport");
+        assertTrue(canvasBounds.getMaxX()<=viewportBounds.getMaxX()+1,"Celebration canvas must fit viewport width");
+        assertEquals((viewportBounds.getMinX()+viewportBounds.getMaxX())/2,
+                (paneBounds.getMinX()+paneBounds.getMaxX())/2,2,"Artwork center must match viewport center");
+        var video=(MediaView)scene.lookup("#mediaView");
+        assertTrue(video.getFitWidth()<=Math.min(560,viewportBounds.getWidth()-48)+1,"Greeting video must fit the available content width");
+    }
+    private static void assertBurstVisible(Stage stage) {
+        var canvas=(javafx.scene.canvas.Canvas)stage.getScene().lookup("#celebrationCanvas");
+        var image=canvas.snapshot(null,null);int colored=0;
+        for(int y=0;y<(int)image.getHeight();y+=3)for(int x=0;x<(int)image.getWidth();x+=3)
+            if(image.getPixelReader().getColor(x,y).getOpacity()>0.1)colored++;
+        assertTrue(colored>0,"The captured celebration must show particles after they spread");
     }
     private static void fx(Action action)throws Exception{var done=new CompletableFuture<Void>();Platform.runLater(()->{try{action.run();done.complete(null);}catch(Throwable e){done.completeExceptionally(e);}});done.get(15,TimeUnit.SECONDS);}
     private interface Action{void run()throws Exception;}

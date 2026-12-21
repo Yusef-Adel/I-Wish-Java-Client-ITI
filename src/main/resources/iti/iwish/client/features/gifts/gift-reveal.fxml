@@ -9,7 +9,7 @@
  <VBox styleClass="page" spacing="24">
   <Button text="Back to notifications" onAction="#goBack"/>
   <VBox fx:id="celebrationPane" alignment="CENTER" spacing="4" visible="false" managed="false">
-   <StackPane fx:id="celebrationStage" prefHeight="230" minHeight="230" maxHeight="230" maxWidth="Infinity" accessibleText="An open gold gift box with a colorful celebration">
+   <StackPane fx:id="celebrationStage" prefHeight="230" minWidth="0" minHeight="230" maxHeight="230" maxWidth="Infinity" accessibleText="An open gold gift box with a colorful celebration">
     <Pane prefWidth="240" prefHeight="220" maxWidth="240" maxHeight="220" mouseTransparent="true">
      <Circle centerX="120" centerY="110" radius="100" fill="#FFE4DF"/>
      <Rectangle x="65" y="101" width="110" height="77" arcWidth="12" arcHeight="12" fill="TRANSPARENT" stroke="#D1A343" strokeWidth="3.5"/>
@@ -21,7 +21,7 @@
      <Circle centerX="196" centerY="59" radius="4" fill="#FF6B4A"/>
      <Circle centerX="191" centerY="164" radius="4" fill="#2FD6A3"/>
     </Pane>
-    <Canvas fx:id="celebrationCanvas" mouseTransparent="true"/>
+    <Canvas fx:id="celebrationCanvas" mouseTransparent="true" managed="false"/>
    </StackPane>
    <Button fx:id="skipAnimationButton" text="Skip animation" onAction="#skipAnimation"/>
   </VBox>
