@@ -33,6 +33,16 @@ public class ConversationService {
         return api.messages(conversationId, lastMessageId);
     }
 
+    /** Tells the server the user has seen everything up to lastShownMessageId. Failures are ignored. */
+    public void markRead(String conversationId, String lastShownMessageId) {
+        if (lastShownMessageId == null) return;
+        try {
+            api.markRead(conversationId, lastShownMessageId).exceptionally(error -> null);
+        } catch (RuntimeException invalid) {
+            // Nothing to mark: a bad ID never reaches the server.
+        }
+    }
+
     private CompletableFuture<List<Conversation>> loadConversations(String after, List<Conversation> found) {
         return api.conversations(after).thenCompose(page -> {
             found.addAll(page.items());

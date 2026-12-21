@@ -7,6 +7,8 @@ import iti.iwish.client.common.styles.AppTheme;
 import iti.iwish.client.features.chat.direct.data.DirectChatApi;
 import iti.iwish.client.features.chat.direct.logic.DirectChatService;
 import iti.iwish.client.features.chat.direct.ui.ChatController;
+import iti.iwish.client.features.chat.seen.data.SeenApi;
+import iti.iwish.client.features.chat.seen.logic.SeenService;
 import iti.iwish.client.features.chat.shared.data.ChatApi;
 import iti.iwish.client.features.chat.shared.data.OutboxFile;
 import iti.iwish.client.features.chat.shared.logic.ConversationService;
@@ -50,7 +52,7 @@ public final class ChatPreviewApplication extends Application {
         ChatApi api = new ChatApi(http, previewSession(server));
         MessageSender sender = new MessageSender(api, new OutgoingMessageQueue(new OutboxFile(outbox)), Platform::runLater);
         return new ChatController(new ConversationService(api), new DirectChatService(new DirectChatApi(api)), sender,
-                ChatPreviewServer.YOU);
+                new SeenService(new SeenApi(api)), ChatPreviewServer.YOU);
     }
 
     public static ClientSession previewSession(ChatPreviewServer server) {

@@ -61,6 +61,15 @@ public class ChatApi {
                 ChatJson::message);
     }
 
+    /** Remembers that the caller has read up to this message (204). The server never moves it backwards. */
+    public CompletableFuture<Void> markRead(String conversationId, String lastReadMessageId) {
+        ChatJson.requireId(conversationId);
+        ChatJson.requireId(lastReadMessageId);
+        JsonObject json = new JsonObject();
+        json.addProperty("lastReadMessageId", lastReadMessageId);
+        return call("POST", "/api/conversations/" + conversationId + "/read", json.toString(), 204, body -> null);
+    }
+
     /** Trims outside whitespace and enforces the contract's 1–2000 code point limit. */
     public static String normalizeBody(String text) {
         String body = text == null ? "" : text.strip();

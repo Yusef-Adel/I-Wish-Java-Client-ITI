@@ -57,6 +57,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
     private boolean polling;
     private boolean closed;
     private boolean muted;
+    private String markedReadId;
 
     public SecretChatController(ConversationService conversations, SecretChatService secretChats, MessageSender sender,
             ChatUser me) {
@@ -114,6 +115,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
         header.setChat(chat);
         showNote(privacyNote, true);
         hideConnectionNote();
+        markedReadId = null;
         thread.reset(me);
         thread.setVisible(false);
         threadState.showLoading("Loading messages…");
@@ -131,6 +133,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
                 thread.showPending(pending, SendState.SENDING);
             }
             showHistoryOrEmpty();
+            markRead();
             thread.scrollToBottom();
             composer.setDisable(false);
             composer.focusInput();
@@ -152,6 +155,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
         if (closed || open == null || !open.id().equals(pending.conversationId())) return;
         thread.confirm(pending.clientMessageId(), saved);
         showHistoryOrEmpty();
+        markRead();
     }
 
     @Override
@@ -195,7 +199,16 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
             }
             hideConnectionNote();
             if (thread.append(page.items())) showHistoryOrEmpty();
+            markRead();
         }));
+    }
+
+    /** Tells the server the newest shown message was read (no "Seen" label in secret chats). */
+    private void markRead() {
+        String lastId = thread.lastMessageId();
+        if (lastId == null || lastId.equals(markedReadId)) return;
+        markedReadId = lastId;
+        conversations.markRead(open.id(), lastId);
     }
 
     private void showPollError(String chatId, Throwable error) {

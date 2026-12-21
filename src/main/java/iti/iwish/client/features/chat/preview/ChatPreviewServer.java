@@ -37,6 +37,8 @@ public final class ChatPreviewServer implements AutoCloseable {
     /** An accepted friend with no conversation yet: POST /api/conversations/direct creates one. */
     public static final ChatUser MONA = new ChatUser("6", "mona", "Mona Fathy");
     private static final Pattern MESSAGES = Pattern.compile("/api/conversations/([1-9][0-9]*)/messages");
+    private static final Pattern READ = Pattern.compile("/api/conversations/([1-9][0-9]*)/read");
+    private static final Pattern SEEN = Pattern.compile("/api/conversations/([1-9][0-9]*)/messages/([1-9][0-9]*)/seen");
     private static final Pattern SECRET_JOIN = Pattern.compile("/api/wish-items/([1-9][0-9]*)/secret-conversation");
 
     private final HttpServer server;
@@ -49,6 +51,8 @@ public final class ChatPreviewServer implements AutoCloseable {
     private final Map<String, List<Message>> messages = new HashMap<>();
     private final List<JsonObject> conversations = new ArrayList<>();
     private final Map<String, Message> byClientId = new HashMap<>();
+    /** Newest message ID the friend has read in each direct conversation (the preview friend reads before replying). */
+    private final Map<String, Long> friendReadUpTo = new HashMap<>();
     private long nextMessageId = 100;
     private int replyIndex;
     private final boolean autoReply;
@@ -132,8 +136,15 @@ public final class ChatPreviewServer implements AutoCloseable {
             String after = query != null && query.startsWith("afterId=") ? query.substring(8) : null;
             Matcher matcher = MESSAGES.matcher(path);
             Matcher join = SECRET_JOIN.matcher(path);
+            Matcher read = READ.matcher(path);
+            Matcher seen = SEEN.matcher(path);
             if (path.equals("/api/conversations/direct") && exchange.getRequestMethod().equals("POST")) {
                 openDirect(exchange);
+            } else if (read.matches() && exchange.getRequestMethod().equals("POST")) {
+                exchange.getRequestBody().readAllBytes();
+                exchange.sendResponseHeaders(204, -1);
+            } else if (seen.matches() && exchange.getRequestMethod().equals("GET")) {
+                seenStatus(exchange, seen.group(1), Long.parseLong(seen.group(2)));
             } else if (join.matches() && exchange.getRequestMethod().equals("POST")) {
                 joinSecret(exchange, join.group(1));
             } else if (path.equals("/api/conversations") && exchange.getRequestMethod().equals("GET")) {
@@ -221,11 +232,32 @@ public final class ChatPreviewServer implements AutoCloseable {
         }
     }
 
+    private synchronized void seenStatus(HttpExchange exchange, String conversationId, long messageId) throws IOException {
+        ChatUser friend = friendByConversation.get(conversationId);
+        if (friend == null) {
+            error(exchange, 404, "NOT_FOUND", "Not found.");
+            return;
+        }
+        JsonArray seenBy = new JsonArray();
+        JsonArray notSeenBy = new JsonArray();
+        (friendReadUpTo.getOrDefault(conversationId, 0L) >= messageId ? seenBy : notSeenBy).add(user(friend));
+        JsonObject json = new JsonObject();
+        json.add("seenBy", seenBy);
+        json.add("notSeenBy", notSeenBy);
+        respond(exchange, 200, json.toString());
+    }
+
+    private synchronized void friendReads(String conversationId) {
+        List<Message> history = messages.get(conversationId);
+        if (!history.isEmpty()) friendReadUpTo.put(conversationId, Long.parseLong(history.get(history.size() - 1).id()));
+    }
+
     private void scheduleReply(String conversationId) {
         String[] lines = {"Sounds good!", "Haha yes 😄", "Let's do it.", "I'll check and get back to you."};
         String reply = lines[replyIndex++ % lines.length];
         ChatUser friend = friendByConversation.getOrDefault(conversationId, SecretChatSamples.SARA);
-        replies.schedule(() -> add(conversationId, friend, reply, Instant.now()), 3, TimeUnit.SECONDS);
+        replies.schedule(() -> friendReads(conversationId), 2, TimeUnit.SECONDS);
+        replies.schedule(() -> add(conversationId, friend, reply, Instant.now()), 5, TimeUnit.SECONDS);
     }
 
     private static void page(HttpExchange exchange, JsonArray items) throws IOException {

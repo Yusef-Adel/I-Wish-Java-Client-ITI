@@ -12,6 +12,8 @@ import iti.iwish.client.features.chat.direct.ui.ChatController;
 import iti.iwish.client.features.chat.secret.data.SecretChatApi;
 import iti.iwish.client.features.chat.secret.logic.SecretChatService;
 import iti.iwish.client.features.chat.secret.ui.SecretChatController;
+import iti.iwish.client.features.chat.seen.data.SeenApi;
+import iti.iwish.client.features.chat.seen.logic.SeenService;
 import iti.iwish.client.features.chat.shared.data.ChatApi;
 import iti.iwish.client.features.chat.shared.data.OutboxFile;
 import iti.iwish.client.features.chat.shared.logic.ConversationService;
@@ -209,7 +211,7 @@ public class ClientApplication extends Application {
         var user = snapshot.orElseThrow().user();
         ChatApi chatApi = new ChatApi(apiClient, session);
         ChatController controller = new ChatController(new ConversationService(chatApi),
-                new DirectChatService(new DirectChatApi(chatApi)), chatSender,
+                new DirectChatService(new DirectChatApi(chatApi)), chatSender, new SeenService(new SeenApi(chatApi)),
                 new ChatUser(user.id(), user.username(), user.displayName()));
         openFeature("Messages", load("features/chat/direct/ui/chat.fxml", controller), controller);
     }

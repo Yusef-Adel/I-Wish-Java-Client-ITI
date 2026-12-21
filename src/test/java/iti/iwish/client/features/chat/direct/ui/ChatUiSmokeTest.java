@@ -69,8 +69,13 @@ class ChatUiSmokeTest {
                 assertTrue(composer.text().endsWith("🎉"), "Emoji inserted at the caret");
                 composer.sendControl().fire();
             });
-            waitFor(() -> bubbles(stage[0]) == 7 && statusTexts(stage[0]).isEmpty(), "sent message saved and shown");
+            waitFor(() -> bubbles(stage[0]) == 7 && statusTexts(stage[0]).equals(java.util.List.of("Sent")),
+                    "sent message saved and shown with Sent under it");
+            snapshot(stage[0], "target/chat-sent.png");
+            waitFor(() -> statusTexts(stage[0]).equals(java.util.List.of("Seen")), "friend read it: Seen within a poll");
+            snapshot(stage[0], "target/chat-seen.png");
             waitFor(() -> bubbles(stage[0]) == 8, "friend's reply picked up by polling");
+            waitFor(() -> statusTexts(stage[0]).isEmpty(), "no Seen label once the friend's reply is the newest");
             waitFor(() -> atBottom(stage[0]), "history following the newest message");
             snapshot(stage[0], "target/chat-reply.png");
 
