@@ -6,9 +6,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.*;
 import javafx.scene.media.*;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.beans.binding.Bindings;
 
 import javafx.util.Duration;
 
@@ -21,6 +24,11 @@ public class GiftsController implements AutoCloseable {
     @FXML private Label completed;
     @FXML private VBox videoPane;
     @FXML private VBox giftDetails;
+    @FXML private VBox celebrationPane;
+    @FXML private StackPane celebrationStage;
+    @FXML private Canvas celebrationCanvas;
+    @FXML private Button skipAnimationButton;
+    @FXML private Label revealTitle;
     @FXML private Label status;
     @FXML private Button refreshButton;
     @FXML private Button playButton;
@@ -29,14 +37,27 @@ public class GiftsController implements AutoCloseable {
     private Gift gift;
     private MediaPlayer player;
     private Path localVideo;
+    private GiftCelebration celebration;
+    private boolean celebrationPlayed;
     private boolean closed;
     private long request;
 
     public GiftsController(GiftsApi api,String giftId,Runnable back){this.api=api;this.giftId=giftId;this.back=back;}
-    @FXML private void initialize(){Platform.runLater(this::refresh);}
+    @FXML private void initialize(){
+        celebrationCanvas.widthProperty().bind(celebrationStage.widthProperty());
+        celebrationCanvas.heightProperty().bind(celebrationStage.heightProperty());
+        mediaView.fitWidthProperty().bind(Bindings.min(560, Bindings.max(0, videoPane.widthProperty().subtract(48))));
+        celebration=new GiftCelebration(celebrationCanvas);
+        Platform.runLater(this::refresh);
+    }
     @FXML private void goBack(){if(!closed)back.run();}
     @FXML private void refresh() {
         if(closed)return;long revision=api.revision(),operation=++request;
+        celebration.close();
+        skipAnimationButton.setVisible(false);
+        skipAnimationButton.setManaged(false);
+        celebrationPane.setVisible(false);
+        celebrationPane.setManaged(false);
         disposeVideo();
         gift=null;
         giftDetails.setVisible(false);
@@ -59,9 +80,27 @@ public class GiftsController implements AutoCloseable {
         giftDetails.setVisible(true);
         giftDetails.setManaged(true);
         boolean recipient=api.isRecipient(value);
+        revealTitle.setText(recipient?"Surprise! Your gift is ready":"Gift completed");
+        celebrationPane.setVisible(recipient);
+        celebrationPane.setManaged(recipient);
         videoPane.setVisible(recipient);
         videoPane.setManaged(recipient);
         busy(false);
+        if(recipient&&!celebrationPlayed){
+            celebrationPlayed=true;
+            skipAnimationButton.setVisible(!Boolean.getBoolean("iwish.reduceMotion"));
+            skipAnimationButton.setManaged(!Boolean.getBoolean("iwish.reduceMotion"));
+            celebration.play(()->{
+                skipAnimationButton.setVisible(false);
+                skipAnimationButton.setManaged(false);
+            });
+        }
+    }
+
+    @FXML private void skipAnimation(){
+        celebration.close();
+        skipAnimationButton.setVisible(false);
+        skipAnimationButton.setManaged(false);
     }
 
     @FXML private void playVideo() {
@@ -156,5 +195,10 @@ public class GiftsController implements AutoCloseable {
         try{Files.deleteIfExists(file);}
         catch(java.io.IOException ignored){file.toFile().deleteOnExit();}
     }
-    @Override public void close(){closed=true;request++;disposeVideo();}
+    @Override public void close(){
+        closed=true;request++;
+        if(celebration!=null)celebration.close();
+        if(skipAnimationButton!=null){skipAnimationButton.setVisible(false);skipAnimationButton.setManaged(false);}
+        disposeVideo();
+    }
 }

@@ -39,7 +39,8 @@ public final class AppShellController {
 
     public void show(String title, Parent content) {
         screenTitle.setText(title);
-        featureHost.getChildren().setAll(content);
+        featureHost.getChildren().setAll("Home".equals(title)
+                ? iti.iwish.client.common.styles.ConfettiBackground.wrap(content) : content);
         for (var node : navigation.getChildren()) {
             Button button = (Button) node;
             button.getStyleClass().remove("primary");
