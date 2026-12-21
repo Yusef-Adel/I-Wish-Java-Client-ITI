@@ -142,7 +142,7 @@ public final class ProfileController implements AutoCloseable {
         int request=++operation;setBusy(true);status.setText("Preparing photo…");
         api.upload(file).whenComplete((ignored,error)->Platform.runLater(()->{
             if (!current() || request!=operation) return;
-            if (error!=null) {fail(error);return;}
+            if (error!=null) {setBusy(false);fail(error);return;}
             hasPhoto=true;
             setBusy(false);
             status.setText("Photo updated.");loadPhoto();

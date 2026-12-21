@@ -34,7 +34,11 @@ class ProfileUiSmokeTest {
     @AfterAll static void stopJavaFx(){Platform.exit();}
     @Test void savePhotoFailureAndPasswordActionsKeepAuthoritativeState() throws Exception {
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var image=Files.createTempFile("profile-ui-", ".png");
+        ImageIO.write(new BufferedImage(80,80,BufferedImage.TYPE_INT_RGB),"png",image.toFile());
+        var failFirstPhotoRead=new java.util.concurrent.atomic.AtomicBoolean(true);
         var hasPhoto=new java.util.concurrent.atomic.AtomicBoolean(true);
+        var failNextUpload=new java.util.concurrent.atomic.AtomicBoolean(true);
         var saveFails=new java.util.concurrent.atomic.AtomicBoolean(false);
         var profile=new java.util.concurrent.atomic.AtomicReference<>("{\"id\":\"3\",\"username\":\"sara\",\"email\":\"sara@example.test\",\"displayName\":\"Sara\",\"phone\":null,\"birthDate\":null,\"hasPhoto\":true,\"wishCount\":2,\"friendCount\":4,\"giftsChippedInCount\":1}");
         server.createContext("/api/me/profile",exchange->{
@@ -42,7 +46,12 @@ class ProfileUiSmokeTest {
             exchange.getRequestBody().readAllBytes();
             if(path.endsWith("/password")){exchange.sendResponseHeaders(204,-1);exchange.close();return;}
             if(path.endsWith("/photo")) {
-                if(method.equals("GET")){exchange.sendResponseHeaders(500,-1);exchange.close();return;}
+                if(method.equals("GET")){
+                    if(failFirstPhotoRead.compareAndSet(true,false)){exchange.sendResponseHeaders(500,-1);exchange.close();return;}
+                    byte[] bytes=("{\"contentType\":\"image/png\",\"data\":\""+java.util.Base64.getEncoder().encodeToString(Files.readAllBytes(image))+"\"}").getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(200,bytes.length);exchange.getResponseBody().write(bytes);exchange.close();return;
+                }
+                if(method.equals("PUT")&&failNextUpload.compareAndSet(true,false)){exchange.sendResponseHeaders(503,-1);exchange.close();return;}
                 hasPhoto.set(method.equals("PUT"));exchange.sendResponseHeaders(204,-1);exchange.close();return;
             }
             if(method.equals("PUT")&&saveFails.get()){exchange.sendResponseHeaders(500,-1);exchange.close();return;}
@@ -50,9 +59,7 @@ class ProfileUiSmokeTest {
             byte[] bytes=profile.get().getBytes(StandardCharsets.UTF_8);exchange.sendResponseHeaders(200,bytes.length);exchange.getResponseBody().write(bytes);exchange.close();
         });server.start();
         Stage[] stage=new Stage[1];ProfileController[] controller=new ProfileController[1];var logoutCalls=new java.util.concurrent.atomic.AtomicInteger();
-        var image=Files.createTempFile("profile-ui-", ".png");
         try(var http=new ApiClient()) {
-            ImageIO.write(new BufferedImage(80,80,BufferedImage.TYPE_INT_RGB),"png",image.toFile());
             String origin="http://127.0.0.1:"+server.getAddress().getPort();var session=new ClientSession(origin);
             session.establish(origin,"a".repeat(43),Instant.now().plusSeconds(3600),new SessionUser("3","sara","sara@example.test","Sara"));
             onFx(()->{
@@ -64,6 +71,14 @@ class ProfileUiSmokeTest {
             });
             awaitFx(()->!((Button)stage[0].getScene().lookup("#removePhoto")).isDisable());
             onFx(()->{assertNotNull(stage[0].getScene().lookup("#summary"));((Button)stage[0].getScene().lookup("#changePhoto")).fire();});
+            awaitStatus(stage[0],"The server returned an unexpected response (HTTP 503).");
+            onFx(()->{
+                assertFalse(((Button)stage[0].getScene().lookup("#save")).isDisable());
+                assertFalse(((Button)stage[0].getScene().lookup("#changePhoto")).isDisable());
+                assertFalse(((Button)stage[0].getScene().lookup("#password")).isDisable());
+                assertFalse(((Button)stage[0].getScene().lookup("#removePhoto")).isDisable());
+                ((Button)stage[0].getScene().lookup("#changePhoto")).fire();
+            });
             awaitStatus(stage[0],"Photo updated.");
             onFx(()->{assertFalse(((Button)stage[0].getScene().lookup("#removePhoto")).isDisable());((Button)stage[0].getScene().lookup("#removePhoto")).fire();});
             awaitStatus(stage[0],"Photo removed.");
