@@ -87,14 +87,22 @@ public final class SplashScreen implements AutoCloseable {
         cardPop.setToY(1.0);
         cardPop.setInterpolator(Interpolator.SPLINE(0.22, 1.0, 0.36, 1.0));
 
-        ScaleTransition emblemPop = new ScaleTransition(Duration.millis(620), emblem);
+        ScaleTransition emblemPop = new ScaleTransition(Duration.millis(420), emblem);
         emblemPop.setFromX(0.75);
         emblemPop.setFromY(0.75);
-        emblemPop.setToX(1.0);
-        emblemPop.setToY(1.0);
-        emblemPop.setInterpolator(Interpolator.SPLINE(0.18, 1.15, 0.32, 1.0));
+        emblemPop.setToX(1.06);
+        emblemPop.setToY(1.06);
+        emblemPop.setInterpolator(Interpolator.SPLINE(0.22, 1.0, 0.36, 1.0));
 
-        ParallelTransition intro = new ParallelTransition(fadeIn, cardPop, emblemPop);
+        ScaleTransition emblemSettle = new ScaleTransition(Duration.millis(200), emblem);
+        emblemSettle.setFromX(1.06);
+        emblemSettle.setFromY(1.06);
+        emblemSettle.setToX(1.0);
+        emblemSettle.setToY(1.0);
+        emblemSettle.setInterpolator(Interpolator.EASE_OUT);
+
+        ParallelTransition intro = new ParallelTransition(fadeIn, cardPop,
+                new SequentialTransition(emblemPop, emblemSettle));
         PauseTransition hold = new PauseTransition(HOLD_DURATION);
         FadeTransition fadeOut = new FadeTransition(OUTRO_DURATION, card);
         fadeOut.setFromValue(1.0);
