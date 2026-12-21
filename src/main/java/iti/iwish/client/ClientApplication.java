@@ -27,6 +27,8 @@ import iti.iwish.client.features.friends.FriendsApi;
 import iti.iwish.client.features.friends.FriendsController;
 import iti.iwish.client.features.gifts.GiftsApi;
 import iti.iwish.client.features.gifts.GiftsController;
+import iti.iwish.client.features.home.HomeApi;
+import iti.iwish.client.features.home.HomeController;
 import iti.iwish.client.features.notifications.NotificationsApi;
 import iti.iwish.client.features.notifications.NotificationsController;
 import iti.iwish.client.features.catalog.CatalogApi;
@@ -40,8 +42,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /** Composition root: owns shared dependencies, feature navigation and screen cleanup. */
@@ -128,25 +128,22 @@ public class ClientApplication extends Application {
         startChatSender(snapshot.orElseThrow().user().id());
         shell = controller;
         scene.setRoot(root);
+        shell.addNavigation("Home", () -> navigate(this::showHome));
         shell.addNavigation("My wishlist", () -> navigate(this::showWishlist));
         shell.addNavigation("Friends", () -> navigate(this::showFriends));
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
         shell.addNavigation("Messages", () -> navigate(this::showMessages));
         shell.addNavigation("Secret chats", () -> navigate(this::showSecretChats));
-        if (firstSignIn) {
-            Label firstWish = new Label(
-                    "Nothing here yet! Add your first wish ✨"
-            );
-            firstWish.setId("firstWishMessage");
-            firstWish.setWrapText(true);
+        showHome();
+    }
 
-            VBox empty = new VBox(firstWish);
-            empty.getStyleClass().addAll("page", "surface");
-
-            openFeature("Home", empty, null);
-        } else {
-            showNotifications();
-        }
+    private void showHome() throws IOException {
+        if (session.snapshot().isEmpty()) { showAccounts(); return; }
+        HomeController controller = new HomeController(new HomeApi(apiClient, session),
+                () -> navigate(this::showWishlist), () -> navigate(this::showFriends),
+                () -> navigate(this::showNotifications), giftId -> navigate(() -> showGift(giftId)),
+                () -> navigate(this::showMessages));
+        openFeature("Home", load("features/home/home.fxml", controller), controller);
     }
 
     private void showFriends() throws IOException {
