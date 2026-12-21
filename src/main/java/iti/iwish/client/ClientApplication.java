@@ -86,13 +86,27 @@ public class ClientApplication extends Application {
             scene = new Scene(new javafx.scene.layout.StackPane(), 1280, 800);
             stage.setMinWidth(900);
             stage.setMinHeight(640);
-            showAccounts();
+            if (Boolean.getBoolean("iwish.skipSplash")) {
+                showAccounts();
+            } else {
+                showSplash();
+            }
         }
 
         AppTheme.apply(scene);
         stage.setTitle("i-Wish");
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void showSplash() {
+        closeScreen();
+        iti.iwish.client.common.styles.SplashScreen splash =
+                new iti.iwish.client.common.styles.SplashScreen(() -> Platform.runLater(() -> {
+                    if (!stopped) navigate(this::showAccounts);
+                }));
+        activeController = splash;
+        scene.setRoot(splash.view());
     }
 
     private void showAccounts() throws IOException {
