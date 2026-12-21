@@ -26,6 +26,9 @@ class AppNavigationUiTest {
         AtomicBoolean unauthorized=new AtomicBoolean();
         AtomicBoolean populated=new AtomicBoolean();
         AtomicInteger failedSearches=new AtomicInteger();
+        CountDownLatch slowEntered = new CountDownLatch(1);
+        CountDownLatch releaseSlow = new CountDownLatch(1);
+        CountDownLatch slowCompleted = new CountDownLatch(1);
         ExecutorService fixtureExecutor=Executors.newCachedThreadPool(r->{Thread t=new Thread(r,"home-ui-fixture");t.setDaemon(true);return t;});
         HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         server.setExecutor(fixtureExecutor);
@@ -44,7 +47,8 @@ class AppNavigationUiTest {
                 if ("q=fail".equals(query) && failedSearches.getAndIncrement() == 0) { status = 503; body = "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"Search temporarily unavailable.\"}}"; }
                 else if ("q=fail".equals(query)) body = searchBody(null);
                 else if ("q=slow".equals(query)) {
-                    try { Thread.sleep(900); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                    slowEntered.countDown();
+                    try { releaseSlow.await(5, TimeUnit.SECONDS); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
                     body = searchBody("Slow result");
                 } else if ("q=Omar".equals(query)) body = searchBody("Omar");
                 else body = populated.get() ? """
@@ -72,6 +76,7 @@ class AppNavigationUiTest {
             else if(path.equals("/api/gifts/3")) body="{\"id\":\"3\",\"wishItemId\":\"4\",\"wishName\":\"A shared wish\",\"recipientId\":\"1\",\"completedAt\":\"2026-12-08T12:00:00Z\",\"contributors\":[{\"id\":\"2\",\"username\":\"friend\",\"displayName\":\"Demo Friend\"}],\"videoStatus\":\"PENDING\",\"canUploadVideo\":false}";
             else status=404;
             try(e){e.getResponseHeaders().set("Content-Type","application/json");byte[] bytes=body.getBytes(StandardCharsets.UTF_8);e.sendResponseHeaders(status,status==204?-1:bytes.length);if(status!=204)e.getResponseBody().write(bytes);}
+            if ("q=slow".equals(e.getRequestURI().getRawQuery())) slowCompleted.countDown();
         });
         server.start();System.setProperty("iwish.server.url","http://127.0.0.1:"+server.getAddress().getPort());
         try { Platform.startup(()->{}); } catch (IllegalStateException alreadyStarted) { }
@@ -135,18 +140,24 @@ class AppNavigationUiTest {
             });
             fx(() -> ((Button) window[0].getScene().lookup("#retryButton")).fire());
             await(() -> {
-                var retry = window[0].getScene().lookup("#retryButton");
-                return retry instanceof Button button && !button.isVisible()
-                        && window[0].getScene().lookup(".home-search-result") == null;
+                var status = window[0].getScene().lookup("#status");
+                var searchPanel = window[0].getScene().lookup("#searchPanel");
+                var searchResults = window[0].getScene().lookup("#searchResults");
+                return failedSearches.get() >= 2 && status instanceof Label label && !label.isVisible()
+                        && searchPanel != null && searchPanel.isVisible()
+                        && searchResults instanceof javafx.scene.layout.VBox results
+                        && results.getChildren().stream().anyMatch(node -> node instanceof Label noMatches
+                                && noMatches.getText().equals("No matches found."));
             });
             fx(() -> ((TextField) window[0].getScene().lookup("#searchField")).setText("slow"));
-            Thread.sleep(380); // Let the slow request enter the fixture before starting the next query.
+            assertTrue(slowEntered.await(5, TimeUnit.SECONDS), "Slow query should reach the fixture");
             fx(() -> ((TextField) window[0].getScene().lookup("#searchField")).setText("Omar"));
             await(() -> {
                 var results = window[0].getScene().getRoot().lookupAll(".home-search-result");
                 return results.size() == 1 && results.iterator().next() instanceof Button b && b.getText().startsWith("Omar");
             });
-            Thread.sleep(800);
+            releaseSlow.countDown();
+            assertTrue(slowCompleted.await(5, TimeUnit.SECONDS), "Slow response should complete after the current query");
             fx(() -> assertTrue(((Button) window[0].getScene().lookup(".home-search-result")).getText().startsWith("Omar"),
                     "Late slow response must not replace the current query result"));
             fx(() -> {
@@ -192,7 +203,7 @@ class AppNavigationUiTest {
             unauthorized.set(true);fx(()->((Button)window[0].getScene().lookup("#refreshButton")).fire());
             await(()->window[0].getScene().lookup("#submitButton")!=null);
             fx(()->assertNull(window[0].getScene().lookup("#navigation")));
-        } finally {fx(()->{app.stop();if(window[0]!=null)window[0].close();});server.stop(0);fixtureExecutor.shutdownNow();System.clearProperty("iwish.server.url");}
+        } finally {releaseSlow.countDown();fx(()->{app.stop();if(window[0]!=null)window[0].close();});server.stop(0);fixtureExecutor.shutdownNow();System.clearProperty("iwish.server.url");}
     }
     private static void login(Stage window)throws Exception {fx(()->{((TextField)window.getScene().lookup("#username")).setText("demo");((PasswordField)window.getScene().lookup("#password")).setText("a-long-demo-password");((Button)window.getScene().lookup("#submitButton")).fire();});}
     private static Button button(Stage window,String text){return window.getScene().getRoot().lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals(text)).map(n->(Button)n).findFirst().orElse(null);}
