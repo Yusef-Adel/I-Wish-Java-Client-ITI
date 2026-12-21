@@ -60,6 +60,26 @@ class GiftsUiSmokeTest {
             });
             assertTrue(loaded.await(15,TimeUnit.SECONDS));
             fx(()->{
+                Scene scene=stage[0].getScene();
+                assertTrue(scene.lookup("#celebrationPane").isVisible());
+                assertTrue(scene.lookup("#skipAnimationButton").isVisible());
+                assertTrue(scene.lookup("#giftDetails").isVisible());
+                assertTrue(scene.lookup("#videoPane").isVisible());
+                stage[0].setWidth(1280);stage[0].setHeight(800);
+            });
+            Thread.sleep(100);
+            fx(()->{
+                snapshot(stage[0],"target/f09-reveal-1280x800.png");
+                assertTrue(stage[0].getScene().getWidth()>=1200);
+                stage[0].setWidth(900);stage[0].setHeight(640);
+            });
+            Thread.sleep(100);
+            fx(()->{
+                Scene scene=stage[0].getScene();
+                snapshot(stage[0],"target/f09-reveal-900x640.png");
+                assertTrue(scene.getWidth()<=950);
+                ((Button)scene.lookup("#skipAnimationButton")).fire();
+                assertFalse(scene.lookup("#skipAnimationButton").isVisible());
                 assertNull(stage[0].getScene().lookup("#uploadButton"));
                 snapshot(stage[0],"target/f09-gift-reveal.png");
                 Label status=(Label)stage[0].getScene().lookup("#status");
@@ -113,8 +133,71 @@ class GiftsUiSmokeTest {
                 assertFalse(scene.lookup("#videoPane").isVisible());
                 assertFalse(((Button)scene.lookup("#refreshButton")).isDisabled());
             });
+            failLookup.set(false);
+            var refreshed=new CountDownLatch(1);
+            fx(()->{
+                Scene scene=stage[0].getScene();
+                scene.lookup("#giftDetails").visibleProperty().addListener((o,a,b)->{if(b)refreshed.countDown();});
+                ((Button)scene.lookup("#refreshButton")).fire();
+            });
+            assertTrue(refreshed.await(15,TimeUnit.SECONDS));
+            fx(()->assertFalse(stage[0].getScene().lookup("#skipAnimationButton").isVisible(),"Refresh must not replay celebration"));
+            var reopened=new CountDownLatch(1);
+            fx(()->{
+                controller[0].close();
+                var loader=new FXMLLoader(GiftsController.class.getResource("gift-reveal.fxml"));
+                controller[0]=new GiftsController(new GiftsApi(http,session),"1",()->{});
+                loader.setControllerFactory(t->controller[0]);
+                javafx.scene.Parent root=loader.load();
+                ((javafx.scene.Node)loader.getNamespace().get("giftDetails")).visibleProperty().addListener((o,a,b)->{if(b)reopened.countDown();});
+                Scene scene=new Scene(root,900,640);AppTheme.apply(scene);stage[0].setScene(scene);
+            });
+            assertTrue(reopened.await(15,TimeUnit.SECONDS));
+            fx(()->{
+                assertTrue(stage[0].getScene().lookup("#skipAnimationButton").isVisible(),"A new recipient view celebrates again");
+                controller[0].close();
+                assertFalse(stage[0].getScene().lookup("#skipAnimationButton").isVisible());
+            });
+            var contributorLoaded=new CountDownLatch(1);
+            fx(()->{
+                session.establish(origin,"b".repeat(43),Instant.now().plusSeconds(600),new SessionUser("2","friend","friend@example.test","Friend"));
+                var loader=new FXMLLoader(GiftsController.class.getResource("gift-reveal.fxml"));
+                controller[0]=new GiftsController(new GiftsApi(http,session),"1",()->{});
+                loader.setControllerFactory(t->controller[0]);
+                javafx.scene.Parent root=loader.load();
+                ((javafx.scene.Node)loader.getNamespace().get("giftDetails")).visibleProperty().addListener((o,a,b)->{if(b)contributorLoaded.countDown();});
+                Scene scene=new Scene(root,900,640);AppTheme.apply(scene);stage[0].setScene(scene);
+            });
+            assertTrue(contributorLoaded.await(15,TimeUnit.SECONDS));
+            fx(()->{
+                Scene scene=stage[0].getScene();
+                assertTrue(scene.lookup("#giftDetails").isVisible());
+                assertFalse(scene.lookup("#celebrationPane").isVisible());
+                assertFalse(scene.lookup("#videoPane").isVisible());
+                assertFalse(scene.lookup("#skipAnimationButton").isVisible());
+                assertEquals("Gift completed",((Label)scene.lookup("#revealTitle")).getText());
+            });
+            System.setProperty("iwish.reduceMotion","true");
+            var reducedMotionLoaded=new CountDownLatch(1);
+            fx(()->{
+                controller[0].close();
+                session.establish(origin,"a".repeat(43),Instant.now().plusSeconds(600),new SessionUser("1","demo","demo@example.test","Demo"));
+                var loader=new FXMLLoader(GiftsController.class.getResource("gift-reveal.fxml"));
+                controller[0]=new GiftsController(new GiftsApi(http,session),"1",()->{});
+                loader.setControllerFactory(t->controller[0]);
+                javafx.scene.Parent root=loader.load();
+                ((javafx.scene.Node)loader.getNamespace().get("giftDetails")).visibleProperty().addListener((o,a,b)->{if(b)reducedMotionLoaded.countDown();});
+                Scene scene=new Scene(root,900,640);AppTheme.apply(scene);stage[0].setScene(scene);
+            });
+            assertTrue(reducedMotionLoaded.await(15,TimeUnit.SECONDS));
+            fx(()->{
+                Scene scene=stage[0].getScene();
+                assertTrue(scene.lookup("#celebrationPane").isVisible());
+                assertFalse(scene.lookup("#skipAnimationButton").isVisible());
+                assertTrue(scene.lookup("#videoPane").isVisible());
+            });
             assertEquals(0,mediaRequests.get());
-        }finally{fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});Platform.exit();server.stop(0);}
+        }finally{System.clearProperty("iwish.reduceMotion");fx(()->{if(controller[0]!=null)controller[0].close();if(stage[0]!=null)stage[0].close();});Platform.exit();server.stop(0);}
     }
     private static void snapshot(Stage stage,String filename)throws Exception {
         var image=stage.getScene().snapshot(null);var pixels=image.getPixelReader();var out=new BufferedImage((int)image.getWidth(),(int)image.getHeight(),BufferedImage.TYPE_INT_ARGB);
