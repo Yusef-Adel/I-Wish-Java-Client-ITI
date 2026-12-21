@@ -76,6 +76,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         CompletableFuture<Conversation> request = directChats.open(friend);
         if (request == null) return;
         long current = ++generation;
+        closeOpenConversation();
         threadState.showLoading("Opening your chat with " + friend.displayName() + "…");
         request.whenComplete((conversation, error) -> Platform.runLater(() -> {
             if (stale(current) || ChatErrors.sessionChanged(error)) return;
@@ -205,6 +206,19 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         } catch (RuntimeException error) {
             composer.showError(ChatErrors.message(error));
         }
+    }
+
+    /** Leaves the open conversation, so a failed open never shows under another friend's header. */
+    private void closeOpenConversation() {
+        open = null;
+        poller.stop();
+        polling = false;
+        conversationList.clearSelection();
+        header.setConversation(null);
+        hideConnectionNote();
+        thread.setVisible(false);
+        composer.clear();
+        composer.setDisable(true);
     }
 
     private void showNothingOpen() {

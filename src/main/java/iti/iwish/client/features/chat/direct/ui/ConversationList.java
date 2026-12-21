@@ -26,7 +26,7 @@ public class ConversationList extends VBox {
         FxmlComponent.load(this, "conversation-list.fxml");
 
         group.selectedToggleProperty().addListener((observable, previous, selected) -> {
-            if (selected == null && previous != null) group.selectToggle(previous);
+            if (selected == null && previous != null && !muted) group.selectToggle(previous);
             else if (!muted && selected instanceof ConversationRow row && selected != previous) onSelect.accept(row.conversation());
         });
         search.textProperty().addListener((observable, oldValue, query) -> applyFilter());
@@ -67,6 +67,16 @@ public class ConversationList extends VBox {
             for (ConversationRow row : allRows) {
                 if (row.conversation().id().equals(conversationId)) row.setSelected(true);
             }
+        } finally {
+            muted = false;
+        }
+    }
+
+    /** No row selected, e.g. while another chat is opening. */
+    public void clearSelection() {
+        muted = true;
+        try {
+            group.selectToggle(null);
         } finally {
             muted = false;
         }
