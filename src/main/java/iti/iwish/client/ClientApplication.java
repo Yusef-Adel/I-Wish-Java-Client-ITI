@@ -42,12 +42,16 @@ import iti.iwish.client.features.profile.ProfileController;
 import java.io.IOException;
 import java.util.Objects;
 import javafx.application.Application;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /** Composition root: owns shared dependencies, feature navigation and screen cleanup. */
 public class ClientApplication extends Application {
@@ -58,6 +62,10 @@ public class ClientApplication extends Application {
     private AppShellController shell;
     /** Sends chat messages that are still in the signed-in user's outbox file. */
     private MessageSender chatSender;
+    /** Retries waiting messages on every screen, so one written offline goes out without reopening its chat. */
+    private final Timeline chatRetry = new Timeline(new KeyFrame(Duration.seconds(5), event -> {
+        if (chatSender != null) chatSender.tick();
+    }));
     private Scene scene;
     private Stage stage;
     private boolean stopped;
@@ -89,7 +97,7 @@ public class ClientApplication extends Application {
             scene = new Scene(new javafx.scene.layout.StackPane(), 1280, 800);
             stage.setMinWidth(900);
             stage.setMinHeight(640);
-            showAccounts();
+            showSplash();
         }
 
         AppTheme.apply(scene);
@@ -98,7 +106,23 @@ public class ClientApplication extends Application {
         stage.show();
     }
 
-    private void showAccounts() throws IOException {
+    private void showSplash() throws IOException {
+        var controller = new iti.iwish.client.features.welcome.SplashController(() -> navigate(this::showWelcome));
+        Parent root = load("features/welcome/splash.fxml", controller);
+        activeController = controller;
+        scene.setRoot(root);
+    }
+
+    private void showWelcome() throws IOException {
+        var controller = new iti.iwish.client.features.welcome.WelcomeController(
+                () -> navigate(() -> showAccounts().showRegister()),
+                () -> navigate(this::showAccounts));
+        Parent root = load("features/welcome/welcome.fxml", controller);
+        closeScreen();
+        scene.setRoot(root);
+    }
+
+    private AccountsController showAccounts() throws IOException {
         AccountsController controller = new AccountsController(
                 accounts,
                 session,
@@ -112,6 +136,7 @@ public class ClientApplication extends Application {
         shell = null;
         activeController = controller;
         scene.setRoot(iti.iwish.client.common.styles.ConfettiBackground.wrap(root));
+        return controller;
     }
 
     private void showSignedIn() throws IOException {
@@ -185,7 +210,8 @@ public class ClientApplication extends Application {
                 friend.friend().displayName(),
                 friend.friend().username(),
                 () -> navigate(this::showFriends),
-                () -> navigate(this::showNotifications)
+                () -> navigate(this::showNotifications),
+                wishItemId -> navigate(() -> showSecretChatOf(wishItemId))
         );
 
         openFeature(
@@ -251,9 +277,14 @@ public class ClientApplication extends Application {
         return controller;
     }
 
-    private void showSecretChats() throws IOException {
+    private void showSecretChatOf(String wishItemId) throws IOException {
+        SecretChatController controller = showSecretChats();
+        if (controller != null) controller.openSecretChat(wishItemId);
+    }
+
+    private SecretChatController showSecretChats() throws IOException {
         var snapshot = session.snapshot();
-        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return; }
+        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return null; }
         var user = snapshot.orElseThrow().user();
         ChatApi chatApi = new ChatApi(apiClient, session);
         ConversationService conversations = new ConversationService(chatApi);
@@ -261,6 +292,7 @@ public class ClientApplication extends Application {
                 new SecretChatService(new SecretChatApi(chatApi), conversations), chatSender,
                 new ChatUser(user.id(), user.username(), user.displayName()));
         openFeature("Secret chats", load("features/chat/secret/ui/secret-chat.fxml", controller), controller);
+        return controller;
     }
 
     private void showProfile() throws IOException {
@@ -276,10 +308,13 @@ public class ClientApplication extends Application {
         OutgoingMessageQueue queue = new OutgoingMessageQueue(OutboxFile.forUser(userId));
         chatSender = new MessageSender(new ChatApi(apiClient, session), queue, Platform::runLater);
         chatSender.tick();
+        chatRetry.setCycleCount(Animation.INDEFINITE);
+        chatRetry.play();
     }
 
     /** Sign-out: stop sending. Unsent messages stay in the outbox file for the next sign-in. */
     private void stopChatSender() {
+        chatRetry.stop();
         if (chatSender != null) chatSender.stop();
         chatSender = null;
     }

@@ -26,6 +26,17 @@ public class ConversationRow extends ToggleButton {
                 + ", @" + conversation.friend().username());
     }
 
+    /** Greys the row out once the two users are no longer friends; it stays so the old chat can be read. */
+    public void setEnded(boolean ended) {
+        getStyleClass().remove("conversation-ended");
+        if (ended) getStyleClass().add("conversation-ended");
+        username.setText(ended ? "No longer friends" : "@" + conversation.friend().username());
+    }
+
+    public boolean isEnded() {
+        return getStyleClass().contains("conversation-ended");
+    }
+
     public Conversation conversation() {
         return conversation;
     }

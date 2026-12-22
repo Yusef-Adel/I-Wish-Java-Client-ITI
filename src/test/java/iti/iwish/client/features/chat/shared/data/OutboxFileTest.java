@@ -41,6 +41,7 @@ class OutboxFileTest {
         Files.writeString(path, "not json");
         assertEquals(List.of(), new OutboxFile(path).load());
         Files.writeString(path, "[{\"conversationId\":\"../x\",\"clientMessageId\":\"a\",\"body\":\"hi\",\"createdAt\":\"x\"},"
+                + "{\"conversationId\":\"15\",\"clientMessageId\":\"c\",\"body\":\"hi\",\"createdAt\":\"yesterday\"},"
                 + "{\"conversationId\":\"15\",\"clientMessageId\":\"b\",\"body\":\"ok\",\"createdAt\":\"2026-12-21T10:00:00Z\"}]");
         List<PendingMessage> loaded = new OutboxFile(path).load();
         assertEquals(1, loaded.size());

@@ -7,7 +7,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class MessageComposer extends VBox {
@@ -15,7 +14,6 @@ public class MessageComposer extends VBox {
     @FXML private Button sendButton;
     @FXML private Button emojiButton;
     @FXML private QuickEmojiBar emojis;
-    @FXML private HBox meta;
     @FXML private Label counter;
     @FXML private Label feedback;
     private Consumer<String> onSend = text -> {};
@@ -25,8 +23,6 @@ public class MessageComposer extends VBox {
         FxmlComponent.load(this, "message-composer.fxml");
         emojis.setOnPick(this::insert);
         input.textProperty().addListener((observable, oldValue, value) -> refresh());
-        meta.managedProperty().bind(feedback.textProperty().isNotEmpty().or(counter.visibleProperty()));
-        meta.visibleProperty().bind(meta.managedProperty());
         refresh();
     }
 
@@ -95,12 +91,11 @@ public class MessageComposer extends VBox {
         String text = input.getText() == null ? "" : input.getText().strip();
         int length = text.codePointCount(0, text.length());
         boolean tooLong = length > ChatApi.MAX_BODY_CODE_POINTS;
-        counter.setText(length + " / " + ChatApi.MAX_BODY_CODE_POINTS);
-        counter.setVisible(length > ChatApi.MAX_BODY_CODE_POINTS - 200);
-        counter.setManaged(counter.isVisible());
+        counter.setText(length + "/" + ChatApi.MAX_BODY_CODE_POINTS);
+        counter.setAccessibleText(length + " of " + ChatApi.MAX_BODY_CODE_POINTS + " characters used");
         counter.getStyleClass().remove("over-limit");
         if (tooLong) counter.getStyleClass().add("over-limit");
-        sendButton.setDisable(sending || length == 0 || tooLong);
+        sendButton.setDisable(sending || tooLong || !ChatApi.hasVisibleText(text));
         sendButton.setAccessibleText(sending ? "Sending message" : "Send message");
     }
 }

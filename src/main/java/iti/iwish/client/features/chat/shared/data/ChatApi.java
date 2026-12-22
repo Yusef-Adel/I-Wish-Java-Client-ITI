@@ -70,11 +70,17 @@ public class ChatApi {
         return call("POST", "/api/conversations/" + conversationId + "/read", json.toString(), 204, body -> null);
     }
 
-    /** Trims outside whitespace and enforces the contract's 1–2000 code point limit. */
+    /** False for empty text and for text that would show as an empty bubble (only spaces or zero-width characters). */
+    public static boolean hasVisibleText(String text) {
+        return text != null && !text.codePoints().allMatch(character -> Character.isWhitespace(character)
+                || Character.isSpaceChar(character) || Character.getType(character) == Character.FORMAT);
+    }
+
+    /** Trims outside whitespace and enforces the contract's 1–2000 code point limit and visible text. */
     public static String normalizeBody(String text) {
         String body = text == null ? "" : text.strip();
         int length = body.codePointCount(0, body.length());
-        if (length == 0) throw new IllegalArgumentException("Write a message first.");
+        if (!hasVisibleText(body)) throw new IllegalArgumentException("Write a message first.");
         if (length > MAX_BODY_CODE_POINTS) {
             throw new IllegalArgumentException("Messages can be up to " + MAX_BODY_CODE_POINTS + " characters.");
         }
