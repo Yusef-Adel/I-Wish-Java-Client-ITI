@@ -18,7 +18,8 @@ public class MessageSender {
     public interface Listener {
         void sent(PendingMessage pending, Message saved);
 
-        void failed(PendingMessage pending, String reason);
+        /** @param error the refusal; ChatErrors.message(error) is the text to show */
+        void failed(PendingMessage pending, Throwable error);
     }
 
     private final ChatApi api;
@@ -87,8 +88,7 @@ public class MessageSender {
             stop();
         } else if (ChatErrors.isRejected(error) || ChatErrors.unwrap(error) instanceof IllegalArgumentException) {
             queue.remove(pending.clientMessageId());
-            String reason = ChatErrors.message(error);
-            for (Listener listener : List.copyOf(listeners)) listener.failed(pending, reason);
+            for (Listener listener : List.copyOf(listeners)) listener.failed(pending, error);
             tick();
         }
         // Otherwise (offline, timeout, 5xx): keep it at the head and try again on the next tick.

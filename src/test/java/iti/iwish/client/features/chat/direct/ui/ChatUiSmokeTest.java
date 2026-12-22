@@ -119,6 +119,63 @@ class ChatUiSmokeTest {
         }
     }
 
+    @Test
+    void unfriendGreysTheChatAndStopsSending() throws Exception {
+        startToolkit();
+        ChatPreviewServer server = new ChatPreviewServer(false);
+        ApiClient http = new ApiClient();
+        Path outbox = Files.createTempFile("iwish-ui-outbox", ".json");
+        ChatController controller = ChatPreviewApplication.createController(http, server, outbox);
+        Stage[] stage = new Stage[1];
+        try {
+            onFx(() -> {
+                stage[0] = new Stage();
+                Scene scene = new Scene(ChatPreviewApplication.loadPage(controller), 1280, 800);
+                AppTheme.apply(scene);
+                stage[0].setScene(scene);
+                stage[0].show();
+            });
+            waitFor(() -> rows(stage[0]) == 4, "four direct conversations");
+            onFx(() -> controller.openConversation(Conversation.direct("15", new ChatUser("2", "omar", "Omar Khaled"))));
+            waitFor(() -> bubbles(stage[0]) == 6, "Omar's saved history");
+            onFx(() -> {
+                MessageComposer composer = (MessageComposer) stage[0].getScene().lookup(".composer-area");
+                assertEquals("0/2000", ((Label) composer.lookup(".composer-counter")).getText());
+                composer.setText("Hello");
+                assertEquals("5/2000", ((Label) composer.lookup(".composer-counter")).getText());
+                composer.setText("");
+            });
+
+            server.unfriend("16");
+            waitFor(() -> endedRows(stage[0]) == 1 && rows(stage[0]) == 4,
+                    "Sara's chat kept in the list but greyed after the list refresh");
+
+            server.unfriend("15");
+            waitFor(() -> stage[0].getScene().lookup(".message-thread").getStyleClass().contains("chat-ended"),
+                    "open chat greyed after the poll is refused");
+            onFx(() -> {
+                MessageComposer composer = (MessageComposer) stage[0].getScene().lookup(".composer-area");
+                assertTrue(composer.isDisabled(), "Sending is off");
+                assertTrue(((Label) stage[0].getScene().lookup(".connection-note")).getText().contains("no longer friends"));
+                assertEquals(6, bubbles(stage[0]), "Old messages stay readable " + statusTexts(stage[0]) + " " + stage[0].getScene().getRoot().lookupAll(".message-row").stream().map(n -> ((iti.iwish.client.features.chat.shared.ui.MessageBubble) n).message().body()).toList());
+            });
+            waitFor(() -> endedRows(stage[0]) == 2 && rows(stage[0]) == 4, "both ended chats greyed in the list");
+            snapshot(stage[0], "target/chat-unfriended.png");
+
+            onFx(() -> controller.openConversation(Conversation.direct("16", new ChatUser("3", "sara", "Sara Mostafa"))));
+            waitFor(() -> stateTitle(stage[0]).equals("You're no longer friends"), "ended chat opened from the list");
+            onFx(() -> assertTrue(((MessageComposer) stage[0].getScene().lookup(".composer-area")).isDisabled()));
+        } finally {
+            onFx(() -> { controller.close(); if (stage[0] != null) stage[0].close(); });
+            http.close();
+            server.close();
+        }
+    }
+
+    private static int endedRows(Stage stage) {
+        return stage.getScene().getRoot().lookupAll(".conversation-ended").size();
+    }
+
     private static java.util.List<String> statusTexts(Stage stage) {
         return stage.getScene().getRoot().lookupAll(".message-status").stream()
                 .map(node -> ((Label) node).getText()).toList();

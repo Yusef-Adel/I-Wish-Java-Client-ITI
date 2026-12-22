@@ -23,6 +23,7 @@ mysql -u YOUR_ADMIN_USER -p < database/schema.sql
 mysql -u YOUR_ADMIN_USER -p < database/migrations/002_user_birth_date.sql
 mysql -u YOUR_ADMIN_USER -p < database/migrations/003-wish-item-priority.sql
 mysql -u YOUR_ADMIN_USER -p < database/migrations/004_message_seen.sql   # new: chat Seen
+mysql -u YOUR_ADMIN_USER -p < database/migrations/005_user_profile.sql   # on the latest Dev: profile page
 mysql -u YOUR_ADMIN_USER -p < database/dev-seed.sql
 mysql -u YOUR_ADMIN_USER -p < database/friends-seed.sql
 mysql -u YOUR_ADMIN_USER -p < database/dev-wishlist-seed.sql
@@ -50,8 +51,15 @@ Check `GET http://localhost:9000/api/ready` answers 200 before starting the clie
 ```bash
 git switch feature/chat-history-ui
 ./mvnw clean verify
-./mvnw "-Dtest=ChatUiSmokeTest,SecretChatUiSmokeTest" -Diwish.chatUiTest=true test   # chat UI checks, needs a desktop
+./mvnw "-Dtest=ChatUiSmokeTest,SecretChatUiSmokeTest,ChatWorstCaseUiTest" -Diwish.chatUiTest=true test   # chat UI checks, needs a desktop
 ./mvnw javafx:run                                  # one window per user
+```
+
+With the server running on a test database, two real chat screens can also be checked against it automatically.
+It registers two new fictional accounts per test and leaves them there:
+
+```bash
+./mvnw -Dtest=ChatRealServerTest -Diwish.chatServerUrl=http://localhost:9000 test
 ```
 
 The client connects to `http://localhost:9000` by default (`-Diwish.server.url=...` to change it).
@@ -64,21 +72,26 @@ Unsent messages are kept in `~/.iwish/outbox-<userId>.json`. Delete that file to
 Signed in, the menu has **Messages** (direct chats) and **Secret chats**.
 
 ### Direct chat (F10)
+- [ ] Friends page, chat icon on a friend's card: opens the chat with that friend, also on a double press, and the new chat shows in the list right away.
 - [ ] Messages lists only your friends' direct chats; search by name or `@username` works.
 - [ ] Opening a chat loads the full history, oldest first, with day dividers.
 - [ ] A message from window A shows in window B within about 2 seconds.
 - [ ] Your message shows **Sending…** for a moment, then becomes a normal bubble.
 - [ ] Empty chat shows "Say hello to …"; no chats shows "No conversations yet".
 - [ ] Long text (near 2000 characters), emoji, Arabic (RTL) text and pasted line breaks display correctly.
-- [ ] More than 2000 characters: the Send button is disabled and the counter turns red.
+- [ ] A small counter under Send shows the characters used, like `350/2000`. Over 2000 the Send button is disabled and the counter turns red.
+- [ ] Both friends send at the same moment, several times: both windows end with every message, in the same order.
+- [ ] Text with nothing visible (only spaces or zero-width characters) cannot be sent.
 
 ### Offline and restart (F10)
 - [ ] Stop the server, send two messages: both show **Sending…** and a yellow "Can't reach the server" note.
 - [ ] Start the server again: both are sent **in order**, and the server has each one **once**.
 - [ ] Stop the server, send a message, close the client, start the server, open the client and sign in:
       the message is sent. Open `~/.iwish/outbox-<userId>.json` while it waits: it has no token.
+- [ ] Send a message offline, go to another page (e.g. Home), start the server: it is sent within about 5 seconds.
 
 ### Secret chat (F11)
+- [ ] A friend's wishlist, **Secret chat** on a wish card: opens that gift's chat, also on a double press, and it shows in the list right away.
 - [ ] Secret chats lists only SECRET chats, named "Gift item #<id>" (names come later with F05).
 - [ ] Each friend's name shows above their bubbles; the note says the owner can't see the chat.
 - [ ] The owner of the item never sees the chat (not in their list, 403 if they try to join).
@@ -91,8 +104,14 @@ Signed in, the menu has **Messages** (direct chats) and **Secret chats**.
 - [ ] When the friend replies, the label disappears (their message is now the newest).
 
 ### Errors and sign-out
-- [ ] Remove the friendship while a chat is open: within 2 seconds the composer is disabled, a note explains it,
-      and queued messages show **Not sent**. Re-adding the friend restores the chat and its history.
+- [ ] Remove the friendship while a chat is open: within 2 seconds the old messages turn grey but stay readable,
+      a grey note says you're no longer friends, the composer is disabled, and queued messages show **Not sent**.
+- [ ] Remove the friendship while that chat is not open: within about 10 seconds its row in the list turns grey
+      and says "No longer friends". Opening it shows "You're no longer friends" and sending stays off.
+- [ ] Leave the Messages screen and come back: the ended chat is gone from the list, because the server no longer
+      lists it or returns its history (expected with the current server).
+- [ ] Re-adding the friend restores the chat and its history; if the chat is still open it comes back by itself within about 10 seconds.
+- [ ] Secret chat: when you stop being friends with the item's owner, the open chat turns grey and read-only the same way.
 - [ ] Sign out while a chat is open: polling stops, you are back at sign-in, no error dialogs.
 - [ ] Double-click to open a chat or a secret chat: only one request is sent (server log / one conversation).
 

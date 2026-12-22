@@ -41,4 +41,15 @@ class OutgoingMessageQueueTest {
         assertEquals(left, reopened.head());
         assertEquals(1, reopened.size());
     }
+
+    @Test
+    void aFullOrLockedDiskNeitherLosesNorDoublesTheMessage() throws Exception {
+        Path notAFolder = java.nio.file.Files.writeString(folder.resolve("blocked"), "a file where the folder should be");
+        OutgoingMessageQueue queue = new OutgoingMessageQueue(new OutboxFile(notAFolder.resolve("outbox.json")));
+        PendingMessage message = queue.add("15", "still goes out");
+        assertEquals(message, queue.head());
+        assertEquals(1, queue.size());
+        assertTrue(queue.remove(message.clientMessageId()));
+        assertTrue(queue.isEmpty());
+    }
 }

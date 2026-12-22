@@ -7,6 +7,7 @@ import iti.iwish.client.features.chat.preview.ChatPreviewServer;
 import iti.iwish.client.features.chat.preview.SecretChatPreviewApplication;
 import iti.iwish.client.features.chat.shared.ui.MessageComposer;
 import java.awt.image.BufferedImage;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -80,6 +81,49 @@ class SecretChatUiSmokeTest {
         } finally {
             onFx(() -> { controller.close(); if (stage[0] != null) stage[0].close(); });
             http.close();
+            server.close();
+        }
+    }
+
+    /** "Secret chat" on a wish card opens this screen and the new chat together, so the list can answer too late. */
+    @Test
+    void aChatStartedFromAWishCardStaysInTheListWhenTheListAnswersLate() throws Exception {
+        startToolkit();
+        ChatPreviewServer server = new ChatPreviewServer(false);
+        CompletableFuture<Void> chatIsOpen = new CompletableFuture<>();
+        ApiClient lateList = new ApiClient() {
+            @Override
+            public CompletableFuture<HttpResponse<String>> request(String serverUrl, String path, String method,
+                    String json, String bearerToken, String idempotencyKey) {
+                if (!path.endsWith("/secret-conversation")) {
+                    var answer = super.request(serverUrl, path, method, json, bearerToken, idempotencyKey);
+                    boolean list = path.equals("/api/conversations");
+                    return list ? answer.thenCombine(chatIsOpen, (response, open) -> response) : answer;
+                }
+                // Later than the list, so the list was read before the new chat existed.
+                return CompletableFuture.supplyAsync(() -> null, CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS))
+                        .thenCompose(waited -> super.request(serverUrl, path, method, json, bearerToken, idempotencyKey));
+            }
+        };
+        SecretChatController controller = SecretChatPreviewApplication.createController(lateList, server,
+                Files.createTempFile("iwish-secret-outbox", ".json"));
+        Stage[] stage = new Stage[1];
+        try {
+            onFx(() -> {
+                stage[0] = new Stage();
+                Scene scene = new Scene(SecretChatPreviewApplication.loadPage(controller), 1280, 800);
+                AppTheme.apply(scene);
+                stage[0].setScene(scene);
+                stage[0].show();
+                controller.openSecretChat("40");
+            });
+            waitFor(() -> "Start planning".equals(threadState(stage[0]).titleText()), "the new secret chat");
+            chatIsOpen.complete(null);
+            waitFor(() -> rows(stage[0]) >= 2, "the late list");
+            onFx(() -> assertEquals(3, rows(stage[0]), "two old chats and the new one"));
+        } finally {
+            onFx(() -> { controller.close(); if (stage[0] != null) stage[0].close(); });
+            lateList.close();
             server.close();
         }
     }
