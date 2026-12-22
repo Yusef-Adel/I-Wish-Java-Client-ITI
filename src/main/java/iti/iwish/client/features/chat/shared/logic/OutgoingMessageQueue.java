@@ -2,6 +2,7 @@ package iti.iwish.client.features.chat.shared.logic;
 
 import iti.iwish.client.features.chat.shared.data.OutboxFile;
 import iti.iwish.client.features.chat.shared.model.PendingMessage;
+import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +63,15 @@ public class OutgoingMessageQueue {
         return messages.size();
     }
 
+    /**
+     * A full disk or a locked file must not break chatting: the message still waits in memory and is sent,
+     * it just would not survive a restart. The next change tries to save again.
+     */
     private void save() {
-        file.save(List.copyOf(messages));
+        try {
+            file.save(List.copyOf(messages));
+        } catch (UncheckedIOException failure) {
+            System.err.println("Unsent chat messages could not be saved to disk.");
+        }
     }
 }

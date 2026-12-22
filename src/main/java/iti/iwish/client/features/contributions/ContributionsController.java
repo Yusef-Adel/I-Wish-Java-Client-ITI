@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -61,6 +62,7 @@ public final class ContributionsController implements AutoCloseable {
     private final String username;
     private final Runnable onBack;
     private final Runnable onOpenNotifications;
+    private final Consumer<String> onSecretChat;
     private final List<Contribution.FriendWishItem> items = new ArrayList<>();
 
     private String nextAfterId;
@@ -76,12 +78,26 @@ public final class ContributionsController implements AutoCloseable {
             Runnable onBack,
             Runnable onOpenNotifications
     ) {
+        this(api, friendUserId, displayName, username, onBack, onOpenNotifications, wishItemId -> {});
+    }
+
+    /** @param onSecretChat opens the secret group chat of a wish, given its item ID (F11) */
+    public ContributionsController(
+            ContributionsApi api,
+            String friendUserId,
+            String displayName,
+            String username,
+            Runnable onBack,
+            Runnable onOpenNotifications,
+            Consumer<String> onSecretChat
+    ) {
         this.api = api;
         this.friendUserId = friendUserId;
         this.displayName = displayName;
         this.username = username;
         this.onBack = onBack;
         this.onOpenNotifications = onOpenNotifications;
+        this.onSecretChat = Objects.requireNonNull(onSecretChat);
     }
 
     @FXML
@@ -277,7 +293,13 @@ public final class ContributionsController implements AutoCloseable {
         contributeButton.setDisable(!canFund);
         contributeButton.setOnAction(event -> openContributeDialog(item));
 
-        card.getChildren().addAll(bar, amountsRow, contributeButton);
+        Button secretChatButton = new Button("Secret chat");
+        secretChatButton.getStyleClass().addAll("button", "contrib-secret-chat");
+        secretChatButton.setMaxWidth(Double.MAX_VALUE);
+        secretChatButton.setAccessibleText("Secret chat about " + item.catalogItem().name() + ", hidden from " + displayName);
+        secretChatButton.setOnAction(event -> onSecretChat.accept(item.id()));
+
+        card.getChildren().addAll(bar, amountsRow, contributeButton, secretChatButton);
         return card;
     }
 

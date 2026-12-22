@@ -116,6 +116,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
         showNote(privacyNote, true);
         hideConnectionNote();
         markedReadId = null;
+        thread.getStyleClass().remove("chat-ended");
         thread.reset(me);
         thread.setVisible(false);
         threadState.showLoading("Loading messages…");
@@ -159,10 +160,11 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
     }
 
     @Override
-    public void failed(PendingMessage pending, String reason) {
+    public void failed(PendingMessage pending, Throwable error) {
         if (closed || open == null || !open.id().equals(pending.conversationId())) return;
         thread.showPending(pending, SendState.FAILED);
-        composer.showError(reason);
+        if (ChatErrors.isChatClosed(error)) showPollError(open.id(), error);
+        else composer.showError(ChatErrors.message(error));
     }
 
     private void loadChats() {
@@ -180,7 +182,10 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
             group.getToggles().clear();
             for (SecretChat chat : chats) addRow(chat);
             applyFilter();
-            if (open != null) select(open.id());
+            if (open != null) {
+                addIfMissing(open); // just started from a wish card: it can be newer than this list
+                select(open.id());
+            }
         }));
     }
 
@@ -190,7 +195,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
         polling = true;
         long current = generation;
         String chatId = open.id();
-        conversations.poll(chatId, thread.lastMessageId()).whenComplete((page, error) -> Platform.runLater(() -> {
+        conversations.poll(chatId, thread.pollCursor()).whenComplete((page, error) -> Platform.runLater(() -> {
             polling = false;
             if (stale(current) || ChatErrors.sessionChanged(error)) return;
             if (error != null) {
@@ -205,7 +210,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
 
     /** Tells the server the newest shown message was read (no "Seen" label in secret chats). */
     private void markRead() {
-        String lastId = thread.lastMessageId();
+        String lastId = thread.pollCursor();
         if (lastId == null || lastId.equals(markedReadId)) return;
         markedReadId = lastId;
         conversations.markRead(open.id(), lastId);
@@ -217,9 +222,12 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
             return;
         }
         poller.stop();
+        composer.clear();
         composer.setDisable(true);
         showConnectionNote("You can't use this secret chat any more. You may no longer be friends with the owner, "
-                + "or the item was removed.");
+                + "or the item was removed. You can still read the old messages.");
+        if (!connectionNote.getStyleClass().contains("chat-ended-note")) connectionNote.getStyleClass().add("chat-ended-note");
+        if (!thread.getStyleClass().contains("chat-ended")) thread.getStyleClass().add("chat-ended");
         for (PendingMessage pending : sender.queue().removeConversation(chatId)) {
             thread.showPending(pending, SendState.FAILED);
         }
@@ -315,6 +323,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
     }
 
     private void hideConnectionNote() {
+        connectionNote.getStyleClass().remove("chat-ended-note");
         showNote(connectionNote, false);
     }
 
