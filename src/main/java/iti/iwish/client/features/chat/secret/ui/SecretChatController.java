@@ -116,6 +116,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
         showNote(privacyNote, true);
         hideConnectionNote();
         markedReadId = null;
+        thread.getStyleClass().remove("chat-ended");
         thread.reset(me);
         thread.setVisible(false);
         threadState.showLoading("Loading messages…");
@@ -159,10 +160,11 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
     }
 
     @Override
-    public void failed(PendingMessage pending, String reason) {
+    public void failed(PendingMessage pending, Throwable error) {
         if (closed || open == null || !open.id().equals(pending.conversationId())) return;
         thread.showPending(pending, SendState.FAILED);
-        composer.showError(reason);
+        if (ChatErrors.isChatClosed(error)) showPollError(open.id(), error);
+        else composer.showError(ChatErrors.message(error));
     }
 
     private void loadChats() {
@@ -217,9 +219,12 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
             return;
         }
         poller.stop();
+        composer.clear();
         composer.setDisable(true);
         showConnectionNote("You can't use this secret chat any more. You may no longer be friends with the owner, "
-                + "or the item was removed.");
+                + "or the item was removed. You can still read the old messages.");
+        if (!connectionNote.getStyleClass().contains("chat-ended-note")) connectionNote.getStyleClass().add("chat-ended-note");
+        if (!thread.getStyleClass().contains("chat-ended")) thread.getStyleClass().add("chat-ended");
         for (PendingMessage pending : sender.queue().removeConversation(chatId)) {
             thread.showPending(pending, SendState.FAILED);
         }
@@ -315,6 +320,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
     }
 
     private void hideConnectionNote() {
+        connectionNote.getStyleClass().remove("chat-ended-note");
         showNote(connectionNote, false);
     }
 

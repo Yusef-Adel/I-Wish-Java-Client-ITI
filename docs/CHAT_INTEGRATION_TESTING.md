@@ -70,7 +70,7 @@ Signed in, the menu has **Messages** (direct chats) and **Secret chats**.
 - [ ] Your message shows **Sending…** for a moment, then becomes a normal bubble.
 - [ ] Empty chat shows "Say hello to …"; no chats shows "No conversations yet".
 - [ ] Long text (near 2000 characters), emoji, Arabic (RTL) text and pasted line breaks display correctly.
-- [ ] More than 2000 characters: the Send button is disabled and the counter turns red.
+- [ ] A small counter under Send shows the characters used, like `350/2000`. Over 2000 the Send button is disabled and the counter turns red.
 
 ### Offline and restart (F10)
 - [ ] Stop the server, send two messages: both show **Sending…** and a yellow "Can't reach the server" note.
@@ -91,8 +91,14 @@ Signed in, the menu has **Messages** (direct chats) and **Secret chats**.
 - [ ] When the friend replies, the label disappears (their message is now the newest).
 
 ### Errors and sign-out
-- [ ] Remove the friendship while a chat is open: within 2 seconds the composer is disabled, a note explains it,
-      and queued messages show **Not sent**. Re-adding the friend restores the chat and its history.
+- [ ] Remove the friendship while a chat is open: within 2 seconds the old messages turn grey but stay readable,
+      a grey note says you're no longer friends, the composer is disabled, and queued messages show **Not sent**.
+- [ ] Remove the friendship while that chat is not open: within about 10 seconds its row in the list turns grey
+      and says "No longer friends". Opening it shows "You're no longer friends" and sending stays off.
+- [ ] Leave the Messages screen and come back: the ended chat is gone from the list, because the server no longer
+      lists it or returns its history (expected with the current server).
+- [ ] Re-adding the friend restores the chat and its history.
+- [ ] Secret chat: when you stop being friends with the item's owner, the open chat turns grey and read-only the same way.
 - [ ] Sign out while a chat is open: polling stops, you are back at sign-in, no error dialogs.
 - [ ] Double-click to open a chat or a secret chat: only one request is sent (server log / one conversation).
 
