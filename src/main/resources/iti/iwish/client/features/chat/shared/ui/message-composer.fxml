@@ -25,7 +25,7 @@
             <tooltip><Tooltip text="Send"/></tooltip>
         </Button>
     </HBox>
-    <HBox fx:id="meta" spacing="12" alignment="CENTER_RIGHT">
+    <HBox spacing="12" alignment="CENTER_RIGHT">
         <Label fx:id="feedback" styleClass="error-text" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
         <Label fx:id="counter" styleClass="composer-counter"/>
     </HBox>

@@ -36,6 +36,8 @@
 .conversation-row:focused { -fx-border-color: -iwish-violet; }
 .conversation-name { -fx-font-weight: 600; -fx-font-size: 14px; }
 .conversation-detail { -fx-text-fill: -iwish-muted; }
+.conversation-row.conversation-ended { -fx-opacity: 0.55; }
+.conversation-row.conversation-ended .conversation-detail { -fx-font-style: italic; }
 
 /* Header and composer are separated from the history by beige rules. */
 .chat-header {
@@ -50,6 +52,8 @@
     -fx-text-fill: -iwish-ink;
 }
 /* The note spans the panel; insets keep its tinted box in line with the 24px content edges. */
+.connection-note.chat-ended-note { -fx-background-color: #EFEAE4; -fx-text-fill: -iwish-muted; }
+.message-thread.chat-ended { -fx-opacity: 0.55; }
 .chat-panel .connection-note { -fx-background-insets: 8 24 0 24; -fx-padding: 16 36 8 36; }
 
 /* History */
@@ -153,7 +157,7 @@
 }
 .emoji-button:hover { -fx-background-color: #FFF2E8; }
 .emoji-button:focused { -fx-border-color: -iwish-violet; }
-.composer-counter { -fx-font-size: 12px; -fx-text-fill: -iwish-muted; }
+.composer-counter { -fx-font-size: 11px; -fx-text-fill: -iwish-muted; -fx-padding: 0 4 0 0; }
 .composer-counter.over-limit { -fx-text-fill: -iwish-error; -fx-font-weight: 600; }
 
 /* Status under the user's own newest or unsent bubble: Sending…, Not sent, Sent, Seen. */
