@@ -179,9 +179,9 @@ class MessageSenderTest {
 
         @Override public void sent(PendingMessage pending, Message saved) { sent.add(saved.body()); }
 
-        @Override public void failed(PendingMessage pending, String reason) {
+        @Override public void failed(PendingMessage pending, Throwable error) {
             failed.add(pending.body());
-            reasons.add(reason);
+            reasons.add(ChatErrors.message(error));
         }
     }
 }

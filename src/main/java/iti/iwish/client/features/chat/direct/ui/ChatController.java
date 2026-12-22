@@ -13,6 +13,10 @@ import iti.iwish.client.features.chat.shared.model.PendingMessage;
 import iti.iwish.client.features.chat.shared.model.SendState;
 import iti.iwish.client.features.chat.shared.ui.MessageComposer;
 import iti.iwish.client.features.chat.shared.ui.MessageThread;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -26,9 +30,13 @@ import javafx.util.Duration;
  * Direct messages screen. Loads the direct conversations, opens one, polls every 2 seconds with afterId,
  * and sends through the outbox (MessageSender), so unsent messages survive offline time and restarts.
  * Close it when navigating away.
+ * When a friendship ends (the server answers 403/404, or stops listing the chat), the chat stays in the
+ * list greyed out, the open history stays readable but greyed, sending is turned off and queued messages
+ * to that friend are dropped as not sent.
  */
 public class ChatController implements AutoCloseable, MessageSender.Listener {
     static final Duration POLL_INTERVAL = Duration.seconds(2);
+    static final Duration LIST_REFRESH_INTERVAL = Duration.seconds(10);
 
     @FXML private ConversationList conversationList;
     @FXML private ChatHeader header;
@@ -42,10 +50,12 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
     private final MessageSender sender;
     private final ChatUser me;
     private final Timeline poller = new Timeline(new KeyFrame(POLL_INTERVAL, event -> poll()));
+    private final Timeline listRefresher = new Timeline(new KeyFrame(LIST_REFRESH_INTERVAL, event -> refreshConversations()));
 
     private Conversation open;
     private long generation;
     private boolean polling;
+    private boolean refreshing;
     private boolean closed;
 
     /** @param me the signed-in user, used to place bubbles left or right */
@@ -56,6 +66,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         this.sender = sender;
         this.me = me;
         poller.setCycleCount(Animation.INDEFINITE);
+        listRefresher.setCycleCount(Animation.INDEFINITE);
     }
 
     @FXML
@@ -65,6 +76,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         sender.addListener(this);
         showNothingOpen();
         Platform.runLater(this::loadConversations);
+        listRefresher.play();
     }
 
     /**
@@ -99,6 +111,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         conversationList.select(conversation.id());
         header.setConversation(conversation);
         hideConnectionNote();
+        thread.getStyleClass().remove("chat-ended");
         thread.reset(me);
         thread.setVisible(false);
         threadState.showLoading("Loading messages…");
@@ -107,6 +120,10 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
 
         conversations.loadHistory(conversation.id()).whenComplete((messages, error) -> Platform.runLater(() -> {
             if (stale(current) || ChatErrors.sessionChanged(error)) return;
+            if (ChatErrors.isChatClosed(error)) {
+                endChat(conversation);
+                return;
+            }
             if (error != null) {
                 threadState.showError(ChatErrors.message(error), () -> openConversation(conversation));
                 return;
@@ -128,6 +145,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         closed = true;
         generation++;
         poller.stop();
+        listRefresher.stop();
         sender.removeListener(this);
     }
 
@@ -139,10 +157,11 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
     }
 
     @Override
-    public void failed(PendingMessage pending, String reason) {
+    public void failed(PendingMessage pending, Throwable error) {
         if (closed || open == null || !open.id().equals(pending.conversationId())) return;
         thread.showPending(pending, SendState.FAILED);
-        composer.showError(reason);
+        if (ChatErrors.isChatClosed(error)) endChat(open);
+        else composer.showError(ChatErrors.message(error));
     }
 
     private void loadConversations() {
@@ -156,10 +175,37 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
             }
             conversationList.setConversations(list);
             if (open != null) conversationList.select(open.id());
-            else if (list.isEmpty()) {
+            else if (list.isEmpty() && conversationList.activeIds().isEmpty()) {
                 threadState.showEmpty("No conversations yet",
                         "Open a friend's profile and choose Message to plan gifts together.");
             }
+        }));
+    }
+
+    /**
+     * Quietly reloads the list, so an unfriend shows up even when that chat isn't open: a chat the server
+     * stops listing has ended. Errors are ignored here; the next refresh tries again.
+     */
+    private void refreshConversations() {
+        if (closed || refreshing) return;
+        refreshing = true;
+        List<String> before = conversationList.activeIds();
+        List<Conversation> shown = new ArrayList<>(conversationList.conversations());
+        conversations.loadAll(ConversationKind.DIRECT).whenComplete((list, error) -> Platform.runLater(() -> {
+            refreshing = false;
+            if (closed || error != null) return;
+            Set<String> listed = new HashSet<>();
+            for (Conversation conversation : list) listed.add(conversation.id());
+            if (listed.equals(new HashSet<>(before))) return;
+            for (Conversation conversation : shown) {
+                if (before.contains(conversation.id()) && !listed.contains(conversation.id())) {
+                    conversationList.markEnded(conversation);
+                }
+            }
+            conversationList.setConversations(list);
+            if (open == null) return;
+            conversationList.select(open.id());
+            if (!listed.contains(open.id()) && conversationList.isEnded(open.id())) endChat(open);
         }));
     }
 
@@ -182,6 +228,10 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
     }
 
     private void showPollError(String conversationId, Throwable error) {
+        if (ChatErrors.isChatClosed(error)) {
+            endChat(open);
+            return;
+        }
         if (!ChatErrors.isAccessLost(error)) {
             showConnectionNote(ChatErrors.OFFLINE_POLLING);
             return;
@@ -194,8 +244,38 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         }
     }
 
+    /**
+     * The friendship ended: keep the chat in the list greyed out and, if it is open, keep its history on
+     * screen but greyed and read-only, turn sending off, drop its queued messages and reload the list.
+     */
+    private void endChat(Conversation conversation) {
+        if (closed || conversation == null) return;
+        boolean wasEnded = conversationList.isEnded(conversation.id());
+        conversationList.markEnded(conversation);
+        if (open == null || !open.id().equals(conversation.id())) return;
+        poller.stop();
+        polling = false;
+        composer.clear();
+        composer.setDisable(true);
+        for (PendingMessage pending : sender.queue().removeConversation(conversation.id())) {
+            thread.showPending(pending, SendState.FAILED);
+        }
+        showConnectionNote(ChatErrors.friendshipEnded(conversation.friend().displayName()));
+        if (!connectionNote.getStyleClass().contains("chat-ended-note")) connectionNote.getStyleClass().add("chat-ended-note");
+        if (!thread.getStyleClass().contains("chat-ended")) thread.getStyleClass().add("chat-ended");
+        if (thread.isEmpty()) {
+            thread.setVisible(false);
+            threadState.showEmpty("You're no longer friends",
+                    "You can't send messages to " + conversation.friend().displayName() + " any more.");
+        } else {
+            threadState.hide();
+            thread.setVisible(true);
+        }
+        if (!wasEnded) refreshConversations();
+    }
+
     private void send(String body) {
-        if (open == null) return;
+        if (open == null || conversationList.isEnded(open.id())) return;
         try {
             PendingMessage pending = sender.enqueue(open.id(), body);
             composer.clear();
@@ -246,6 +326,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
     }
 
     private void hideConnectionNote() {
+        connectionNote.getStyleClass().remove("chat-ended-note");
         connectionNote.setVisible(false);
         connectionNote.setManaged(false);
     }

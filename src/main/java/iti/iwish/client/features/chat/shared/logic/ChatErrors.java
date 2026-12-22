@@ -11,6 +11,12 @@ public final class ChatErrors {
 
     private ChatErrors() {}
 
+    /** Shown on a chat whose friendship ended; the server doesn't say who removed whom. */
+    public static String friendshipEnded(String friendName) {
+        return "You and " + friendName + " are no longer friends. You can still read your old messages here,"
+                + " but you can't send new ones.";
+    }
+
     public static String message(Throwable error) {
         Throwable cause = unwrap(error);
         if (cause instanceof ApiException api) {
@@ -39,6 +45,12 @@ public final class ChatErrors {
     public static boolean isRejected(Throwable error) {
         int status = status(error);
         return status == 400 || status == 403 || status == 404 || status == 409;
+    }
+
+    /** 403 or 404: the server still answers, but this chat is closed to the user, e.g. after an unfriend. */
+    public static boolean isChatClosed(Throwable error) {
+        int status = status(error);
+        return status == 403 || status == 404;
     }
 
     public static boolean isSignedOut(Throwable error) {

@@ -5,7 +5,9 @@ import iti.iwish.client.common.components.SearchField;
 import iti.iwish.client.common.components.StateView;
 import iti.iwish.client.features.chat.shared.model.Conversation;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import javafx.fxml.FXML;
 import javafx.scene.control.ScrollPane;
@@ -19,6 +21,7 @@ public class ConversationList extends VBox {
     @FXML private ScrollPane scroller;
     @FXML private SearchField search;
     private final List<ConversationRow> allRows = new ArrayList<>();
+    private final Map<String, Conversation> ended = new LinkedHashMap<>();
     private Consumer<Conversation> onSelect = conversation -> {};
     private boolean muted;
 
@@ -48,13 +51,57 @@ public class ConversationList extends VBox {
         state.showError(message, retry);
     }
 
+    /**
+     * Shows the server's list. The server stops listing a chat once the friendship ends, so ended chats
+     * known to this screen are kept at the end, greyed out. A chat the server lists again is a friend again.
+     */
     public void setConversations(List<Conversation> conversations) {
-        clearRows();
-        for (Conversation conversation : conversations) addRow(conversation);
-        applyFilter();
+        muted = true;
+        try {
+            clearRows();
+            for (Conversation conversation : conversations) {
+                ended.remove(conversation.id());
+                addRow(conversation);
+            }
+            for (Conversation conversation : ended.values()) addRow(conversation);
+            applyFilter();
+        } finally {
+            muted = false;
+        }
+    }
+
+    public List<Conversation> conversations() {
+        return allRows.stream().map(ConversationRow::conversation).toList();
+    }
+
+    /** Ids of the chats shown now that are still open to the user. */
+    public List<String> activeIds() {
+        return allRows.stream().filter(row -> !row.isEnded()).map(row -> row.conversation().id()).toList();
+    }
+
+    /** Keeps the chat in the list, greyed out, after the friendship ended. */
+    public void markEnded(Conversation conversation) {
+        ended.put(conversation.id(), conversation);
+        if (allRows.stream().noneMatch(row -> row.conversation().id().equals(conversation.id()))) {
+            addRow(conversation);
+            applyFilter();
+        } else {
+            for (ConversationRow row : allRows) {
+                if (row.conversation().id().equals(conversation.id())) row.setEnded(true);
+            }
+        }
+    }
+
+    public boolean isEnded(String conversationId) {
+        return ended.containsKey(conversationId);
     }
 
     public void addIfMissing(Conversation conversation) {
+        if (ended.remove(conversation.id()) != null) {
+            for (ConversationRow row : allRows) {
+                if (row.conversation().id().equals(conversation.id())) row.setEnded(false);
+            }
+        }
         if (allRows.stream().noneMatch(row -> row.conversation().id().equals(conversation.id()))) {
             addRow(conversation);
             applyFilter();
@@ -87,6 +134,7 @@ public class ConversationList extends VBox {
 
     private void addRow(Conversation conversation) {
         ConversationRow row = new ConversationRow(conversation);
+        row.setEnded(ended.containsKey(conversation.id()));
         row.setToggleGroup(group);
         allRows.add(row);
     }

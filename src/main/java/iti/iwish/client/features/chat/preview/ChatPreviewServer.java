@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -48,6 +50,7 @@ public final class ChatPreviewServer implements AutoCloseable {
     private final Map<String, List<Message>> messages = new HashMap<>();
     private final List<JsonObject> conversations = new ArrayList<>();
     private final Map<String, Message> byClientId = new HashMap<>();
+    private final Set<String> unfriended = ConcurrentHashMap.newKeySet();
     private long nextMessageId = 100;
     private int replyIndex;
     private final boolean autoReply;
@@ -68,6 +71,11 @@ public final class ChatPreviewServer implements AutoCloseable {
     public void close() {
         replies.shutdownNow();
         server.stop(0);
+    }
+
+    /** Ends the friendship behind a direct chat, like the real server: unlisted, and 403 on its routes. */
+    public void unfriend(String conversationId) {
+        unfriended.add(conversationId);
     }
 
     private void seed() {
@@ -131,9 +139,12 @@ public final class ChatPreviewServer implements AutoCloseable {
                 openDirect(exchange);
             } else if (path.equals("/api/conversations") && exchange.getRequestMethod().equals("GET")) {
                 JsonArray items = new JsonArray();
-                conversations.stream().filter(c -> after == null || Long.parseLong(c.get("id").getAsString()) > Long.parseLong(after))
+                conversations.stream().filter(c -> !unfriended.contains(c.get("id").getAsString()))
+                        .filter(c -> after == null || Long.parseLong(c.get("id").getAsString()) > Long.parseLong(after))
                         .forEach(items::add);
                 page(exchange, items);
+            } else if (matcher.matches() && unfriended.contains(matcher.group(1))) {
+                error(exchange, 403, "FORBIDDEN", "You can only message accepted friends.");
             } else if (matcher.matches() && messages.containsKey(matcher.group(1))) {
                 String conversationId = matcher.group(1);
                 if (exchange.getRequestMethod().equals("GET")) {
