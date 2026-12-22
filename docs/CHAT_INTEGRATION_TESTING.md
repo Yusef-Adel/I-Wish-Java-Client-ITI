@@ -91,6 +91,7 @@ Signed in, the menu has **Messages** (direct chats) and **Secret chats**.
 - [ ] Send a message offline, go to another page (e.g. Home), start the server: it is sent within about 5 seconds.
 
 ### Secret chat (F11)
+- [ ] A friend's wishlist, **Secret chat** on a wish card: opens that gift's chat, also on a double press, and it shows in the list right away.
 - [ ] Secret chats lists only SECRET chats, named "Gift item #<id>" (names come later with F05).
 - [ ] Each friend's name shows above their bubbles; the note says the owner can't see the chat.
 - [ ] The owner of the item never sees the chat (not in their list, 403 if they try to join).

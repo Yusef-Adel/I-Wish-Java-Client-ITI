@@ -193,7 +193,8 @@ public class ClientApplication extends Application {
                 friend.friend().displayName(),
                 friend.friend().username(),
                 () -> navigate(this::showFriends),
-                () -> navigate(this::showNotifications)
+                () -> navigate(this::showNotifications),
+                wishItemId -> navigate(() -> showSecretChatOf(wishItemId))
         );
 
         openFeature(
@@ -259,9 +260,14 @@ public class ClientApplication extends Application {
         return controller;
     }
 
-    private void showSecretChats() throws IOException {
+    private void showSecretChatOf(String wishItemId) throws IOException {
+        SecretChatController controller = showSecretChats();
+        if (controller != null) controller.openSecretChat(wishItemId);
+    }
+
+    private SecretChatController showSecretChats() throws IOException {
         var snapshot = session.snapshot();
-        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return; }
+        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return null; }
         var user = snapshot.orElseThrow().user();
         ChatApi chatApi = new ChatApi(apiClient, session);
         ConversationService conversations = new ConversationService(chatApi);
@@ -269,6 +275,7 @@ public class ClientApplication extends Application {
                 new SecretChatService(new SecretChatApi(chatApi), conversations), chatSender,
                 new ChatUser(user.id(), user.username(), user.displayName()));
         openFeature("Secret chats", load("features/chat/secret/ui/secret-chat.fxml", controller), controller);
+        return controller;
     }
 
     private void showProfile() throws IOException {

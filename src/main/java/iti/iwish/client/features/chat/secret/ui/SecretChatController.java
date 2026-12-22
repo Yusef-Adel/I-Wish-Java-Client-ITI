@@ -182,7 +182,10 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
             group.getToggles().clear();
             for (SecretChat chat : chats) addRow(chat);
             applyFilter();
-            if (open != null) select(open.id());
+            if (open != null) {
+                addIfMissing(open); // just started from a wish card: it can be newer than this list
+                select(open.id());
+            }
         }));
     }
 
