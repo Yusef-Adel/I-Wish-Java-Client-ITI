@@ -52,6 +52,13 @@ public final class ClientSession {
     public Optional<String> token() { return snapshot().map(Snapshot::token); }
     public Optional<SessionUser> user() { return snapshot().map(Snapshot::user); }
 
+    public synchronized boolean updateUserIfCurrent(long expectedRevision, SessionUser updated) {
+        if (token == null || revision != expectedRevision || user == null
+                || updated == null || !user.id().equals(updated.id())) return false;
+        user = updated;
+        return true;
+    }
+
     public void setServerUrl(String value) {
         String normalized = normalizeOrigin(value);
         boolean invalidated = false;

@@ -100,7 +100,8 @@ public class ApiClient implements AutoCloseable {
         }
         URI relative = URI.create(path);
         if (!path.startsWith("/api/") || relative.isAbsolute() || relative.getRawAuthority() != null
-                || relative.getFragment() != null || path.contains("..") || path.contains("%")) {
+                || relative.getFragment() != null || relative.getRawPath().contains("..")
+                || relative.getRawPath().contains("%") || path.contains("\\")) {
             throw new IllegalArgumentException("Use a server-relative /api/ path with unescaped segments.");
         }
         HttpRequest.Builder request = HttpRequest.newBuilder(base.resolve(relative)).timeout(timeout);

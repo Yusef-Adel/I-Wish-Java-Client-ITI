@@ -22,16 +22,23 @@ import iti.iwish.client.features.chat.shared.logic.OutgoingMessageQueue;
 import iti.iwish.client.features.chat.shared.model.ChatUser;
 import iti.iwish.client.features.connection.ConnectionApi;
 import iti.iwish.client.features.connection.ConnectionController;
+import iti.iwish.client.features.contributions.ContributionsApi;
+import iti.iwish.client.features.contributions.ContributionsController;
+import iti.iwish.client.features.friends.Friend;
 import iti.iwish.client.features.friends.FriendRequestsApi;
 import iti.iwish.client.features.friends.FriendsApi;
 import iti.iwish.client.features.friends.FriendsController;
 import iti.iwish.client.features.gifts.GiftsApi;
 import iti.iwish.client.features.gifts.GiftsController;
+import iti.iwish.client.features.home.HomeApi;
+import iti.iwish.client.features.home.HomeController;
 import iti.iwish.client.features.notifications.NotificationsApi;
 import iti.iwish.client.features.notifications.NotificationsController;
 import iti.iwish.client.features.catalog.CatalogApi;
 import iti.iwish.client.features.personal_wish_list.WishlistApi;
 import iti.iwish.client.features.personal_wish_list.WishlistController;
+import iti.iwish.client.features.profile.ProfileApi;
+import iti.iwish.client.features.profile.ProfileController;
 import java.io.IOException;
 import java.util.Objects;
 import javafx.application.Application;
@@ -40,8 +47,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /** Composition root: owns shared dependencies, feature navigation and screen cleanup. */
@@ -97,7 +102,7 @@ public class ClientApplication extends Application {
         AccountsController controller = new AccountsController(
                 accounts,
                 session,
-                firstSignIn -> navigate(() -> showSignedIn(firstSignIn))
+                ignored -> navigate(this::showSignedIn)
         );
 
         Parent root = load("features/accounts/accounts.fxml", controller);
@@ -106,10 +111,10 @@ public class ClientApplication extends Application {
         stopChatSender();
         shell = null;
         activeController = controller;
-        scene.setRoot(root);
+        scene.setRoot(iti.iwish.client.common.styles.ConfettiBackground.wrap(root));
     }
 
-    private void showSignedIn(boolean firstSignIn) throws IOException {
+    private void showSignedIn() throws IOException {
         var snapshot = session.snapshot();
 
         if (snapshot.isEmpty()) {
@@ -128,25 +133,23 @@ public class ClientApplication extends Application {
         startChatSender(snapshot.orElseThrow().user().id());
         shell = controller;
         scene.setRoot(root);
+        shell.addNavigation("Home", () -> navigate(this::showHome));
         shell.addNavigation("My wishlist", () -> navigate(this::showWishlist));
         shell.addNavigation("Friends", () -> navigate(this::showFriends));
         shell.addNavigation("Notifications", () -> navigate(this::showNotifications));
         shell.addNavigation("Messages", () -> navigate(this::showMessages));
         shell.addNavigation("Secret chats", () -> navigate(this::showSecretChats));
-        if (firstSignIn) {
-            Label firstWish = new Label(
-                    "Nothing here yet! Add your first wish ✨"
-            );
-            firstWish.setId("firstWishMessage");
-            firstWish.setWrapText(true);
+        shell.setProfileAction(() -> navigate(this::showProfile));
+        showHome();
+    }
 
-            VBox empty = new VBox(firstWish);
-            empty.getStyleClass().addAll("page", "surface");
-
-            openFeature("Home", empty, null);
-        } else {
-            showNotifications();
-        }
+    private void showHome() throws IOException {
+        if (session.snapshot().isEmpty()) { showAccounts(); return; }
+        HomeController controller = new HomeController(new HomeApi(apiClient, session),
+                () -> navigate(this::showWishlist), () -> navigate(this::showFriends),
+                () -> navigate(this::showNotifications), giftId -> navigate(() -> showGift(giftId)),
+                () -> navigate(this::showMessages));
+        openFeature("Home", load("features/home/home.fxml", controller), controller);
     }
 
     private void showFriends() throws IOException {
@@ -158,13 +161,36 @@ public class ClientApplication extends Application {
         FriendsController controller = new FriendsController(
                 new FriendsApi(apiClient, session),
                 new FriendRequestsApi(apiClient, session),
-                accounts
+                accounts,
+                friend -> navigate(() -> showFriendWishlist(friend))
         );
 
         openFeature(
                 "Friends",
                 load("features/friends/friends.fxml", controller),
                 null
+        );
+    }
+
+    private void showFriendWishlist(Friend friend) throws IOException {
+        if (session.snapshot().isEmpty()) {
+            showAccounts();
+            return;
+        }
+
+        ContributionsController controller = new ContributionsController(
+                new ContributionsApi(apiClient, session),
+                friend.friend().id(),
+                friend.friend().displayName(),
+                friend.friend().username(),
+                () -> navigate(this::showFriends),
+                () -> navigate(this::showNotifications)
+        );
+
+        openFeature(
+                "Friends",
+                load("features/contributions/contributions.fxml", controller),
+                controller
         );
     }
 
@@ -226,6 +252,13 @@ public class ClientApplication extends Application {
                 new SecretChatService(new SecretChatApi(chatApi), conversations), chatSender,
                 new ChatUser(user.id(), user.username(), user.displayName()));
         openFeature("Secret chats", load("features/chat/secret/ui/secret-chat.fxml", controller), controller);
+    }
+
+    private void showProfile() throws IOException {
+        if (session.snapshot().isEmpty()) { showAccounts(); return; }
+        ProfileController controller = new ProfileController(new ProfileApi(apiClient, session), session,
+                this::logout, name -> { if (shell != null) shell.updateDisplayName(name); });
+        openFeature("Profile", load("features/profile/profile.fxml", controller), controller);
     }
 
     /** Loads the user's outbox file after sign-in and sends what was left from last time. */

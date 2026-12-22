@@ -3,13 +3,11 @@ package iti.iwish.client.features.friends;
 import iti.iwish.client.features.accounts.AccountsApi;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import javafx.application.Platform;
@@ -62,6 +60,7 @@ public final class FriendsController {
     private final FriendsApi friendsApi;
     private final FriendRequestsApi friendRequestsApi;
     private final AccountsApi accountsApi;
+    private final Consumer<Friend> onViewWishlist;
 
     private final List<Friend> allFriends = new ArrayList<>();
     private final List<Friendship> allIncomingRequests = new ArrayList<>();
@@ -82,9 +81,19 @@ public final class FriendsController {
     private String friendsSearch = "";
 
     public FriendsController(FriendsApi friendsApi, FriendRequestsApi friendRequestsApi, AccountsApi accountsApi) {
+        this(friendsApi, friendRequestsApi, accountsApi, friend -> {});
+    }
+
+    public FriendsController(
+            FriendsApi friendsApi,
+            FriendRequestsApi friendRequestsApi,
+            AccountsApi accountsApi,
+            Consumer<Friend> onViewWishlist
+    ) {
         this.friendsApi = friendsApi;
         this.friendRequestsApi = friendRequestsApi;
         this.accountsApi = accountsApi;
+        this.onViewWishlist = onViewWishlist == null ? friend -> {} : onViewWishlist;
     }
 
     @FXML
@@ -617,7 +626,12 @@ public final class FriendsController {
             Label name = (Label) namespace.get("friendName");
             Label username = (Label) namespace.get("friendUsername");
             Label birthday = (Label) namespace.get("friendBirthday");
+            Button viewWishlistButton = (Button) namespace.get("viewWishlistButton");
             Button moreButton = (Button) namespace.get("moreButton");
+
+            if (viewWishlistButton != null) {
+                viewWishlistButton.setOnAction(event -> onViewWishlist.accept(friend));
+            }
 
             avatar.getStyleClass().removeIf(c -> c.startsWith("avatar-"));
             avatar.getStyleClass().add(avatarClass(friend.friend().id()));
@@ -626,7 +640,7 @@ public final class FriendsController {
             username.setText("@" + friend.friend().username());
 
             if (birthday != null) {
-                String text = birthdayText(friend.friend().birthDate());
+                String text = birthdayText(friend.friend().daysUntilBirthday());
                 birthday.setText(text);
                 birthday.setVisible(text != null);
                 birthday.setManaged(text != null);
@@ -648,24 +662,10 @@ public final class FriendsController {
         }
     }
 
-    private static String birthdayText(String birthDate) {
-        if (birthDate == null || birthDate.isBlank()) return null;
-
-        try {
-            LocalDate today = LocalDate.now();
-            LocalDate birth = LocalDate.parse(birthDate);
-            LocalDate next = birth.withYear(today.getYear());
-            if (next.isBefore(today)) next = birth.withYear(today.getYear() + 1);
-
-            long days = ChronoUnit.DAYS.between(today, next);
-            if (days == 0) return "Birthday today";
-            if (days < 31) return "Birthday in " + days + (days == 1 ? " day" : " days");
-
-            long months = ChronoUnit.MONTHS.between(today, next);
-            return "Birthday in " + months + (months == 1 ? " month" : " months");
-        } catch (DateTimeParseException error) {
-            return null;
-        }
+    static String birthdayText(Integer days) {
+        if (days == null) return null;
+        if (days == 0) return "Birthday today";
+        return "Birthday in " + days + (days == 1 ? " day" : " days");
     }
 
     private void confirmRemove(Friend friend) {

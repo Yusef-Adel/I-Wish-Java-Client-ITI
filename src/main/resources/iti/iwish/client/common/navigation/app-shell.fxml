@@ -14,6 +14,7 @@
     <Label text="Wishes are better together!" styleClass="muted" wrapText="true"/>
     <VBox fx:id="navigation" spacing="8"/>
     <Region VBox.vgrow="ALWAYS"/>
+    <Button fx:id="profileAction" text="Profile" accessibleText="Open your profile" onAction="#openProfile" maxWidth="Infinity" styleClass="nav-item"/>
     <Label text="Signed in as" styleClass="muted"/>
     <Label fx:id="currentUser" styleClass="card-title" wrapText="true"/>
     <Button fx:id="signOut" text="Sign out" onAction="#signOut" maxWidth="Infinity"/>

@@ -6,6 +6,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ClientSessionTest {
     private final SessionUser user=new SessionUser("1","sara","sara@example.test","Sara");
+    @Test void profileNameUpdateKeepsSessionAndRejectsStaleOrDifferentUser() {
+        var session=new ClientSession("http://localhost:9000");
+        session.establish(session.serverUrl(),"a".repeat(43),Instant.now().plusSeconds(60),user);
+        long revision=session.revision();
+        assertFalse(session.updateUserIfCurrent(revision,new SessionUser("2","other",null,"Other")));
+        assertTrue(session.updateUserIfCurrent(revision,new SessionUser("1","sara","sara@example.test","Sara New")));
+        assertEquals(revision,session.revision());
+        assertEquals("Sara New",session.user().orElseThrow().displayName());
+        session.clear();
+        assertFalse(session.updateUserIfCurrent(revision,user));
+    }
     @Test void canonicalizesOriginsAndClearsOnRealOriginChanges() {
         var session=new ClientSession("HTTP://LOCALHOST:80/");
         assertEquals("http://localhost",session.serverUrl());

@@ -2,12 +2,31 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.media.MediaView?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.shape.*?>
 <ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
  fx:controller="iti.iwish.client.features.gifts.GiftsController" fitToWidth="true" hbarPolicy="NEVER">
  <VBox styleClass="page" spacing="24">
   <Button text="Back to notifications" onAction="#goBack"/>
+  <VBox fx:id="celebrationPane" alignment="CENTER" spacing="4" visible="false" managed="false">
+   <StackPane fx:id="celebrationStage" prefHeight="230" minWidth="0" minHeight="230" maxHeight="230" maxWidth="Infinity" accessibleText="An open gold gift box with a colorful celebration">
+    <Pane prefWidth="240" prefHeight="220" maxWidth="240" maxHeight="220" mouseTransparent="true">
+     <Circle centerX="120" centerY="110" radius="100" fill="#FFE4DF"/>
+     <Rectangle x="65" y="101" width="110" height="77" arcWidth="12" arcHeight="12" fill="TRANSPARENT" stroke="#D1A343" strokeWidth="3.5"/>
+     <Line startX="120" startY="102" endX="120" endY="177" stroke="#D1A343" strokeWidth="3"/>
+     <Line startX="66" startY="139" endX="174" endY="139" stroke="#D1A343" strokeWidth="2"/>
+     <Rectangle x="63" y="66" width="114" height="26" arcWidth="5" arcHeight="5" rotate="-17" fill="TRANSPARENT" stroke="#D1A343" strokeWidth="3.5"/>
+     <Line startX="116" startY="53" endX="124" endY="80" stroke="#D1A343" strokeWidth="3"/>
+     <Circle centerX="42" centerY="73" radius="4" fill="#FFC93C"/>
+     <Circle centerX="196" centerY="59" radius="4" fill="#FF6B4A"/>
+     <Circle centerX="191" centerY="164" radius="4" fill="#2FD6A3"/>
+    </Pane>
+    <Canvas fx:id="celebrationCanvas" mouseTransparent="true" managed="false"/>
+   </StackPane>
+   <Button fx:id="skipAnimationButton" text="Skip animation" onAction="#skipAnimation"/>
+  </VBox>
   <VBox fx:id="giftDetails" spacing="24" visible="false" managed="false">
-   <Label text="Surprise! Your gift is ready" styleClass="title" wrapText="true"/>
+   <Label fx:id="revealTitle" text="Surprise! Your gift is ready" styleClass="title" wrapText="true"/>
    <VBox styleClass="wish-card" spacing="16">
     <Label fx:id="wishName" styleClass="section-title" wrapText="true"/>
     <Label fx:id="contributors" wrapText="true"/>

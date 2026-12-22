@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="iti.iwish.client.features.home.HomeController" styleClass="home-page">
+ <stylesheets><URL value="@home.css"/></stylesheets>
+ <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+  <content>
+   <VBox spacing="22" styleClass="home-content">
+    <HBox fx:id="header" alignment="CENTER_LEFT" spacing="18" styleClass="home-header">
+     <VBox spacing="5" HBox.hgrow="ALWAYS">
+      <Label fx:id="greeting" text="Welcome home" styleClass="title"/>
+      <Label text="Here's what's happening with your wishes" styleClass="muted" wrapText="true"/>
+     </VBox>
+     <TextField fx:id="searchField" promptText="Search wishes or friends" accessibleText="Search wishes or friends" styleClass="home-search"/>
+    </HBox>
+    <Label fx:id="status" text="Loading your dashboard…" styleClass="muted" wrapText="true"/>
+    <Button fx:id="retryButton" text="Try again" onAction="#retry" visible="false" managed="false"/>
+    <VBox fx:id="searchPanel" spacing="8" visible="false" managed="false" styleClass="home-search-panel">
+     <Label text="Search results" styleClass="card-title"/>
+     <VBox fx:id="searchResults" spacing="8"/>
+    </VBox>
+    <VBox fx:id="dashboard" spacing="23" visible="false" managed="false">
+     <FlowPane fx:id="summaryCards" hgap="16" vgap="16"/>
+     <VBox fx:id="firstWishBox" visible="false" managed="false"/>
+     <HBox alignment="CENTER_LEFT">
+      <Label text="Gifts in progress" styleClass="section-title"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button fx:id="seeAllButton" text="See all" onAction="#showAllGifts" styleClass="home-text-button"/>
+     </HBox>
+     <FlowPane fx:id="giftCards" hgap="16" vgap="16"/>
+     <HBox alignment="CENTER_LEFT">
+      <Label text="Friends' birthdays" styleClass="section-title"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="Show birthdays" onAction="#toggleBirthdays" styleClass="home-text-button"/>
+     </HBox>
+     <VBox fx:id="birthdayList" spacing="8" visible="false" managed="false"/>
+     <Label text="Recent activity" styleClass="section-title"/>
+     <VBox fx:id="activityList" spacing="8" styleClass="home-activity"/>
+    </VBox>
+   </VBox>
+  </content>
+ </ScrollPane>
+</VBox>
