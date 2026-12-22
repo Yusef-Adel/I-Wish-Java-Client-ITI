@@ -98,6 +98,9 @@ public final class AccountsController implements AutoCloseable {
         return date;
     }
 
+    /** Opens the form in create-account mode ("Get Started" on the welcome screen). */
+    public void showRegister() { toggleMode(); }
+
     @FXML private void toggleMode() {
         registration=!registration;updateMode();status.setText("");
     }

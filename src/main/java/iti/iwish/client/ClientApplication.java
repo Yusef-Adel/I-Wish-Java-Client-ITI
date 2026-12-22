@@ -89,7 +89,7 @@ public class ClientApplication extends Application {
             scene = new Scene(new javafx.scene.layout.StackPane(), 1280, 800);
             stage.setMinWidth(900);
             stage.setMinHeight(640);
-            showAccounts();
+            showSplash();
         }
 
         AppTheme.apply(scene);
@@ -98,7 +98,23 @@ public class ClientApplication extends Application {
         stage.show();
     }
 
-    private void showAccounts() throws IOException {
+    private void showSplash() throws IOException {
+        var controller = new iti.iwish.client.features.welcome.SplashController(() -> navigate(this::showWelcome));
+        Parent root = load("features/welcome/splash.fxml", controller);
+        activeController = controller;
+        scene.setRoot(root);
+    }
+
+    private void showWelcome() throws IOException {
+        var controller = new iti.iwish.client.features.welcome.WelcomeController(
+                () -> navigate(() -> showAccounts().showRegister()),
+                () -> navigate(this::showAccounts));
+        Parent root = load("features/welcome/welcome.fxml", controller);
+        closeScreen();
+        scene.setRoot(root);
+    }
+
+    private AccountsController showAccounts() throws IOException {
         AccountsController controller = new AccountsController(
                 accounts,
                 session,
@@ -112,6 +128,7 @@ public class ClientApplication extends Application {
         shell = null;
         activeController = controller;
         scene.setRoot(iti.iwish.client.common.styles.ConfettiBackground.wrap(root));
+        return controller;
     }
 
     private void showSignedIn() throws IOException {

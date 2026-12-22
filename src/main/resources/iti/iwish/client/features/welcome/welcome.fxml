@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.transform.Rotate?>
+<?import javafx.scene.effect.DropShadow?>
+<?import javafx.geometry.Insets?>
+<GridPane styleClass="welcome-root" stylesheets="@welcome.css" prefWidth="1280" prefHeight="800" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iti.iwish.client.features.welcome.WelcomeController">
+<columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
+<rowConstraints><RowConstraints percentHeight="100"/></rowConstraints>
+<StackPane minWidth="0">
+<SVGPath content="M358 76C414 128 434 224 398 302C362 380 270 436 184 420C98 404 20 318 14 228C8 138 74 42 158 18C242 -6 302 24 358 76Z" fill="#FFDAD2B3" translateX="-32" translateY="-24"/>
+<SVGPath content="M286 58C332 102 346 182 316 246C286 310 212 352 142 338C72 324 14 256 12 182C10 108 62 30 132 14C202 -2 240 14 286 58Z" fill="#E7DEFFCC" translateX="48" translateY="48"/>
+<Pane minWidth="-Infinity" minHeight="-Infinity" prefWidth="360" prefHeight="360" maxWidth="-Infinity" maxHeight="-Infinity" scaleX="0.8889" scaleY="0.8889">
+<SVGPath content="M134 114 L136.5 121.5 L144 124 L136.5 126.5 L134 134 L131.5 126.5 L124 124 L131.5 121.5 Z" fill="#D4A94F" />
+<SVGPath content="M228 96 L231 105 L240 108 L231 111 L228 120 L225 111 L216 108 L225 105 Z" fill="#FFC93C" />
+<SVGPath content="M74 176 L76.5 183.5 L84 186 L76.5 188.5 L74 196 L71.5 188.5 L64 186 L71.5 183.5 Z" fill="#D4A94F" />
+<SVGPath content="M290 198 L292.5 205.5 L300 208 L292.5 210.5 L290 218 L287.5 210.5 L280 208 L287.5 205.5 Z" fill="#FFC93C" />
+<SVGPath content="M96 276 L98 282 L104 284 L98 286 L96 292 L94 286 L88 284 L94 282 Z" fill="#D4A94F" />
+<SVGPath content="M180 162 L246 198 L180 234 L114 198 Z" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M114 198 L114 276 L180 312 L246 276 L246 198" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M180 234 L180 312" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M147 216 L147 294" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M213 216 L213 294" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M182 126 L187 142 L203 147 L187 152 L182 168 L177 152 L161 147 L177 142 Z" fill="#FF6B4A" />
+<Group translateX="-10" translateY="-26">
+<transforms><Rotate angle="-14" pivotX="114" pivotY="162"/></transforms>
+<SVGPath content="M180 104 L254 142 L180 180 L106 142 Z" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M106 142 L106 156 L180 194 L254 156 L254 142" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M180 180 L180 194" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M143 123 L217 161" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M217 123 L143 161" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M174.5 140 a5.5 3.5 0 1 0 11 0 a5.5 3.5 0 1 0 -11 0" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M174.5 139 C159 124 151 138 174.5 141" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+<SVGPath content="M185.5 139 C201 124 209 138 185.5 141" fill="TRANSPARENT" stroke="#D4A94F" strokeWidth="2.5" strokeLineCap="ROUND" strokeLineJoin="ROUND"/>
+</Group>
+</Pane>
+</StackPane>
+<VBox GridPane.columnIndex="1" alignment="CENTER_LEFT" spacing="24" maxWidth="512" GridPane.halignment="LEFT">
+<padding><Insets top="40" right="40" bottom="40" left="40"/></padding>
+<VBox spacing="8"><Label text="i-Wish" styleClass="hero"/><Label text="Wishes are better together!" styleClass="headline" wrapText="true"/></VBox>
+<Label text="Make a wish. Chip in. Surprise someone." styleClass="body-lg" wrapText="true"/>
+<VBox spacing="16">
+<padding><Insets top="8"/></padding>
+<Button text="Get Started" styleClass="start-button" onAction="#getStarted" defaultButton="true"/>
+<HBox alignment="CENTER_LEFT" spacing="4"><Label text="Already have an account?" styleClass="body-md"/><Hyperlink text="Log in" styleClass="login-link" onAction="#logIn"/></HBox>
+</VBox>
+</VBox>
+</GridPane>
