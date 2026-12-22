@@ -1,8 +1,19 @@
 # I Wish Java Client ITI
 
-**Team start here:** read [AGENTS.md](AGENTS.md) and the [team handoff](docs/TEAM_HANDOFF.md) before implementing a feature. New agents should use those files rather than earlier chat history.
+Team Members:
+
+Youssef Adel
+Soliman Ragab
+Ramez George
+Rokaya Elshafei
 
 JavaFX desktop client for Youssef, Rokaya, Ramez, and Soliman. This is the renamed original repository; its complete history is retained. The HTTP server and MySQL files now live in [https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI).
+
+## App walkthrough
+
+i-Wish has two independent repositories: this JavaFX desktop client and the [HTTP server](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI), which owns MySQL access and credentials. Start the server first; the client connects to `http://localhost:9000` by default.
+
+Register and sign in, connect with friends, build a wishlist from the catalog, and contribute to friends' wishes. Notifications reveal completed gifts and any available private greeting video. The app also supports direct friend chats and secret chats tied to a wish item. See the server README and [HTTP contract](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI/blob/main/docs/HTTP_API.md) for database setup and API behavior.
 
 ## Run
 
@@ -74,9 +85,9 @@ The optional live test uses this repository's real ApiClient and ConnectionApi, 
 
 Shared UI resources: client common/styles/AppTheme.java, common/styles/app.css and component-gallery.fxml. See the client UI_DESIGN_SYSTEM.md before styling feature screens.
 
-## F01/F09 feature integration (pending review)
+## F01/F09 feature integration
 
-Reuse the application-owned `ClientSession`, `AccountsApi`, `ApiClient` and shared `AppShellController`; see the [matching server integration guide](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI/blob/feature/f01-f09-youssef/docs/F01_F09_INTEGRATION.md). Controllers own screen lifecycle and implement `close()` when they have asynchronous work or media. ClientApplication closes the previous screen on navigation/logout/401. Tokens are memory-only and tied to the server origin.
+Reuse the application-owned `ClientSession`, `AccountsApi`, `ApiClient` and shared `AppShellController`; see the [matching server integration guide](https://github.com/Yusef-Adel/I-Wish-Java-Server-ITI/blob/main/docs/F01_F09_INTEGRATION.md). Controllers own screen lifecycle and implement `close()` when they have asynchronous work or media. ClientApplication closes the previous screen on navigation/logout/401. Tokens are memory-only and tied to the server origin.
 
 For the original database-independent connection screen: `./mvnw -Diwish.connectionOnly=true javafx:run`. It still uses `/api/health`; registration/login need MySQL. The signed-in inbox may be empty until F08 creates real completions and notifications. No fake funding endpoints or gift data are installed on startup.
 
@@ -90,15 +101,3 @@ Run each opt-in GUI suite in a separate Maven invocation on a desktop:
 ```
 
 After registration, the first sign-in on that screen shows the first-wish empty state. The Notifications action opens the inbox. The recipient can play the bundled two-second greeting as soon as an authorized completed gift loads. JavaFX Media plays a temporary copy and releases it on navigation or sign-out. Playback requires compatible platform media codecs.
-
-### Linux video playback (Ubuntu 26.04+ / FFmpeg 8)
-
-JavaFX `21.0.9` (`javafx-media-21.0.9-linux.jar`) bundles `libavplugin-ffmpeg-56` through `libavplugin-ffmpeg-60`. Newer Linux releases such as Ubuntu 26.04 ship FFmpeg 8 (`libavformat.so.62` / `libavcodec.so.62`), which causes `MediaPlayer` to show *"This computer cannot play the greeting. Check its JavaFX media codecs, then try again."*
-
-To play gift videos inside the app on Ubuntu 26.04+ without changing system packages:
-
-```bash
-./scripts/run-linux-ffmpeg60.sh -Diwish.server.url=http://127.0.0.1:9000
-```
-
-The script checks whether `libavformat.so.60` is available on the host. If not, it creates an isolated symlink directory at `~/.local/lib/iwish-ffmpeg60` pointing to only the FFmpeg 6.x (`.so.60`) libraries and their direct dependencies inside the `gnome-46-2404` and `mesa-2404` snaps, then launches `./mvnw javafx:run` with `LD_LIBRARY_PATH` set to that directory.

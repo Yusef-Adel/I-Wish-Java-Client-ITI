@@ -30,7 +30,8 @@ public final class AppTheme {
 
     private static void loadFonts() {
         for (String name : FONTS) {
-            try (var stream = Objects.requireNonNull(AppTheme.class.getResourceAsStream("../fonts/" + name), name)) {
+            try (var stream = Objects.requireNonNull(
+                    AppTheme.class.getResourceAsStream("/iti/iwish/client/common/fonts/" + name), name)) {
                 if (Font.loadFont(stream, 14) == null) throw new IllegalStateException("Could not load font: " + name);
             } catch (java.io.IOException error) {
                 throw new IllegalStateException("Could not read font: " + name, error);

@@ -61,7 +61,7 @@ public final class FriendsController {
     private final FriendRequestsApi friendRequestsApi;
     private final AccountsApi accountsApi;
     private final Consumer<Friend> onViewWishlist;
-
+    private final Consumer<Friend> onMessage;
     private final List<Friend> allFriends = new ArrayList<>();
     private final List<Friendship> allIncomingRequests = new ArrayList<>();
     private final List<Friendship> allOutgoingRequests = new ArrayList<>();
@@ -84,17 +84,28 @@ public final class FriendsController {
         this(friendsApi, friendRequestsApi, accountsApi, friend -> {});
     }
 
-    public FriendsController(
+        public FriendsController(
             FriendsApi friendsApi,
             FriendRequestsApi friendRequestsApi,
             AccountsApi accountsApi,
             Consumer<Friend> onViewWishlist
-    ) {
-        this.friendsApi = friendsApi;
-        this.friendRequestsApi = friendRequestsApi;
-        this.accountsApi = accountsApi;
-        this.onViewWishlist = onViewWishlist == null ? friend -> {} : onViewWishlist;
-    }
+        ) {
+            this(friendsApi, friendRequestsApi, accountsApi, onViewWishlist, friend -> {});
+        }
+
+        public FriendsController(
+                FriendsApi friendsApi,
+                FriendRequestsApi friendRequestsApi,
+                AccountsApi accountsApi,
+                Consumer<Friend> onViewWishlist,
+                Consumer<Friend> onMessage
+        ) {
+            this.friendsApi = friendsApi;
+            this.friendRequestsApi = friendRequestsApi;
+            this.accountsApi = accountsApi;
+            this.onViewWishlist = onViewWishlist == null ? friend -> {} : onViewWishlist;
+            this.onMessage = onMessage == null ? friend -> {} : onMessage;
+        }
 
     @FXML
     private void initialize() {
@@ -628,11 +639,16 @@ public final class FriendsController {
             Label birthday = (Label) namespace.get("friendBirthday");
             Button viewWishlistButton = (Button) namespace.get("viewWishlistButton");
             Button moreButton = (Button) namespace.get("moreButton");
-
+                        Button messageButton = (Button) namespace.get("messageButton");
+                        
             if (viewWishlistButton != null) {
                 viewWishlistButton.setOnAction(event -> onViewWishlist.accept(friend));
             }
-
+            
+            if (messageButton != null) {
+                messageButton.setOnAction(event -> onMessage.accept(friend));
+            } 
+            
             avatar.getStyleClass().removeIf(c -> c.startsWith("avatar-"));
             avatar.getStyleClass().add(avatarClass(friend.friend().id()));
             avatar.setText(getInitials(friend.friend().displayName()));

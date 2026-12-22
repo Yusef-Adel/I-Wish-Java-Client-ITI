@@ -170,7 +170,8 @@ public class ClientApplication extends Application {
                 new FriendsApi(apiClient, session),
                 new FriendRequestsApi(apiClient, session),
                 accounts,
-                friend -> navigate(() -> showFriendWishlist(friend))
+                friend -> navigate(() -> showFriendWishlist(friend)),
+                friend -> navigate(() -> showChatWith(friend))
         );
 
         openFeature(
@@ -239,15 +240,23 @@ public class ClientApplication extends Application {
         );
     }
 
-    private void showMessages() throws IOException {
+    private void showChatWith(Friend friend) throws IOException {
+        ChatController controller = showMessages();
+        if (controller == null) return;
+        var user = friend.friend();
+        controller.openChatWith(new ChatUser(user.id(), user.username(), user.displayName()));
+    }
+
+    private ChatController showMessages() throws IOException {
         var snapshot = session.snapshot();
-        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return; }
+        if (snapshot.isEmpty() || chatSender == null) { showAccounts(); return null; }
         var user = snapshot.orElseThrow().user();
         ChatApi chatApi = new ChatApi(apiClient, session);
         ChatController controller = new ChatController(new ConversationService(chatApi),
                 new DirectChatService(new DirectChatApi(chatApi)), chatSender, new SeenService(new SeenApi(chatApi)),
                 new ChatUser(user.id(), user.username(), user.displayName()));
         openFeature("Messages", load("features/chat/direct/ui/chat.fxml", controller), controller);
+        return controller;
     }
 
     private void showSecretChats() throws IOException {
