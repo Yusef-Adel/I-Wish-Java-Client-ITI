@@ -113,6 +113,7 @@ class ChatApiTest {
     @Test
     void validatesBeforeSending() {
         assertThrows(IllegalArgumentException.class, () -> ChatApi.normalizeBody("   "));
+        assertThrows(IllegalArgumentException.class, () -> ChatApi.normalizeBody("\u00A0\u200B"), "nothing visible");
         assertThrows(IllegalArgumentException.class, () -> ChatApi.normalizeBody("x".repeat(2001)));
         assertEquals(2000, ChatApi.normalizeBody("😀".repeat(2000)).codePointCount(0, 4000));
         assertThrows(IllegalArgumentException.class, () -> api(TOKEN).messages("../1", null));

@@ -83,6 +83,16 @@ public final class ChatPreviewServer implements AutoCloseable {
         unfriended.add(conversationId);
     }
 
+    /** Makes them friends again: listed and open like before. */
+    public void refriend(String conversationId) {
+        unfriended.remove(conversationId);
+    }
+
+    /** The friend sends a message right now, e.g. just before one of mine. */
+    public void friendSays(String conversationId, String body) {
+        add(conversationId, friendByConversation.get(conversationId), body, Instant.now());
+    }
+
     private void seed() {
         Instant today = Instant.now().truncatedTo(ChronoUnit.MINUTES);
         ChatUser omar = OMAR;

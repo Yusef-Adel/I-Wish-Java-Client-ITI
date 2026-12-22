@@ -192,7 +192,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
         polling = true;
         long current = generation;
         String chatId = open.id();
-        conversations.poll(chatId, thread.lastMessageId()).whenComplete((page, error) -> Platform.runLater(() -> {
+        conversations.poll(chatId, thread.pollCursor()).whenComplete((page, error) -> Platform.runLater(() -> {
             polling = false;
             if (stale(current) || ChatErrors.sessionChanged(error)) return;
             if (error != null) {
@@ -207,7 +207,7 @@ public final class SecretChatController implements AutoCloseable, MessageSender.
 
     /** Tells the server the newest shown message was read (no "Seen" label in secret chats). */
     private void markRead() {
-        String lastId = thread.lastMessageId();
+        String lastId = thread.pollCursor();
         if (lastId == null || lastId.equals(markedReadId)) return;
         markedReadId = lastId;
         conversations.markRead(open.id(), lastId);

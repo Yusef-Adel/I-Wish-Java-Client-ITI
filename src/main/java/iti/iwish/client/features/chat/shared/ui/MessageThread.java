@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
@@ -32,6 +33,7 @@ public class MessageThread extends ScrollPane {
     private ChatUser me;
     private LocalDate lastDay;
     private String lastId;
+    private String pollCursor;
     private MessageBubble lastBubble;
     private boolean senderNames;
 
@@ -55,34 +57,79 @@ public class MessageThread extends ScrollPane {
         pendingBubbles.clear();
         lastDay = null;
         lastId = null;
+        pollCursor = null;
         lastBubble = null;
     }
 
-    /** Adds saved messages that are not shown yet. Returns true when something was added. */
+    /**
+     * Adds a page from the server (history or poll) and moves the poll cursor to its end.
+     * Returns true when something was added.
+     */
     public boolean append(List<Message> messages) {
+        for (Message message : messages) {
+            if (pollCursor == null || isAfter(message.id(), pollCursor)) pollCursor = message.id();
+        }
+        return show(messages);
+    }
+
+    /** Shows saved messages that are not shown yet, each at its place in ID order. */
+    private boolean show(List<Message> messages) {
         boolean follow = isNearBottom() || !isVisible();
         boolean added = false;
         boolean mineAdded = false;
         for (Message message : messages) {
             if (!shownIds.add(message.id())) continue;
-            LocalDate day = message.createdAt().atZone(zone).toLocalDate();
-            if (!day.equals(lastDay)) {
-                history.getChildren().add(new DayDivider(day, LocalDate.now(zone)));
-                lastDay = day;
-            }
             boolean mine = isMine(message);
             MessageBubble bubble = new MessageBubble(message, mine, zone);
             if (senderNames) bubble.showSenderName();
-            history.getChildren().add(bubble);
-            if (lastId == null || Long.parseLong(message.id()) > Long.parseLong(lastId)) {
-                lastId = message.id();
-                lastBubble = bubble;
-            }
+            if (lastId == null || isAfter(message.id(), lastId)) addLast(bubble);
+            else insertInOrder(bubble);
             mineAdded |= mine;
             added = true;
         }
         if (added && (follow || mineAdded)) scrollToBottom();
         return added;
+    }
+
+    private void addLast(MessageBubble bubble) {
+        LocalDate day = dayOf(bubble);
+        if (!day.equals(lastDay)) {
+            history.getChildren().add(new DayDivider(day, LocalDate.now(zone)));
+            lastDay = day;
+        }
+        history.getChildren().add(bubble);
+        lastId = bubble.message().id();
+        lastBubble = bubble;
+    }
+
+    /** A message older than the newest one shown, e.g. the friend's message saved just before mine. */
+    private void insertInOrder(MessageBubble bubble) {
+        List<Node> nodes = history.getChildren();
+        int index = nodes.size();
+        LocalDate dayBefore = null;
+        while (index > 0) {
+            if (nodes.get(index - 1) instanceof MessageBubble shown && isAfter(bubble.message().id(), shown.message().id())) {
+                dayBefore = dayOf(shown);
+                break;
+            }
+            index--;
+        }
+        LocalDate day = dayOf(bubble);
+        if (!day.equals(dayBefore)) {
+            boolean dividerIsThere = index + 1 < nodes.size() && nodes.get(index) instanceof DayDivider
+                    && nodes.get(index + 1) instanceof MessageBubble next && day.equals(dayOf(next));
+            if (!dividerIsThere) nodes.add(index, new DayDivider(day, LocalDate.now(zone)));
+            index++;
+        }
+        nodes.add(index, bubble);
+    }
+
+    private LocalDate dayOf(MessageBubble bubble) {
+        return bubble.message().createdAt().atZone(zone).toLocalDate();
+    }
+
+    private static boolean isAfter(String id, String otherId) {
+        return Long.parseLong(id) > Long.parseLong(otherId);
     }
 
     /** Shows a message that is waiting for the server, below the saved history. */
@@ -101,11 +148,14 @@ public class MessageThread extends ScrollPane {
         scrollToBottom();
     }
 
-    /** The server saved a waiting message: drop its draft bubble and show the saved one in order. */
+    /**
+     * The server saved a waiting message: drop its draft bubble and show the saved one in order.
+     * The poll cursor stays: the friend may have sent something just before it that is not shown yet.
+     */
     public void confirm(String clientMessageId, Message saved) {
         MessageBubble bubble = pendingBubbles.remove(clientMessageId);
         if (bubble != null) pending.getChildren().remove(bubble);
-        append(List.of(saved));
+        show(List.of(saved));
     }
 
     public boolean hasPending(String clientMessageId) {
@@ -114,6 +164,11 @@ public class MessageThread extends ScrollPane {
 
     public String lastMessageId() {
         return lastId;
+    }
+
+    /** Everything up to this ID came from the server's history or polls; the next poll starts after it. */
+    public String pollCursor() {
+        return pollCursor;
     }
 
     /** Bubble of the newest saved message, or null. */

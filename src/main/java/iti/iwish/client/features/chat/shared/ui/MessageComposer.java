@@ -95,7 +95,7 @@ public class MessageComposer extends VBox {
         counter.setAccessibleText(length + " of " + ChatApi.MAX_BODY_CODE_POINTS + " characters used");
         counter.getStyleClass().remove("over-limit");
         if (tooLong) counter.getStyleClass().add("over-limit");
-        sendButton.setDisable(sending || length == 0 || tooLong);
+        sendButton.setDisable(sending || tooLong || !ChatApi.hasVisibleText(text));
         sendButton.setAccessibleText(sending ? "Sending message" : "Send message");
     }
 }

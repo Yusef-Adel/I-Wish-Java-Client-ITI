@@ -215,9 +215,14 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
                     conversationList.markEnded(conversation);
                 }
             }
+            boolean openHadEnded = open != null && conversationList.isEnded(open.id());
             conversationList.setConversations(list);
             if (open == null) return;
             conversationList.select(open.id());
+            if (openHadEnded && listed.contains(open.id())) {
+                openConversation(open); // friends again: bring the open chat back to life
+                return;
+            }
             if (!listed.contains(open.id()) && conversationList.isEnded(open.id())) endChat(open);
         }));
     }
@@ -228,7 +233,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
         polling = true;
         long current = generation;
         String conversationId = open.id();
-        conversations.poll(conversationId, thread.lastMessageId()).whenComplete((page, error) -> Platform.runLater(() -> {
+        conversations.poll(conversationId, thread.pollCursor()).whenComplete((page, error) -> Platform.runLater(() -> {
             polling = false;
             if (stale(current) || ChatErrors.sessionChanged(error)) return;
             if (error != null) {
@@ -243,7 +248,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
 
     /** Marks the newest shown message as read and refreshes "Sent" / "Seen" under my newest message. */
     private void afterNewMessages() {
-        String lastId = thread.lastMessageId();
+        String lastId = thread.pollCursor();
         if (lastId != null && !lastId.equals(markedReadId)) {
             markedReadId = lastId;
             conversations.markRead(open.id(), lastId);

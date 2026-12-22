@@ -9,6 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -67,6 +69,14 @@ public class OutboxFile {
 
     private static boolean isValid(PendingMessage message) {
         return message != null && ChatJson.isId(message.conversationId()) && message.clientMessageId() != null
-                && message.body() != null && message.createdAt() != null;
+                && message.body() != null && isInstant(message.createdAt());
+    }
+
+    private static boolean isInstant(String text) {
+        try {
+            return text != null && Instant.parse(text) != null;
+        } catch (DateTimeParseException broken) {
+            return false;
+        }
     }
 }

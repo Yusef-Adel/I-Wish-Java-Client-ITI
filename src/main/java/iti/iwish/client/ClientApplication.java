@@ -42,12 +42,16 @@ import iti.iwish.client.features.profile.ProfileController;
 import java.io.IOException;
 import java.util.Objects;
 import javafx.application.Application;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /** Composition root: owns shared dependencies, feature navigation and screen cleanup. */
 public class ClientApplication extends Application {
@@ -58,6 +62,10 @@ public class ClientApplication extends Application {
     private AppShellController shell;
     /** Sends chat messages that are still in the signed-in user's outbox file. */
     private MessageSender chatSender;
+    /** Retries waiting messages on every screen, so one written offline goes out without reopening its chat. */
+    private final Timeline chatRetry = new Timeline(new KeyFrame(Duration.seconds(5), event -> {
+        if (chatSender != null) chatSender.tick();
+    }));
     private Scene scene;
     private Stage stage;
     private boolean stopped;
@@ -267,10 +275,13 @@ public class ClientApplication extends Application {
         OutgoingMessageQueue queue = new OutgoingMessageQueue(OutboxFile.forUser(userId));
         chatSender = new MessageSender(new ChatApi(apiClient, session), queue, Platform::runLater);
         chatSender.tick();
+        chatRetry.setCycleCount(Animation.INDEFINITE);
+        chatRetry.play();
     }
 
     /** Sign-out: stop sending. Unsent messages stay in the outbox file for the next sign-in. */
     private void stopChatSender() {
+        chatRetry.stop();
         if (chatSender != null) chatSender.stop();
         chatSender = null;
     }
