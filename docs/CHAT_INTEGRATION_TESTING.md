@@ -72,6 +72,7 @@ Unsent messages are kept in `~/.iwish/outbox-<userId>.json`. Delete that file to
 Signed in, the menu has **Messages** (direct chats) and **Secret chats**.
 
 ### Direct chat (F10)
+- [ ] Friends page, chat icon on a friend's card: opens the chat with that friend, also on a double press, and the new chat shows in the list right away.
 - [ ] Messages lists only your friends' direct chats; search by name or `@username` works.
 - [ ] Opening a chat loads the full history, oldest first, with day dividers.
 - [ ] A message from window A shows in window B within about 2 seconds.

@@ -9,6 +9,7 @@ import iti.iwish.client.features.chat.shared.model.Conversation;
 import iti.iwish.client.features.chat.shared.ui.MessageBubble;
 import iti.iwish.client.features.chat.shared.ui.MessageComposer;
 import iti.iwish.client.features.chat.shared.ui.MessageThread;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -103,6 +104,50 @@ class ChatWorstCaseUiTest {
             });
             waitFor(() -> texts(stage).getLast().equals("still fast") && atBottom(stage), "sending below a long history");
         });
+    }
+
+    /** "Message" on a friend's card opens this screen and the new chat together, so the list can answer too late. */
+    @Test
+    void aChatStartedFromAFriendsCardStaysInTheListWhenTheListAnswersLate() throws Exception {
+        startToolkit();
+        ChatPreviewServer server = new ChatPreviewServer(false);
+        CompletableFuture<Void> chatIsOpen = new CompletableFuture<>();
+        ApiClient lateList = new ApiClient() {
+            @Override
+            public CompletableFuture<HttpResponse<String>> request(String serverUrl, String path, String method,
+                    String json, String bearerToken, String idempotencyKey) {
+                if (!path.equals("/api/conversations/direct")) {
+                    var answer = super.request(serverUrl, path, method, json, bearerToken, idempotencyKey);
+                    boolean list = path.equals("/api/conversations");
+                    return list ? answer.thenCombine(chatIsOpen, (response, open) -> response) : answer;
+                }
+                // Later than the list, so the list was read before the new chat existed.
+                return CompletableFuture.supplyAsync(() -> null, CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS))
+                        .thenCompose(waited -> super.request(serverUrl, path, method, json, bearerToken, idempotencyKey));
+            }
+        };
+        ChatController controller = ChatPreviewApplication.createController(lateList, server,
+                Files.createTempFile("iwish-ui-outbox", ".json"));
+        Stage[] stage = new Stage[1];
+        try {
+            onFx(() -> {
+                stage[0] = new Stage();
+                Scene scene = new Scene(ChatPreviewApplication.loadPage(controller), 1280, 800);
+                AppTheme.apply(scene);
+                stage[0].setScene(scene);
+                stage[0].show();
+                controller.openChatWith(ChatPreviewServer.MONA);
+                controller.openChatWith(ChatPreviewServer.MONA); // a double press sends one request
+            });
+            waitFor(() -> !composer(stage[0]).isDisabled(), "Mona's chat open");
+            chatIsOpen.complete(null);
+            waitFor(() -> rows(stage[0]) >= 4, "the late list");
+            onFx(() -> assertEquals(5, rows(stage[0]), "four old chats and the new one"));
+        } finally {
+            onFx(() -> { controller.close(); if (stage[0] != null) stage[0].close(); });
+            lateList.close();
+            server.close();
+        }
     }
 
     @FunctionalInterface

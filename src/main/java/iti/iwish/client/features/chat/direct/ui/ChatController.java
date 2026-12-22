@@ -187,12 +187,18 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
                 return;
             }
             conversationList.setConversations(list);
-            if (open != null) conversationList.select(open.id());
-            else if (list.isEmpty() && conversationList.activeIds().isEmpty()) {
+            if (open != null) keepOpenChatListed();
+            else if (!directChats.isOpening() && list.isEmpty() && conversationList.activeIds().isEmpty()) {
                 threadState.showEmpty("No conversations yet",
                         "Open a friend's profile and choose Message to plan gifts together.");
             }
         }));
+    }
+
+    /** A chat just started from a friend's card can be newer than the list the server answered with. */
+    private void keepOpenChatListed() {
+        if (!conversationList.isEnded(open.id())) conversationList.addIfMissing(open);
+        conversationList.select(open.id());
     }
 
     /**
@@ -218,7 +224,7 @@ public class ChatController implements AutoCloseable, MessageSender.Listener {
             boolean openHadEnded = open != null && conversationList.isEnded(open.id());
             conversationList.setConversations(list);
             if (open == null) return;
-            conversationList.select(open.id());
+            keepOpenChatListed();
             if (openHadEnded && listed.contains(open.id())) {
                 openConversation(open); // friends again: bring the open chat back to life
                 return;
